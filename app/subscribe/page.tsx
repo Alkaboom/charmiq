@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 type CheckoutPlan = 'trial' | 'starter' | 'weekly' | 'monthly';
@@ -16,15 +16,6 @@ function IconCheck() {
 
 export default function SubscribePage() {
   const [loading, setLoading] = useState<CheckoutPlan | null>(null);
-  const [promoCode, setPromoCode] = useState<string | null>(null);
-
-  // Pick up a shareable promo link like `/subscribe?promo=kevisaintstraight`.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const promo = params.get('promo');
-    if (promo) setPromoCode(promo.trim());
-  }, []);
 
   async function checkout(plan: CheckoutPlan) {
     setLoading(plan);
@@ -32,7 +23,7 @@ export default function SubscribePage() {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan, promoCode: promoCode ?? undefined }),
+        body: JSON.stringify({ plan }),
       });
       const data = await res.json() as { url?: string; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Checkout failed');
@@ -64,42 +55,6 @@ export default function SubscribePage() {
         <Link href="/dashboard" className="text-sm transition-colors hover:text-white" style={{ color: '#888888' }}>
           ← Back
         </Link>
-
-        {/* ── Promo code applied (shareable /subscribe?promo=... link) ─── */}
-        {promoCode ? (
-          <div
-            className="mt-6 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
-            style={{
-              background: 'rgba(0,255,127,0.06)',
-              borderColor: 'rgba(0,255,127,0.22)',
-            }}
-          >
-            <div className="min-w-0">
-              <span className="font-semibold" style={{ color: '#00FF7F' }}>
-                Promo applied:
-              </span>{' '}
-              <span className="font-mono text-white">{promoCode}</span>
-              <p className="mt-0.5 text-xs" style={{ color: '#888888' }}>
-                Discount will be applied automatically at checkout.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPromoCode(null);
-                if (typeof window !== 'undefined') {
-                  const url = new URL(window.location.href);
-                  url.searchParams.delete('promo');
-                  window.history.replaceState({}, '', url.toString());
-                }
-              }}
-              className="shrink-0 text-xs underline underline-offset-2 transition-colors hover:text-white"
-              style={{ color: '#888888' }}
-            >
-              Remove
-            </button>
-          </div>
-        ) : null}
 
         {/* ── Trial banner — single premium block, $0.99 only here ───────── */}
         <div
