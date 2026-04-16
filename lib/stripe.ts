@@ -11,14 +11,16 @@ export function getStripe(): Stripe {
 export type PlanId = 'trial' | 'starter' | 'weekly' | 'monthly';
 
 export const STRIPE_PRICES: Record<PlanId, string | undefined> = {
-  trial:   process.env.STRIPE_PRICE_TRIAL,
+  // Trial reuses the Starter price; the discount comes from STRIPE_COUPON_TRIAL.
+  trial:   process.env.STRIPE_PRICE_STARTER,
   starter: process.env.STRIPE_PRICE_STARTER,
   weekly:  process.env.STRIPE_PRICE_WEEKLY,
   monthly: process.env.STRIPE_PRICE_MONTHLY,
 };
 
 export function planFromPriceId(priceId: string): PlanId | null {
-  if (priceId === process.env.STRIPE_PRICE_TRIAL)   return 'trial';
+  // Note: trial and starter share the same Stripe price id, so the price id alone
+  // can't distinguish them. The webhook uses session.metadata.plan to disambiguate.
   if (priceId === process.env.STRIPE_PRICE_STARTER) return 'starter';
   if (priceId === process.env.STRIPE_PRICE_WEEKLY)  return 'weekly';
   if (priceId === process.env.STRIPE_PRICE_MONTHLY) return 'monthly';

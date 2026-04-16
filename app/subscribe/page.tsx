@@ -72,7 +72,7 @@ export default function SubscribePage() {
               </p>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Try CharmIQ for $0.99</h1>
               <p className="text-sm leading-relaxed" style={{ color: '#9a9a9a' }}>
-                $0.99 today, then $5.99/week after 3 days. Cancel anytime.
+                One-time $0.99. Full access for 3 days. No auto-renewal.
               </p>
             </div>
             <div className="shrink-0 sm:pl-2">
@@ -216,7 +216,7 @@ export default function SubscribePage() {
 
         {/* Transparent trial disclosure — single line, not repetitive */}
         <p className="mt-10 text-center text-[11px] leading-relaxed" style={{ color: '#5c5c5c' }}>
-          Trial is $0.99 for 3 days then $5.99 per week unless cancelled.
+          Trial is a one-time $0.99 charge for 3 days of full access. No auto-renewal.
         </p>
 
         <p className="mt-6 text-center text-xs" style={{ color: '#555555' }}>

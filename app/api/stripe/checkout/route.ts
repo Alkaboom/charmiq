@@ -44,11 +44,16 @@ export async function POST(request: Request) {
 
   try {
     if (plan === 'starter') {
+      // Auto-apply the Starter Pack coupon (e.g. 40% off $9.99 → $5.99) when configured.
+      const starterCoupon = process.env.STRIPE_COUPON_STARTER;
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         customer_email: user.email,
         client_reference_id: user.id,
         line_items: [{ price: priceId, quantity: 1 }],
+        ...(starterCoupon
+          ? { discounts: [{ coupon: starterCoupon }] }
+          : { allow_promotion_codes: true }),
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { user_id: user.id, plan: 'starter' },
@@ -57,22 +62,21 @@ export async function POST(request: Request) {
     }
 
     if (plan === 'trial') {
-      // $0.99 charge for 3 days — trial period on the recurring price.
-      // The recurring billing (weekly) kicks in after the trial ends.
+      // Trial = Starter price + STRIPE_COUPON_TRIAL coupon → one-time $0.99 charge.
+      // No auto-renewal; access expires after the trial window (handled in lib/usage.ts).
+      const trialCoupon = process.env.STRIPE_COUPON_TRIAL;
+      if (!trialCoupon) {
+        return NextResponse.json(
+          { error: 'Trial coupon is not configured.' },
+          { status: 500 },
+        );
+      }
       const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
+        mode: 'payment',
         customer_email: user.email,
         client_reference_id: user.id,
         line_items: [{ price: priceId, quantity: 1 }],
-        subscription_data: {
-          trial_period_days: 3,
-          trial_settings: {
-            end_behavior: { missing_payment_method: 'cancel' },
-          },
-          metadata: { user_id: user.id, plan: 'trial' },
-        },
-        // Collect payment method upfront so the trial can convert
-        payment_method_collection: 'always',
+        discounts: [{ coupon: trialCoupon }],
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { user_id: user.id, plan: 'trial' },

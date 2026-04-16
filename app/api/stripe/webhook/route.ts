@@ -43,23 +43,38 @@ export async function POST(request: Request) {
           ? session.customer
           : (session.customer as Stripe.Customer | null)?.id;
 
-        // One-time Starter Pack (payment mode) — map to `pro` for DB plan tier
-        if (session.mode === 'payment' && session.metadata?.plan === 'starter') {
+        // One-time payments (Starter Pack or $0.99 Trial) — both map to `pro` tier.
+        // Trial gets a 3-day expires_at; Starter never expires.
+        if (
+          session.mode === 'payment' &&
+          (session.metadata?.plan === 'starter' || session.metadata?.plan === 'trial')
+        ) {
           if (!userId || !customerId) {
-            console.warn('[Webhook] checkout.session.completed (starter): missing userId or customerId');
+            console.warn(
+              `[Webhook] checkout.session.completed (${session.metadata.plan}): missing userId or customerId`,
+            );
             break;
           }
+
+          const isTrial   = session.metadata.plan === 'trial';
+          const expiresAt = isTrial
+            ? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+            : null;
+
           await admin.from('subscriptions').upsert(
             {
               user_id:                userId,
               plan:                   'pro',
               stripe_customer_id:     customerId,
               stripe_subscription_id: null,
+              expires_at:             expiresAt,
               updated_at:             new Date().toISOString(),
             },
             { onConflict: 'user_id' },
           );
-          console.log(`[Webhook] Starter pack (one-time) recorded for user ${userId}`);
+          console.log(
+            `[Webhook] One-time ${session.metadata.plan} recorded for user ${userId} (expires: ${expiresAt ?? 'never'})`,
+          );
           break;
         }
 
