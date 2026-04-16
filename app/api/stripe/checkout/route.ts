@@ -69,12 +69,13 @@ export async function POST(request: Request) {
     if (plan === 'starter') {
       // Starter Pack = recurring weekly $5.99 subscription. Cancel anytime via the billing portal.
       const starterCoupon = process.env.STRIPE_COUPON_STARTER;
-      // Precedence: explicit promo code (friend link) > configured starter coupon > manual entry
+      // Precedence: explicit promo code (friend link) > configured starter coupon > no promo field shown
+      // We intentionally do NOT set `allow_promotion_codes` so random users never see a promo input.
       const starterDiscount = promoDiscount
         ? { discounts: [promoDiscount] as const }
         : starterCoupon
           ? { discounts: [{ coupon: starterCoupon }] as const }
-          : { allow_promotion_codes: true as const };
+          : {};
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         customer_email: user.email,
@@ -115,10 +116,11 @@ export async function POST(request: Request) {
     }
 
     // Weekly or Monthly — standard subscription.
-    // If a shareable promo link delivered a valid code, pre-apply it; otherwise let users enter one.
+    // If a shareable promo link delivered a valid code, pre-apply it.
+    // Otherwise no promo field is shown to the user — keeps codes like friend/partner codes private.
     const subscriptionDiscount = promoDiscount
       ? { discounts: [promoDiscount] as const }
-      : { allow_promotion_codes: true as const };
+      : {};
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer_email: user.email,

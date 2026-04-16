@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+
+import { createClient } from '@/lib/supabase/client';
 
 /* ─── Scroll-fade hook ─────────────────────────────────────────────────── */
 function useFadeIn() {
@@ -87,6 +90,19 @@ function IconStar() {
    PAGE
 ═══════════════════════════════════════════════════════════════════════════ */
 export default function LandingPage() {
+  const router = useRouter();
+
+  // Defensive: if an authenticated user ends up here (e.g. Supabase OAuth redirect
+  // fell back to Site URL instead of /dashboard), send them straight to the app.
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        router.replace('/dashboard');
+      }
+    });
+  }, [router]);
+
   return (
     <>
       {/* Global fade-in styles injected as a style tag */}
