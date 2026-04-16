@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   // ── Validate plan ─────────────────────────────────────────────────────
-  const body = (await request.json()) as { plan?: string };
+  const body = (await request.json()) as { plan?: string; promoCode?: string };
   const plan = body.plan as PlanId;
 
   if (!VALID_PLANS.includes(plan)) {
@@ -42,18 +42,45 @@ export async function POST(request: Request) {
   // ── Create Stripe checkout session ────────────────────────────────────
   const stripe = getStripe();
 
+  // ── Optional pre-applied promo code (e.g. a shareable friend link) ────
+  // If provided, look up the Stripe promotion code by its customer-facing string
+  // and pre-apply it so the user doesn't have to type anything at checkout.
+  let promoDiscount: { promotion_code: string } | null = null;
+  const rawPromo = body.promoCode?.trim();
+  if (rawPromo) {
+    try {
+      const promos = await stripe.promotionCodes.list({
+        code: rawPromo,
+        active: true,
+        limit: 1,
+      });
+      const hit = promos.data[0];
+      if (hit) {
+        promoDiscount = { promotion_code: hit.id };
+      } else {
+        console.warn(`[Stripe checkout] Promo code "${rawPromo}" not found or inactive`);
+      }
+    } catch (e) {
+      console.warn('[Stripe checkout] Promo code lookup failed:', e);
+    }
+  }
+
   try {
     if (plan === 'starter') {
       // Starter Pack = recurring weekly $5.99 subscription. Cancel anytime via the billing portal.
       const starterCoupon = process.env.STRIPE_COUPON_STARTER;
+      // Precedence: explicit promo code (friend link) > configured starter coupon > manual entry
+      const starterDiscount = promoDiscount
+        ? { discounts: [promoDiscount] as const }
+        : starterCoupon
+          ? { discounts: [{ coupon: starterCoupon }] as const }
+          : { allow_promotion_codes: true as const };
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         customer_email: user.email,
         client_reference_id: user.id,
         line_items: [{ price: priceId, quantity: 1 }],
-        ...(starterCoupon
-          ? { discounts: [{ coupon: starterCoupon }] }
-          : { allow_promotion_codes: true }),
+        ...starterDiscount,
         subscription_data: {
           metadata: { user_id: user.id, plan: 'starter' },
         },
@@ -87,7 +114,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: session.url });
     }
 
-    // Weekly or Monthly — standard subscription
+    // Weekly or Monthly — standard subscription.
+    // If a shareable promo link delivered a valid code, pre-apply it; otherwise let users enter one.
+    const subscriptionDiscount = promoDiscount
+      ? { discounts: [promoDiscount] as const }
+      : { allow_promotion_codes: true as const };
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer_email: user.email,
@@ -96,7 +127,7 @@ export async function POST(request: Request) {
       subscription_data: {
         metadata: { user_id: user.id, plan },
       },
-      allow_promotion_codes: true,
+      ...subscriptionDiscount,
       success_url: successUrl,
       cancel_url: cancelUrl,
       metadata: { user_id: user.id, plan },
