@@ -153,9 +153,9 @@ export default function DashboardPage() {
     id: c.id,
     name: c.name,
     is_trained: c.is_trained,
-    last_trained_at: c.last_trained_at,
-    training_screenshot_count: c.training_screenshot_count,
-    personality_notes: c.personality_notes,
+    last_trained_at: c.last_trained_at ?? null,
+    training_screenshot_count: c.training_screenshot_count ?? null,
+    personality_notes: c.personality_notes ?? null,
   }));
 
   const confirmDeleteCharacter = useCallback(async () => {
@@ -326,8 +326,8 @@ export default function DashboardPage() {
                   status={status}
                   selectedAvatarId={c.selected_avatar}
                   isTrained={c.is_trained}
-                  trainingScreenshotCount={c.training_screenshot_count}
-                  lastTrainedAt={c.last_trained_at}
+                  trainingScreenshotCount={c.training_screenshot_count ?? null}
+                  lastTrainedAt={c.last_trained_at ?? null}
                   personalitySummary={summary}
                   onDeleteClick={() => setDeleteTarget({ id: c.id, name: c.name })}
                 />
