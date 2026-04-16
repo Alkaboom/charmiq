@@ -92,9 +92,22 @@ function IconStar() {
 export default function LandingPage() {
   const router = useRouter();
 
-  // Defensive: if an authenticated user ends up here (e.g. Supabase OAuth redirect
-  // fell back to Site URL instead of /dashboard), send them straight to the app.
+  // Defensive OAuth handling. If Supabase fell back to the Site URL (this page)
+  // instead of honouring our `redirectTo`, the OAuth code lands here as `?code=...`.
+  // Forward it to /auth/callback so the server route can exchange it for a session
+  // cookie. Also: if we already have a session, jump to /dashboard.
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+      window.location.replace(
+        `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent('/dashboard')}`,
+      );
+      return;
+    }
+
     const supabase = createClient();
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
