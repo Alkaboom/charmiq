@@ -44,16 +44,19 @@ export async function POST(request: Request) {
 
   try {
     if (plan === 'starter') {
-      // Auto-apply the Starter Pack coupon (e.g. 40% off $9.99 → $5.99) when configured.
+      // Starter Pack = recurring weekly $5.99 subscription. Cancel anytime via the billing portal.
       const starterCoupon = process.env.STRIPE_COUPON_STARTER;
       const session = await stripe.checkout.sessions.create({
-        mode: 'payment',
+        mode: 'subscription',
         customer_email: user.email,
         client_reference_id: user.id,
         line_items: [{ price: priceId, quantity: 1 }],
         ...(starterCoupon
           ? { discounts: [{ coupon: starterCoupon }] }
           : { allow_promotion_codes: true }),
+        subscription_data: {
+          metadata: { user_id: user.id, plan: 'starter' },
+        },
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { user_id: user.id, plan: 'starter' },

@@ -45,7 +45,15 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md">
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm text-subtext transition-colors hover:text-white"
+        >
+          <span aria-hidden="true">←</span> Back to home
+        </Link>
+      </div>
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
         <h1 className="text-2xl font-bold text-white">Welcome back</h1>
         <p className="mt-2 text-sm text-subtext">Log in to your CharmIQ account.</p>

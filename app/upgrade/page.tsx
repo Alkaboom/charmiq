@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-type Plan = 'trial' | 'weekly' | 'monthly';
+type Plan = 'trial' | 'starter' | 'weekly' | 'monthly';
 
 function IconCheck() {
   return (
@@ -121,15 +121,16 @@ export default function UpgradePage() {
             <div className="flex items-start justify-between gap-4 mb-4 mt-1">
               <div>
                 <h2 className="text-lg font-semibold text-white">Starter Pack</h2>
-                <span className="text-xs font-semibold text-accent">One-time · Never expires</span>
+                <span className="text-xs font-semibold text-accent">Weekly · Cancel anytime</span>
               </div>
               <div className="text-right shrink-0 flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-white">$5.99</span>
+                <span className="text-xs text-subtext">/week</span>
                 <span className="text-sm line-through text-subtext/50">$9.99</span>
               </div>
             </div>
             <ul className="space-y-2 mb-5">
-              {['60 prompts total', 'All 4 avatars', 'Never expires'].map((f) => (
+              {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -138,10 +139,10 @@ export default function UpgradePage() {
             <button
               type="button"
               disabled={loading !== null}
-              onClick={() => void checkout('weekly')}
+              onClick={() => void checkout('starter')}
               className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
             >
-              {loading === 'weekly' ? 'Redirecting...' : 'Get Starter Pack — $5.99'}
+              {loading === 'starter' ? 'Redirecting...' : 'Get Starter Pack — $5.99/week'}
             </button>
           </div>
 

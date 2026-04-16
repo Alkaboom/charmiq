@@ -107,18 +107,22 @@ export default function SubscribePage() {
               <div>
                 <h2 className="text-lg font-bold text-white">Starter Pack</h2>
                 <p className="mt-0.5 text-xs" style={{ color: '#888888' }}>
-                  One-time payment
+                  Weekly subscription · Cancel anytime
                 </p>
               </div>
               <div className="flex items-baseline gap-2 sm:text-right">
                 <span className="text-2xl font-extrabold text-white">$5.99</span>
+                <span className="text-sm" style={{ color: '#888888' }}>
+                  {' '}
+                  / week
+                </span>
                 <span className="text-sm line-through" style={{ color: '#555555' }}>
                   $9.99
                 </span>
               </div>
             </div>
             <ul className="mt-4 space-y-2">
-              {['60 prompts total', 'All 4 avatars', 'Never expires', 'One time payment'].map((f) => (
+              {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                   <IconCheck />
                   {f}
@@ -214,26 +218,43 @@ export default function SubscribePage() {
           </div>
         </div>
 
-        {/* Transparent trial disclosure — single line, not repetitive */}
-        <p className="mt-10 text-center text-[11px] leading-relaxed" style={{ color: '#5c5c5c' }}>
-          Trial is a one-time $0.99 charge for 3 days of full access. No auto-renewal.
-        </p>
-
-        <p className="mt-6 text-center text-xs" style={{ color: '#555555' }}>
-          Secure payments via Stripe.
-        </p>
-        <div className="mt-4 flex items-center justify-center gap-4">
+        {/* ── Cancellation / Manage subscription ─────────────────────────── */}
+        <div
+          className="mt-10 rounded-2xl border p-5 sm:p-6"
+          style={{ background: '#0e0e14', borderColor: 'rgba(255,255,255,0.06)' }}
+        >
+          <h3 className="text-sm font-semibold text-white">Cancel or manage your subscription</h3>
+          <p className="mt-2 text-xs leading-relaxed" style={{ color: '#888888' }}>
+            All subscriptions can be cancelled in one click — no calls, no forms. After cancelling,
+            you keep access until the end of the period you&rsquo;ve already paid for, and we
+            don&rsquo;t bill you again. <span className="text-white">All purchases are final and we
+            do not issue refunds</span>, but cancellation is always free and instant.
+          </p>
           <button
             type="button"
             onClick={() => void restore()}
-            className="text-sm underline underline-offset-2 transition-colors hover:text-white"
-            style={{ color: '#555555' }}
+            className="mt-4 w-full rounded-full border py-3 text-sm font-semibold transition-all hover:bg-white/[0.04] sm:w-auto sm:px-6"
+            style={{ borderColor: 'rgba(255,255,255,0.15)', color: '#FFFFFF' }}
           >
-            Restore purchase
+            Manage / Cancel subscription
           </button>
-          <span style={{ color: '#333333' }}>·</span>
-          <Link href="/privacy" className="text-sm underline underline-offset-2 transition-colors hover:text-white" style={{ color: '#555555' }}>
+        </div>
+
+        {/* Transparent trial disclosure */}
+        <p className="mt-8 text-center text-[11px] leading-relaxed" style={{ color: '#5c5c5c' }}>
+          Trial is a one-time $0.99 charge for 3 days of full access. No auto-renewal.
+        </p>
+
+        <p className="mt-4 text-center text-xs" style={{ color: '#555555' }}>
+          Secure payments via Stripe.
+        </p>
+        <div className="mt-3 flex items-center justify-center gap-3">
+          <Link href="/privacy" className="text-xs underline underline-offset-2 transition-colors hover:text-white" style={{ color: '#555555' }}>
             Privacy Policy
+          </Link>
+          <span style={{ color: '#333333' }}>·</span>
+          <Link href="/terms" className="text-xs underline underline-offset-2 transition-colors hover:text-white" style={{ color: '#555555' }}>
+            Terms of Service
           </Link>
         </div>
       </div>

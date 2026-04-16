@@ -103,7 +103,7 @@ export default function LandingPage() {
         html { scroll-behavior: smooth; }
       `}</style>
 
-      <div style={{ background: '#0A0A0F', color: '#FFFFFF', fontFamily: 'Inter, system-ui, sans-serif' }} className="min-h-screen">
+      <div style={{ background: '#0A0A0F', color: '#FFFFFF', fontFamily: 'Inter, system-ui, sans-serif' }} className="min-h-screen overflow-x-hidden">
 
         {/* ── NAV ──────────────────────────────────────────────────────── */}
         <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b border-white/[0.06]" style={{ background: 'rgba(10,10,15,0.85)' }}>
@@ -133,9 +133,9 @@ export default function LandingPage() {
         </nav>
 
         {/* ── HERO ─────────────────────────────────────────────────────── */}
-        <section className="flex flex-col items-center justify-center text-center pt-36 pb-28 px-6">
+        <section className="relative overflow-hidden flex flex-col items-center justify-center text-center pt-36 pb-28 px-6">
           {/* Glow blob */}
-          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] rounded-full opacity-10 blur-[120px]" style={{ background: '#00FF7F' }} />
+          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] max-w-[100vw] rounded-full opacity-10 blur-[120px]" style={{ background: '#00FF7F' }} />
 
           <FadeSection>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs mb-8" style={{ color: '#00FF7F', background: 'rgba(0,255,127,0.06)' }}>
@@ -423,14 +423,14 @@ export default function LandingPage() {
                   </span>
                   <div className="mb-6 mt-1">
                     <h3 className="text-lg font-bold mb-2">Starter Pack</h3>
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-1">
                       <span className="text-4xl font-extrabold text-white">$5.99</span>
-                      <span className="text-sm line-through" style={{ color: '#555' }}>$9.99</span>
+                      <span className="text-sm" style={{ color: '#888' }}>/week</span>
                     </div>
-                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>One-time payment · Never expires</span>
+                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>$9.99 → $5.99 · Cancel anytime</span>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['60 prompts total', 'All 4 avatars', 'Never expires', 'One time payment'].map((f) => (
+                    {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
