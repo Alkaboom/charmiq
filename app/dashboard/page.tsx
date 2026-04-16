@@ -143,6 +143,18 @@ export default function DashboardPage() {
     void load();
   }, [load]);
 
+  // Show success toast when redirected back from Stripe
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      toast.success('Payment successful! Welcome to CharmIQ.', { duration: 5000 });
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payment');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
+
   const eu = overrideUsage(usage);
   const ep = overridePlan(plan);
   const maxChars = LIMITS[ep].maxCharacters;

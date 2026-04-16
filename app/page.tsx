@@ -1,53 +1,557 @@
-import Link from 'next/link';
+'use client';
 
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+
+/* ─── Scroll-fade hook ─────────────────────────────────────────────────── */
+function useFadeIn() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add('fade-in-visible');
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return ref;
+}
+
+/* ─── Reusable fade wrapper ────────────────────────────────────────────── */
+function FadeSection({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useFadeIn();
+  return (
+    <div
+      ref={ref}
+      className={`fade-in-section ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ─── Icons ────────────────────────────────────────────────────────────── */
+function IconUpload() {
+  return (
+    <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+    </svg>
+  );
+}
+function IconPersona() {
+  return (
+    <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+    </svg>
+  );
+}
+function IconReply() {
+  return (
+    <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+    </svg>
+  );
+}
+function IconCheck() {
+  return (
+    <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+    </svg>
+  );
+}
+function IconStar() {
+  return (
+    <svg className="h-4 w-4 text-accent" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+    </svg>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGE
+═══════════════════════════════════════════════════════════════════════════ */
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-white">
-      {/* Glowing orb */}
-      <div className="relative mb-12 flex h-64 w-64 items-center justify-center">
-        {/* Outer glow ring */}
-        <div className="absolute inset-0 rounded-full bg-accent/5 blur-3xl animate-orb-pulse" />
-        {/* Main orb */}
-        <div className="relative h-40 w-40 rounded-full bg-gradient-to-br from-accent/30 via-accent/10 to-transparent shadow-glow-lg animate-orb-pulse">
-          <div className="absolute inset-2 rounded-full bg-gradient-to-br from-accent/20 via-transparent to-transparent backdrop-blur-sm" />
-        </div>
+    <>
+      {/* Global fade-in styles injected as a style tag */}
+      <style>{`
+        .fade-in-section {
+          opacity: 0;
+          transform: translateY(28px);
+          transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+        .fade-in-visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        html { scroll-behavior: smooth; }
+      `}</style>
 
-        {/* Floating platform icons */}
-        <div className="absolute -left-2 top-6 flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-white/10 text-sm animate-float" style={{ animationDelay: '0s' }}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-pink-400" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
-        </div>
-        <div className="absolute -right-2 top-8 flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-white/10 text-sm animate-float" style={{ animationDelay: '0.5s' }}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-indigo-400" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286z" /></svg>
-        </div>
-        <div className="absolute bottom-4 -left-4 flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-white/10 text-sm animate-float" style={{ animationDelay: '1s' }}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-green-400" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" /><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.627.616l4.584-1.228A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.94 9.94 0 01-5.39-1.583l-.386-.234-2.724.73.563-2.796-.247-.393A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" /></svg>
-        </div>
-        <div className="absolute bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-white/10 text-sm animate-float" style={{ animationDelay: '1.5s' }}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-orange-400" fill="currentColor"><path d="M16.5 3C19.538 3 22 5.5 22 9c0 7-7.5 11-10 12.5C9.5 20 2 16 2 9c0-3.5 2.462-6 5.5-6C9.36 3 11 4 12 5c1-1 2.64-2 4.5-2z" /></svg>
-        </div>
+      <div style={{ background: '#0A0A0F', color: '#FFFFFF', fontFamily: 'Inter, system-ui, sans-serif' }} className="min-h-screen">
+
+        {/* ── NAV ──────────────────────────────────────────────────────── */}
+        <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b border-white/[0.06]" style={{ background: 'rgba(10,10,15,0.85)' }}>
+          <span className="text-xl font-bold tracking-tight" style={{ color: '#00FF7F' }}>
+            CharmIQ
+          </span>
+          <div className="hidden md:flex items-center gap-8 text-sm" style={{ color: '#888888' }}>
+            <a href="#how-it-works" className="hover:text-white transition-colors">Features</a>
+            <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+            <Link href="/login" className="hover:text-white transition-colors">Login</Link>
+            <Link
+              href="/login"
+              className="rounded-full px-5 py-2 text-sm font-semibold transition-all hover:brightness-110"
+              style={{ background: '#00FF7F', color: '#000000' }}
+            >
+              Get Started
+            </Link>
+          </div>
+          {/* Mobile CTA */}
+          <Link
+            href="/login"
+            className="md:hidden rounded-full px-4 py-2 text-xs font-semibold"
+            style={{ background: '#00FF7F', color: '#000000' }}
+          >
+            Get Started
+          </Link>
+        </nav>
+
+        {/* ── HERO ─────────────────────────────────────────────────────── */}
+        <section className="flex flex-col items-center justify-center text-center pt-36 pb-28 px-6">
+          {/* Glow blob */}
+          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] rounded-full opacity-10 blur-[120px]" style={{ background: '#00FF7F' }} />
+
+          <FadeSection>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs mb-8" style={{ color: '#00FF7F', background: 'rgba(0,255,127,0.06)' }}>
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#00FF7F' }} />
+              AI Dating Coach · 10,000+ messages coached
+            </div>
+          </FadeSection>
+
+          <FadeSection delay={80}>
+            <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.08] tracking-tight max-w-3xl">
+              The AI That{' '}
+              <span style={{ color: '#00FF7F' }}>Texts</span>{' '}
+              For You
+            </h1>
+          </FadeSection>
+
+          <FadeSection delay={160}>
+            <p className="mt-6 text-lg max-w-xl leading-relaxed" style={{ color: '#888888' }}>
+              Upload your screenshots. Pick your style.
+              <br />
+              Get 3 perfect replies instantly.
+            </p>
+          </FadeSection>
+
+          <FadeSection delay={240}>
+            <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
+              <Link
+                href="/login"
+                className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(0,255,127,0.35)]"
+                style={{ background: '#00FF7F', color: '#000000' }}
+              >
+                Start For Free
+              </Link>
+              <a
+                href="#how-it-works"
+                className="rounded-full border border-white/15 px-8 py-4 text-sm font-semibold transition-all hover:border-white/30 hover:bg-white/5"
+                style={{ color: '#FFFFFF' }}
+              >
+                See How It Works
+              </a>
+            </div>
+          </FadeSection>
+
+          {/* Trust badges */}
+          <FadeSection delay={320}>
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs" style={{ color: '#888888' }}>
+              {['10,000+ messages coached', '4 AI personalities', 'Works on any platform'].map((t) => (
+                <span key={t} className="flex items-center gap-2">
+                  <span style={{ color: '#00FF7F' }}>✦</span>
+                  {t}
+                </span>
+              ))}
+            </div>
+          </FadeSection>
+
+          {/* Chat preview mockup */}
+          <FadeSection delay={400} className="mt-20 w-full max-w-sm">
+            <div className="rounded-2xl border border-white/[0.08] p-5 text-left" style={{ background: '#111118' }}>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="h-2 w-2 rounded-full" style={{ background: '#00FF7F' }} />
+                <span className="text-xs" style={{ color: '#888888' }}>Sofia · Instagram</span>
+              </div>
+              {/* Her message */}
+              <div className="flex justify-start mb-3">
+                <div className="rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm max-w-[75%]" style={{ background: 'rgba(255,255,255,0.07)', color: '#FFFFFF' }}>
+                  haha ok then prove it 😂
+                </div>
+              </div>
+              {/* Option cards */}
+              <div className="space-y-2 mt-4">
+                {[
+                  { label: 'A', text: "for you, i'll...but when i do, you better make me a winning bowl of ramen" },
+                  { label: 'B', text: "hmm you really believe in your fighting abilities don't you?" },
+                  { label: 'C', text: "don't tempt me, i'll have your pretty lil hips pinned against the wall like a painting before you know it" },
+                ].map(({ label, text }) => (
+                  <div key={label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 text-xs hover:border-[#00FF7F]/30 transition-colors cursor-pointer" style={{ background: 'rgba(255,255,255,0.03)' }}>
+                    <span className="mt-px shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ background: 'rgba(0,255,127,0.12)', color: '#00FF7F' }}>{label}</span>
+                    <span style={{ color: '#CCCCCC' }}>{text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </FadeSection>
+        </section>
+
+        {/* ── HOW IT WORKS ──────────────────────────────────────────────── */}
+        <section id="how-it-works" className="py-28 px-6">
+          <div className="mx-auto max-w-5xl">
+            <FadeSection className="text-center mb-16">
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Process</span>
+              <h2 className="mt-3 text-4xl font-bold">How CharmIQ Works</h2>
+            </FadeSection>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  num: '01',
+                  icon: <IconUpload />,
+                  title: 'Upload Screenshots',
+                  desc: 'Add screenshots of your conversation so CharmIQ learns how she texts.',
+                  delay: 0,
+                },
+                {
+                  num: '02',
+                  icon: <IconPersona />,
+                  title: 'Pick Your Avatar',
+                  desc: 'Choose from The Charmer, The Romantic, The Smooth Operator or The Freak.',
+                  delay: 100,
+                },
+                {
+                  num: '03',
+                  icon: <IconReply />,
+                  title: 'Get 3 Replies',
+                  desc: 'Instantly receive 3 tailored responses. Pick one, copy it, send it.',
+                  delay: 200,
+                },
+              ].map(({ num, icon, title, desc, delay }) => (
+                <FadeSection key={num} delay={delay}>
+                  <div className="relative rounded-2xl border border-white/[0.07] p-7 h-full transition-colors hover:border-[#00FF7F]/20" style={{ background: '#111118' }}>
+                    <span className="absolute top-6 right-6 text-3xl font-black" style={{ color: 'rgba(0,255,127,0.08)' }}>{num}</span>
+                    <div className="mb-4" style={{ color: '#00FF7F' }}>{icon}</div>
+                    <h3 className="text-lg font-bold mb-2">{title}</h3>
+                    <p className="text-sm leading-relaxed" style={{ color: '#888888' }}>{desc}</p>
+                  </div>
+                </FadeSection>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── AVATARS ───────────────────────────────────────────────────── */}
+        <section id="avatars" className="py-28 px-6" style={{ background: 'rgba(0,255,127,0.02)' }}>
+          <div className="mx-auto max-w-5xl">
+            <FadeSection className="text-center mb-16">
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Avatars</span>
+              <h2 className="mt-3 text-4xl font-bold">Choose Your Style</h2>
+            </FadeSection>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
+              {[
+                {
+                  name: 'The Charmer',
+                  desc: 'Witty, magnetic, makes her chase',
+                  emoji: '😏',
+                  delay: 0,
+                },
+                {
+                  name: 'The Romantic',
+                  desc: 'Deep, warm, makes her feel seen',
+                  emoji: '🌹',
+                  delay: 80,
+                },
+                {
+                  name: 'The Smooth Operator',
+                  desc: 'Composed, slow burn tension',
+                  emoji: '🎯',
+                  delay: 160,
+                },
+                {
+                  name: 'The Freak',
+                  desc: 'Bold, direct, turns up the heat',
+                  emoji: '🔥',
+                  delay: 240,
+                },
+              ].map(({ name, desc, emoji, delay }) => (
+                <FadeSection key={name} delay={delay}>
+                  <div
+                    className="group rounded-2xl border border-white/[0.07] p-6 text-center transition-all duration-300 hover:border-[#00FF7F]/40 hover:shadow-[0_0_30px_rgba(0,255,127,0.08)] cursor-default h-full"
+                    style={{ background: '#111118' }}
+                  >
+                    <div className="mb-4 text-4xl">{emoji}</div>
+                    <h3 className="font-bold text-base mb-2 group-hover:text-[#00FF7F] transition-colors">{name}</h3>
+                    <p className="text-xs leading-relaxed" style={{ color: '#888888' }}>{desc}</p>
+                  </div>
+                </FadeSection>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── SOCIAL PROOF ──────────────────────────────────────────────── */}
+        <section id="testimonials" className="py-28 px-6">
+          <div className="mx-auto max-w-5xl">
+            <FadeSection className="text-center mb-16">
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Testimonials</span>
+              <h2 className="mt-3 text-4xl font-bold">What Users Are Saying</h2>
+            </FadeSection>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  name: 'Jake M',
+                  age: 22,
+                  text: 'I went from dry texter to getting dates within a week. The Charmer avatar is genuinely elite.',
+                  delay: 0,
+                },
+                {
+                  name: 'Tyler R',
+                  age: 19,
+                  text: "I used to overthink every reply for 20 minutes. Now I just open CharmIQ and I'm done in seconds.",
+                  delay: 100,
+                },
+                {
+                  name: 'Marcus B',
+                  age: 25,
+                  text: "The Smooth Operator is exactly what I needed. She literally told me I was the most interesting guy she had talked to.",
+                  delay: 200,
+                },
+              ].map(({ name, age, text, delay }) => (
+                <FadeSection key={name} delay={delay}>
+                  <div className="rounded-2xl border border-white/[0.07] p-7 h-full flex flex-col" style={{ background: '#111118' }}>
+                    <div className="flex gap-0.5 mb-5">
+                      {[...Array(5)].map((_, i) => <IconStar key={i} />)}
+                    </div>
+                    <p className="text-sm leading-relaxed flex-1" style={{ color: '#CCCCCC' }}>
+                      &ldquo;{text}&rdquo;
+                    </p>
+                    <div className="mt-6 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'rgba(0,255,127,0.12)', color: '#00FF7F' }}>
+                        {name[0]}
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold">{name}</div>
+                        <div className="text-xs" style={{ color: '#888888' }}>Age {age}</div>
+                      </div>
+                    </div>
+                  </div>
+                </FadeSection>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── PRICING ───────────────────────────────────────────────────── */}
+        <section id="pricing" className="py-28 px-6" style={{ background: 'rgba(0,255,127,0.02)' }}>
+          <div className="mx-auto max-w-5xl">
+            <FadeSection className="text-center mb-16">
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Pricing</span>
+              <h2 className="mt-3 text-4xl font-bold">Simple Pricing</h2>
+              <p className="mt-3 text-sm" style={{ color: '#888888' }}>No hidden fees. Cancel anytime.</p>
+            </FadeSection>
+
+            {/* 99p Trial — full-width banner */}
+            <FadeSection delay={0} className="mb-6">
+              <div className="relative overflow-hidden rounded-2xl p-[1px]" style={{ background: 'linear-gradient(135deg, #00FF7F, rgba(0,255,127,0.3))' }}>
+                <div className="rounded-2xl px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6" style={{ background: '#0e1a0e' }}>
+                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at left, #00FF7F, transparent 60%)' }} />
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
+                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest animate-pulse" style={{ background: '#00FF7F', color: '#000' }}>
+                        Limited Offer
+                      </span>
+                      <span className="text-xs font-semibold" style={{ color: '#00FF7F' }}>3 Days Only</span>
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-white">Try For $0.99</h3>
+                    <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
+                      20 prompts/day · 2 avatars · Auto-renews unless cancelled
+                    </p>
+                  </div>
+                  <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-extrabold text-white">$0.99</span>
+                      <span className="text-sm" style={{ color: '#888' }}>for 3 days</span>
+                    </div>
+                    <Link
+                      href="/upgrade"
+                      className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(0,255,127,0.4)] whitespace-nowrap"
+                      style={{ background: '#00FF7F', color: '#000000' }}
+                    >
+                      Start Trial — $0.99
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </FadeSection>
+
+            {/* Bottom 3 plans */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+              {/* Starter Pack */}
+              <FadeSection delay={80}>
+                <div className="relative rounded-2xl border border-white/[0.07] p-8 h-full flex flex-col" style={{ background: '#111118' }}>
+                  <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'rgba(0,255,127,0.15)', color: '#00FF7F', border: '1px solid rgba(0,255,127,0.3)' }}>
+                    Save 40%
+                  </span>
+                  <div className="mb-6 mt-1">
+                    <h3 className="text-lg font-bold mb-2">Starter Pack</h3>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-extrabold text-white">$5.99</span>
+                      <span className="text-sm line-through" style={{ color: '#555' }}>$9.99</span>
+                    </div>
+                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>One-time payment · Never expires</span>
+                  </div>
+                  <ul className="space-y-3 flex-1 mb-8">
+                    {['60 prompts total', 'All 4 avatars', 'Never expires', 'One time payment'].map((f) => (
+                      <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
+                        <IconCheck />{f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/upgrade"
+                    className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
+                  >
+                    Get Starter Pack
+                  </Link>
+                </div>
+              </FadeSection>
+
+              {/* Weekly Unlimited */}
+              <FadeSection delay={160}>
+                <div className="rounded-2xl border border-white/[0.07] p-8 h-full flex flex-col" style={{ background: '#111118' }}>
+                  <div className="mb-6">
+                    <h3 className="text-lg font-bold mb-2">Weekly Unlimited</h3>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-4xl font-extrabold text-white">$15.99</span>
+                      <span className="text-sm" style={{ color: '#888' }}>/week</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-3 flex-1 mb-8">
+                    {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+                      <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
+                        <IconCheck />{f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/upgrade"
+                    className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
+                  >
+                    Get Weekly
+                  </Link>
+                </div>
+              </FadeSection>
+
+              {/* Monthly Unlimited — Best Value */}
+              <FadeSection delay={240}>
+                <div className="relative rounded-2xl p-[1px] h-full" style={{ background: 'linear-gradient(135deg, #00FF7F 0%, rgba(0,255,127,0.2) 100%)' }}>
+                  <div className="rounded-2xl p-8 h-full flex flex-col" style={{ background: '#111118' }}>
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest whitespace-nowrap" style={{ background: '#00FF7F', color: '#000000' }}>
+                        Best Value
+                      </span>
+                    </div>
+                    <div className="mb-6 mt-2">
+                      <h3 className="text-lg font-bold mb-2">Monthly Unlimited</h3>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-4xl font-extrabold text-white">$29.99</span>
+                        <span className="text-sm" style={{ color: '#888' }}>/month</span>
+                      </div>
+                      <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>Save $34 vs weekly plan</span>
+                    </div>
+                    <ul className="space-y-3 flex-1 mb-8">
+                      {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+                        <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
+                          <IconCheck />{f}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href="/upgrade"
+                      className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(0,255,127,0.3)]"
+                      style={{ background: '#00FF7F', color: '#000000' }}
+                    >
+                      Get Monthly
+                    </Link>
+                  </div>
+                </div>
+              </FadeSection>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FINAL CTA ─────────────────────────────────────────────────── */}
+        <section className="py-28 px-6">
+          <div className="mx-auto max-w-3xl">
+            <FadeSection>
+              <div className="relative overflow-hidden rounded-3xl border border-[#00FF7F]/20 p-12 text-center" style={{ background: '#111118' }}>
+                {/* Glow */}
+                <div className="pointer-events-none absolute inset-0 opacity-20 blur-[80px]" style={{ background: 'radial-gradient(ellipse at center, #00FF7F 0%, transparent 70%)' }} />
+                <div className="relative">
+                  <h2 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+                    Stop overthinking.<br />
+                    <span style={{ color: '#00FF7F' }}>Start charming.</span>
+                  </h2>
+                  <p className="mb-10 text-base" style={{ color: '#888888' }}>
+                    Join thousands of men using CharmIQ to have better conversations.
+                  </p>
+                  <Link
+                    href="/login"
+                    className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,255,127,0.4)]"
+                    style={{ background: '#00FF7F', color: '#000000' }}
+                  >
+                    Get Started Free
+                  </Link>
+                </div>
+              </div>
+            </FadeSection>
+          </div>
+        </section>
+
+        {/* ── FOOTER ────────────────────────────────────────────────────── */}
+        <footer className="border-t border-white/[0.06] px-6 py-10">
+          <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-6">
+            <span className="text-lg font-bold" style={{ color: '#00FF7F' }}>CharmIQ</span>
+            <div className="flex items-center gap-6 text-sm" style={{ color: '#888888' }}>
+              <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            </div>
+            <span className="text-xs" style={{ color: '#555555' }}>
+              © {new Date().getFullYear()} CharmIQ. All rights reserved.
+            </span>
+          </div>
+        </footer>
+
       </div>
-
-      {/* Text content */}
-      <h1 className="text-center text-4xl font-bold leading-tight tracking-tight">
-        Charm<span className="text-accent">IQ</span>
-      </h1>
-      <p className="mt-3 text-center text-base text-subtext">
-        Your AI Conversation Coach
-      </p>
-      <p className="mx-auto mt-4 max-w-xs text-center text-sm leading-relaxed text-subtext/70">
-        Train on real conversations. Get three reply options. Never run out of things to say.
-      </p>
-
-      {/* CTA */}
-      <Link
-        href="/signup"
-        className="mt-10 w-full max-w-xs rounded-full bg-accent py-4 text-center text-sm font-bold text-black shadow-glow transition hover:shadow-glow-lg"
-      >
-        Get Started
-      </Link>
-      <Link href="/login" className="mt-4 text-sm text-subtext transition hover:text-white">
-        I already have an account
-      </Link>
-    </div>
+    </>
   );
 }

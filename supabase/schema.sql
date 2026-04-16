@@ -11,8 +11,13 @@ create table if not exists public.subscriptions (
   plan text not null default 'free' check (plan in ('free', 'pro', 'elite')),
   stripe_customer_id text,
   stripe_subscription_id text,
+  expires_at timestamptz,
   updated_at timestamptz not null default now()
 );
+
+-- Backfill: add expires_at column on existing installs (safe to re-run)
+alter table public.subscriptions
+  add column if not exists expires_at timestamptz;
 
 -- Characters
 create table if not exists public.characters (
