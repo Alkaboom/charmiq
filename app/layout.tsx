@@ -1,6 +1,6 @@
 import './globals.css';
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { DM_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 
@@ -16,9 +16,35 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online'),
   title: 'CharmIQ — Your AI Conversation Coach',
   description:
     'Train CharmIQ on real conversations, pick a coaching avatar, and get three polished reply options every time.',
+  applicationName: 'CharmIQ',
+  appleWebApp: {
+    capable: true,
+    title: 'CharmIQ',
+    statusBarStyle: 'black-translucent',
+  },
+  manifest: '/manifest.webmanifest',
+  openGraph: {
+    title: 'CharmIQ — Your AI Conversation Coach',
+    description: 'Upload your screenshots. Pick your style. Get 3 perfect replies instantly.',
+    siteName: 'CharmIQ',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CharmIQ — Your AI Conversation Coach',
+    description: 'Upload your screenshots. Pick your style. Get 3 perfect replies instantly.',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0A0A0F',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
