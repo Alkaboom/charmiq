@@ -46,9 +46,12 @@ export async function POST(request: Request) {
     if (plan === 'starter') {
       // Starter Pack = recurring weekly $5.99 subscription. Cancel anytime via the billing portal.
       const starterCoupon = process.env.STRIPE_COUPON_STARTER;
-      const starterDiscount = starterCoupon
-        ? { discounts: [{ coupon: starterCoupon }] as const }
-        : { allow_promotion_codes: true as const };
+      const starterDiscount: Partial<{
+        discounts: { coupon: string }[];
+        allow_promotion_codes: boolean;
+      }> = starterCoupon
+        ? { discounts: [{ coupon: starterCoupon }] }
+        : { allow_promotion_codes: true };
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         customer_email: user.email,
