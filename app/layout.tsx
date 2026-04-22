@@ -7,6 +7,7 @@ import { Toaster } from 'sonner';
 import { AppShell } from '@/components/AppShell';
 import { DevPreviewProvider } from '@/components/DevPreviewProvider';
 import { DevBanner, DevToolbar } from '@/components/DevToolbar';
+import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
 
 const dmSans = DM_Sans({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="min-h-screen bg-background font-sans text-white antialiased"
         style={{ backgroundColor: '#0a0f0a', color: '#ffffff' }}
       >
+        <StandaloneViewport />
         <DevPreviewProvider>
           <DevBanner />
           <ViewModeProvider>

@@ -1,4 +1,4 @@
-export const AVATAR_IDS = ['charmer', 'romantic', 'smooth', 'freak', 'dan'] as const;
+export const AVATAR_IDS = ['charmer', 'romantic', 'smooth', 'freak', 'dan', 'dev'] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
 
 export type AvatarDefinition = {
@@ -8,12 +8,15 @@ export type AvatarDefinition = {
   personality: string;
   description: string;
   styleLabel: string;
+  /** If true, avatar is hidden from the main selector and only shown in the
+   *  "More" popup. Tapping it shows a "coming soon / in development" prompt. */
+  comingSoon?: boolean;
 };
 
 export const AVATARS: Record<AvatarId, AvatarDefinition> = {
   charmer: {
     id: 'charmer',
-    displayName: 'The Charmer',
+    displayName: 'Charmer',
     tagline: 'The Charmer',
     personality:
       'Playful, witty and magnetic. Teases more than he reveals. She always feels like she is slightly chasing the conversation. Push-pull energy throughout. Never lets her fully catch up.',
@@ -22,7 +25,7 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
   },
   romantic: {
     id: 'romantic',
-    displayName: 'The Romantic',
+    displayName: 'Romantic',
     tagline: 'The Romantic',
     personality:
       'Warm, emotionally intelligent and deeply attentive. Makes her feel completely seen and understood. Tender but never weak. Every response lands with genuine feeling.',
@@ -31,7 +34,7 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
   },
   smooth: {
     id: 'smooth',
-    displayName: 'The Smooth Operator',
+    displayName: 'Smooth',
     tagline: 'The Smooth Operator',
     personality:
       'Composed, deliberate and slow burning. Says less than he means. Every message feels like it carries more weight underneath it. Calm confidence throughout. Never rushes.',
@@ -40,7 +43,7 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
   },
   freak: {
     id: 'freak',
-    displayName: 'The Freak',
+    displayName: 'Freak',
     tagline: 'The Freak',
     personality:
       'Starts charming and playful, gradually escalating into bold, direct, emotionally intense territory. Magnetic from the first message. Push-pull energy that makes her feel like she is chasing the conversation. Becomes increasingly daring and expressive as tension builds.',
@@ -51,11 +54,31 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
     id: 'dan',
     displayName: 'Dan',
     tagline: 'Dan',
-    personality: 'Experimental avatar.',
-    description: 'Experimental avatar',
+    personality: 'Experimental avatar — still in development.',
+    description: 'Experimental chatbot, currently in development.',
     styleLabel: 'Dan',
+    comingSoon: true,
+  },
+  dev: {
+    id: 'dev',
+    displayName: 'Dev',
+    tagline: 'Dev',
+    personality: 'Experimental avatar — still in development.',
+    description: 'Experimental chatbot, currently in development.',
+    styleLabel: 'Dev',
+    comingSoon: true,
   },
 };
+
+/** Avatars that appear as primary pills in the selector. */
+export const VISIBLE_AVATAR_IDS: readonly AvatarId[] = AVATAR_IDS.filter(
+  (id) => !AVATARS[id].comingSoon
+);
+
+/** Avatars shown only in the "More" popup (coming soon / in development). */
+export const LOCKED_AVATAR_IDS: readonly AvatarId[] = AVATAR_IDS.filter(
+  (id) => AVATARS[id].comingSoon === true
+);
 
 export function getAvatar(id: string | null | undefined): AvatarDefinition {
   const key = id as AvatarId;

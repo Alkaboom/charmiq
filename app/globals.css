@@ -23,6 +23,25 @@ body {
   @apply animate-pulse rounded-lg bg-white/5;
 }
 
+/* Hide scrollbar while keeping scroll functional (used on avatar row, etc.) */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Standalone (installed-app) only: lock zoom and safe-area fill */
+@media (display-mode: standalone) {
+  html, body {
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+}
+
 @keyframes orb-pulse {
   0%, 100% { transform: scale(1); opacity: 0.8; }
   50% { transform: scale(1.05); opacity: 1; }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
+import { InstallAppButton } from '@/components/InstallAppButton';
 import { createClient } from '@/lib/supabase/client';
 
 /* ─── Scroll-fade hook ─────────────────────────────────────────────────── */
@@ -271,7 +272,7 @@ export default function LandingPage() {
                   num: '02',
                   icon: <IconPersona />,
                   title: 'Pick Your Avatar',
-                  desc: 'Choose from The Charmer, The Romantic, The Smooth Operator or The Freak.',
+                  desc: 'Choose from Charmer, Romantic, Smooth or Freak.',
                   delay: 100,
                 },
                 {
@@ -306,25 +307,25 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
               {[
                 {
-                  name: 'The Charmer',
+                  name: 'Charmer',
                   desc: 'Witty, magnetic, makes her chase',
                   emoji: '😏',
                   delay: 0,
                 },
                 {
-                  name: 'The Romantic',
+                  name: 'Romantic',
                   desc: 'Deep, warm, makes her feel seen',
                   emoji: '🌹',
                   delay: 80,
                 },
                 {
-                  name: 'The Smooth Operator',
+                  name: 'Smooth',
                   desc: 'Composed, slow burn tension',
                   emoji: '🎯',
                   delay: 160,
                 },
                 {
-                  name: 'The Freak',
+                  name: 'Freak',
                   desc: 'Bold, direct, turns up the heat',
                   emoji: '🔥',
                   delay: 240,
@@ -565,6 +566,9 @@ export default function LandingPage() {
             </FadeSection>
           </div>
         </section>
+
+        {/* ── TEMPORARY: PWA install prompt (remove once store-published) ── */}
+        <InstallAppButton />
 
         {/* ── FOOTER ────────────────────────────────────────────────────── */}
         <footer className="border-t border-white/[0.06] px-6 py-10">
