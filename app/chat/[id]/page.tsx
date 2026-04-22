@@ -469,8 +469,8 @@ export default function ChatPage() {
                 placeholder={
                   atLimit ? 'Daily limit reached'
                   : generating ? 'Generating…'
-                  : messages.length > 0 ? 'Paste her reply…'
-                  : 'Paste her message…'
+                  : messages.length > 0 ? 'Paste her reply, then tap ✨'
+                  : 'Paste her message, then tap ✨'
                 }
                 className={`w-full resize-none rounded-xl border px-4 py-2.5 text-sm outline-none transition ${
                   atLimit
@@ -484,10 +484,21 @@ export default function ChatPage() {
               type="button"
               disabled={generating || atLimit}
               onClick={() => atLimit ? setPaywall(true) : void generate()}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
-                atLimit ? 'bg-white/5 text-subtext/40' : 'bg-accent text-black hover:shadow-glow disabled:opacity-50'
+              aria-label={atLimit ? 'Daily limit reached — upgrade to continue' : 'Generate AI replies'}
+              title={atLimit ? 'Daily limit reached' : 'Generate AI replies'}
+              className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+                atLimit
+                  ? 'bg-white/5 text-subtext/40'
+                  : generating
+                    ? 'bg-accent text-black opacity-80'
+                    : 'bg-accent text-black shadow-[0_0_18px_rgba(0,255,127,0.35)] hover:shadow-[0_0_28px_rgba(0,255,127,0.55)] hover:brightness-110'
               }`}
             >
+              {/* Idle-pulse ring (only when input has content and ready to fire) */}
+              {!generating && !atLimit && (theirInput.trim().length > 0 || latestFile) ? (
+                <span className="pointer-events-none absolute inset-0 animate-ping rounded-xl bg-accent/40" />
+              ) : null}
+
               {generating ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
               ) : atLimit ? (
@@ -495,8 +506,11 @@ export default function ChatPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               ) : (
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
+                <svg className="relative h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  {/* Big sparkle */}
+                  <path d="M11.27 3.77a.75.75 0 011.46 0l.74 2.59a4.5 4.5 0 003.17 3.17l2.59.74a.75.75 0 010 1.46l-2.59.74a4.5 4.5 0 00-3.17 3.17l-.74 2.59a.75.75 0 01-1.46 0l-.74-2.59a4.5 4.5 0 00-3.17-3.17l-2.59-.74a.75.75 0 010-1.46l2.59-.74a4.5 4.5 0 003.17-3.17l.74-2.59z" />
+                  {/* Small sparkle top-right */}
+                  <path d="M18.75 2.25a.5.5 0 01.96 0l.3 1.04a2 2 0 001.4 1.4l1.04.3a.5.5 0 010 .96l-1.04.3a2 2 0 00-1.4 1.4l-.3 1.04a.5.5 0 01-.96 0l-.3-1.04a2 2 0 00-1.4-1.4l-1.04-.3a.5.5 0 010-.96l1.04-.3a2 2 0 001.4-1.4l.3-1.04z" />
                 </svg>
               )}
             </button>
