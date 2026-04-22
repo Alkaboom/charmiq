@@ -18,10 +18,10 @@ export default function ParaphrasePage() {
   const [results, setResults] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
+  const [variationSeed, setVariationSeed] = useState(0);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!text.trim()) { toast.error('Type something to rephrase first.'); return; }
+  async function generate(seed = 0) {
+    if (!text.trim()) { toast.error('Paste a message first.'); return; }
     setLoading(true);
     setResults([]);
     setCopied(null);
@@ -29,7 +29,7 @@ export default function ParaphrasePage() {
       const res = await fetch('/api/paraphrase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, avatarId }),
+        body: JSON.stringify({ text, avatarId, variationSeed: seed }),
       });
       const data = (await res.json()) as { results?: string[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
@@ -39,6 +39,17 @@ export default function ParaphrasePage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    void generate(0);
+  }
+
+  function tryAgain() {
+    const nextSeed = variationSeed + 1;
+    setVariationSeed(nextSeed);
+    void generate(nextSeed);
   }
 
   async function copy(idx: number) {
@@ -51,6 +62,7 @@ export default function ParaphrasePage() {
   return (
     <div className="min-h-screen bg-background px-4 pb-28 pt-8">
       <div className="mx-auto max-w-xl">
+
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3">
@@ -60,22 +72,22 @@ export default function ParaphrasePage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Paraphraser</h1>
-              <p className="text-sm text-subtext">Rephrase your message in any style — get 3 options</p>
+              <h1 className="text-2xl font-bold text-white">Charm Paraphrase</h1>
+              <p className="text-sm text-subtext">Elevate your message — get 3 better versions instantly</p>
             </div>
           </div>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Text input */}
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">
-              What do you want to say?
+              Your message
             </label>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Type what you want to say..."
+              placeholder="Paste your message…"
               rows={4}
               className="w-full resize-none rounded-2xl border border-white/[0.06] bg-card px-4 py-3 text-sm text-white placeholder:text-subtext/50 outline-none focus:border-violet/40 transition shadow-card"
             />
@@ -113,11 +125,11 @@ export default function ParaphrasePage() {
             disabled={loading || !text.trim()}
             className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
           >
-            {loading ? 'Rephrasing…' : 'Paraphrase ✨'}
+            {loading ? 'Rewriting…' : 'Rewrite Message ✨'}
           </button>
         </form>
 
-        {/* Results — 3 options */}
+        {/* Results */}
         {results.length > 0 && (
           <div className="mt-6 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your options</h2>
@@ -137,6 +149,16 @@ export default function ParaphrasePage() {
                 </button>
               </div>
             ))}
+
+            {/* Try Again */}
+            <button
+              type="button"
+              onClick={tryAgain}
+              disabled={loading}
+              className="mt-1 w-full rounded-xl border border-white/[0.08] bg-card py-3 text-sm font-semibold text-subtext transition hover:border-violet/30 hover:text-white disabled:opacity-50"
+            >
+              {loading ? 'Rewriting…' : 'Try Again →'}
+            </button>
           </div>
         )}
       </div>
