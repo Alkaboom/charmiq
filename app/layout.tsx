@@ -7,6 +7,7 @@ import { Toaster } from 'sonner';
 import { AppShell } from '@/components/AppShell';
 import { DevPreviewProvider } from '@/components/DevPreviewProvider';
 import { DevBanner, DevToolbar } from '@/components/DevToolbar';
+import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
 
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         style={{ backgroundColor: '#0a0f0a', color: '#ffffff' }}
       >
         <StandaloneViewport />
+        <ServiceWorkerRegister />
         <DevPreviewProvider>
           <DevBanner />
           <ViewModeProvider>
