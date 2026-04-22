@@ -218,7 +218,7 @@ export default function DashboardPage() {
                 <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
               </div>
             ) : eu?.unlimited ? (
-              <div className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs text-accent">
+              <div className="rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">
                 Unlimited
               </div>
             ) : null}
@@ -244,16 +244,12 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Upgrade banner */}
+        {/* Upgrade banner — slim strip */}
         {ep === 'free' && !eu?.isAdmin ? (
-          <div className="mt-5 rounded-2xl border border-accent/20 bg-accent/5 p-5">
-            <p className="text-sm font-medium text-white">Unlock unlimited responses and profiles</p>
-            <p className="mt-1 text-xs text-subtext">Upgrade to Premium for the full experience.</p>
-            <Link
-              href="/upgrade"
-              className="mt-4 inline-block rounded-xl bg-accent px-5 py-2 text-sm font-bold text-black transition hover:shadow-glow"
-            >
-              Upgrade
+          <div className="mt-4 flex h-10 items-center justify-between rounded-xl border border-violet/25 bg-[#1a1025] px-4">
+            <p className="text-xs text-subtext">✦ Upgrade to Pro — Unlock unlimited responses</p>
+            <Link href="/upgrade" className="text-xs font-semibold text-violet transition hover:text-violet/80">
+              Upgrade →
             </Link>
           </div>
         ) : null}
@@ -262,10 +258,10 @@ export default function DashboardPage() {
         <div className="mt-6 grid grid-cols-2 gap-3">
           <Link
             href={atCharLimit ? '/upgrade' : '/create'}
-            className="rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
+            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
-              <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
+              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
             </div>
@@ -274,10 +270,10 @@ export default function DashboardPage() {
           </Link>
           <Link
             href="/paraphrase"
-            className="rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
+            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
-              <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
+              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
             </div>
@@ -286,15 +282,18 @@ export default function DashboardPage() {
           </Link>
           <Link
             href="/pickup"
-            className="col-span-2 flex items-center gap-4 rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
+            className="col-span-2 flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10">
-              <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
+              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-white">Pickup Lines</p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-semibold text-white">Pickup Lines</p>
+                <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
+              </div>
               <p className="text-xs text-subtext">Upload her profile — AI writes your opener</p>
             </div>
             <svg className="ml-auto h-4 w-4 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

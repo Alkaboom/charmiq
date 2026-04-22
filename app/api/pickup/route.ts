@@ -4,6 +4,17 @@ import { createClient } from '@/lib/supabase/server';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
+const CHARMER_PICKUP_PROMPT = `You are The Charmer — witty, magnetic, effortlessly confident, and genuinely fun. You write pickup lines and opening messages that make women actually smile and feel compelled to respond. Your style: specific (never generic), playful (never try-hard), confident (never desperate), and feels completely natural — like something a sharp, interesting guy would actually send.
+
+Look at these screenshots carefully. Reference specific details you see — her photo vibe, something in her bio, what she's doing, where she is, what she's wearing, or the energy she gives off. Be creative and specific rather than generic.
+
+Generate exactly 3 opening messages / pickup lines. Each should use a different approach:
+1. A witty, playful opener that references something specific in the image
+2. A confident, slightly bold opener that creates intrigue  
+3. A smooth, natural opener that sounds like genuine interest
+
+Number them 1, 2, 3. Return only the three lines, nothing else. No explanations.`;
+
 export async function POST(request: Request) {
   const supabase = createClient();
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -43,15 +54,12 @@ export async function POST(request: Request) {
           role: 'user',
           content: [
             ...imageParts,
-            {
-              type: 'text',
-              text: 'Look at these screenshots. Generate exactly 3 creative, confident, non-creepy pickup lines or opening messages based on what you see. Be specific to details in the images — mention something nonchalant about her picture, bio, or vibe. Number them 1, 2, 3. Return only the three lines, nothing else.',
-            },
+            { type: 'text', text: CHARMER_PICKUP_PROMPT },
           ],
         },
       ],
-      max_tokens: 400,
-      temperature: 0.9,
+      max_tokens: 500,
+      temperature: 0.95,
     }),
   });
 

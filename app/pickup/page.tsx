@@ -73,15 +73,27 @@ export default function PickupPage() {
       <div className="mx-auto max-w-xl">
         {/* Header */}
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
-            <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
+            <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
             </svg>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
+              <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                In Dev
+              </span>
+            </div>
             <p className="text-sm text-subtext">Upload her profile or picture — AI writes your opener</p>
           </div>
+        </div>
+
+        {/* In-dev notice */}
+        <div className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3">
+          <p className="text-xs text-amber-400">
+            This feature is actively improving. Results get better with clearer, higher-quality screenshots.
+          </p>
         </div>
 
         {/* Upload area */}
@@ -89,7 +101,7 @@ export default function PickupPage() {
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-          className="cursor-pointer rounded-2xl border-2 border-dashed border-white/10 bg-card p-8 text-center transition hover:border-accent/30"
+          className="cursor-pointer rounded-2xl border-2 border-dashed border-white/[0.08] bg-card p-8 text-center transition hover:border-violet/30 shadow-card"
         >
           <input
             ref={inputRef}
@@ -105,7 +117,7 @@ export default function PickupPage() {
           <p className="text-sm text-white">
             {images.length === 0 ? 'Tap to upload her profile, bio, or pic' : `${images.length}/3 uploaded — tap to add more`}
           </p>
-          <p className="mt-1 text-xs text-subtext">Up to 3 screenshots</p>
+          <p className="mt-1 text-xs text-subtext">Up to 3 screenshots · More detail = better lines</p>
         </div>
 
         {/* Previews */}
@@ -142,13 +154,13 @@ export default function PickupPage() {
           <div className="mt-6 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your openers</h2>
             {lines.map((line, i) => (
-              <div key={i} className="flex items-start gap-3 rounded-2xl border border-accent/20 bg-card p-4">
-                <span className="mt-0.5 shrink-0 text-xs font-bold text-accent">{i + 1}</span>
+              <div key={i} className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card">
+                <span className="mt-0.5 shrink-0 text-xs font-bold text-violet">{i + 1}</span>
                 <p className="flex-1 text-sm leading-relaxed text-white">{line}</p>
                 <button
                   type="button"
                   onClick={() => void copy(i)}
-                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-accent/40 hover:text-accent"
+                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-violet/40 hover:text-violet"
                 >
                   {copied === i ? 'Copied!' : 'Copy'}
                 </button>

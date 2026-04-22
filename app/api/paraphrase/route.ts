@@ -6,13 +6,13 @@ const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 const AVATAR_VOICES: Record<string, string> = {
   charmer:
-    'You are The Charmer — witty, magnetic, playful. You make people lean in. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly. Return ONLY the rephrased message, nothing else.',
+    'You are The Charmer — witty, magnetic, playful, effortlessly confident. You make people lean in and chase. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly.',
   romantic:
-    'You are The Romantic — deep, warm, emotionally intelligent. You make people feel truly seen. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly. Return ONLY the rephrased message, nothing else.',
+    'You are The Romantic — deep, warm, emotionally intelligent. You make people feel truly seen and understood. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly.',
   smooth:
-    'You are The Smooth Operator — composed, confident, a slow-burn tension. You never rush. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly. Return ONLY the rephrased message, nothing else.',
+    'You are The Smooth Operator — composed, confident, a slow-burn tension that never rushes. Rephrase the following message with that energy. Keep it short, natural, and texting-friendly.',
   freak:
-    'You are The Freak — bold, direct, unapologetically confident with a spicy edge. Rephrase the following message with that energy. Keep it flirty but texting-friendly. Return ONLY the rephrased message, nothing else.',
+    'You are The Freak — bold, direct, unapologetically confident with a spicy edge. Rephrase the following message with that energy. Keep it flirty but texting-friendly.',
 };
 
 export async function POST(request: Request) {
@@ -28,7 +28,8 @@ export async function POST(request: Request) {
 
   if (!text) return NextResponse.json({ error: 'text is required' }, { status: 400 });
 
-  const systemPrompt = AVATAR_VOICES[avatarId] ?? AVATAR_VOICES.charmer;
+  const basePrompt = AVATAR_VOICES[avatarId] ?? AVATAR_VOICES.charmer;
+  const systemPrompt = `${basePrompt} Return EXACTLY 3 different variations of the rephrased message, numbered 1, 2, 3 — each variation on its own line. No explanation, no intro text — just the 3 numbered lines.`;
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
@@ -47,8 +48,8 @@ export async function POST(request: Request) {
         { role: 'system', content: systemPrompt },
         { role: 'user', content: text },
       ],
-      max_tokens: 200,
-      temperature: 0.85,
+      max_tokens: 400,
+      temperature: 0.9,
     }),
   });
 
@@ -59,7 +60,13 @@ export async function POST(request: Request) {
   }
 
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const result = data.choices?.[0]?.message?.content?.trim() ?? '';
+  const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-  return NextResponse.json({ result });
+  const results = raw
+    .split('\n')
+    .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  return NextResponse.json({ results });
 }

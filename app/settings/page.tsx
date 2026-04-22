@@ -19,9 +19,24 @@ function planLabel(plan: PlanTier) {
 }
 
 function planBadgeClasses(plan: PlanTier) {
-  if (plan === 'elite') return 'bg-accent/10 text-accent';
-  if (plan === 'pro') return 'bg-blue-500/10 text-blue-400';
+  if (plan === 'elite') return 'bg-violet/10 text-violet';
+  if (plan === 'pro') return 'bg-violet/10 text-violet';
   return 'bg-white/5 text-subtext';
+}
+
+const GRADIENTS = [
+  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+  'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+  'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+];
+
+function getAvatarGradient(name: string): string {
+  return GRADIENTS[name.charCodeAt(0) % GRADIENTS.length];
 }
 
 function barColor(pct: number) {
@@ -152,7 +167,10 @@ export default function SettingsPage() {
 
         {/* Profile section */}
         <div className="mt-8 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-xl font-bold text-accent">
+          <div
+            className="flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold text-white"
+            style={{ background: getAvatarGradient(displayName || 'U') }}
+          >
             {displayName[0]?.toUpperCase() ?? 'U'}
           </div>
           <div className="flex-1 min-w-0">
@@ -192,6 +210,7 @@ export default function SettingsPage() {
               Upgrade for more
             </Link>
           ) : null}
+
         </div>
 
         {/* Menu rows */}

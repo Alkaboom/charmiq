@@ -7,13 +7,13 @@
 }
 
 html {
-  background-color: #0a0f0a;
+  background-color: #0A0A0F;
   overflow-x: hidden;
 }
 
 body {
   @apply bg-background text-white antialiased;
-  background-color: #0a0f0a;
+  background-color: #0A0A0F;
   overflow-x: hidden;
   width: 100%;
   position: relative;

@@ -52,7 +52,7 @@ export function BottomNav() {
   const items = isDevMode ? [...BASE_NAV, DEV_NAV_ITEM] : BASE_NAV;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/5 bg-[#0a0f0a]/95 backdrop-blur-md">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/[0.06] bg-[#0D0D14]">
       <div className="mx-auto flex max-w-[390px] items-center justify-around py-2">
         {items.map((item) => {
           const active = isActive(pathname, item.href);
@@ -61,8 +61,17 @@ export function BottomNav() {
             <Link
               key={item.label}
               href={item.href}
-              className={`flex flex-col items-center gap-1 px-2 py-1.5 ${active ? 'text-accent' : isDevItem ? 'text-amber-400/70' : 'text-subtext'}`}
+              className={`relative flex flex-col items-center gap-1 px-2 py-1.5 transition-colors ${
+                active
+                  ? 'text-violet'
+                  : isDevItem
+                    ? 'text-amber-400/60'
+                    : 'text-[#4B5563]'
+              }`}
             >
+              {active && (
+                <span className="absolute top-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-violet" />
+              )}
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
               </svg>
