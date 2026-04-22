@@ -273,7 +273,7 @@ export default function DashboardPage() {
             <p className="mt-0.5 text-xs text-subtext">Create a character</p>
           </Link>
           <Link
-            href="/dashboard"
+            href="/avatars"
             className="rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
@@ -282,7 +282,7 @@ export default function DashboardPage() {
               </svg>
             </div>
             <p className="mt-3 text-sm font-semibold text-white">AI Coach</p>
-            <p className="mt-0.5 text-xs text-subtext">Get reply suggestions</p>
+            <p className="mt-0.5 text-xs text-subtext">Pick your style</p>
           </Link>
         </div>
 
