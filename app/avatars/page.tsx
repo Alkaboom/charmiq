@@ -39,6 +39,12 @@ const AVATAR_STYLE: Record<
     accent: '#94A3B8',
     example: 'Experimental avatar.',
   },
+  dev: {
+    emoji: '🧪',
+    gradient: 'linear-gradient(135deg, #64748B 0%, #1E293B 100%)',
+    accent: '#94A3B8',
+    example: 'Experimental avatar.',
+  },
 };
 
 const PUBLIC_AVATARS: AvatarId[] = ['charmer', 'romantic', 'smooth', 'freak'];
