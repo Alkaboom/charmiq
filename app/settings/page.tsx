@@ -261,6 +261,60 @@ export default function SettingsPage() {
           </Link>
         </div>
 
+        {/* Updates */}
+        <div className="mt-8">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-subtext">Updates</h2>
+          <div className="mb-3 flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+            <span className="text-sm text-white">Version</span>
+            <span className="text-xs font-semibold text-accent">v1.0.0 — Current</span>
+          </div>
+          <p className="mb-3 text-xs text-subtext">Coming soon</p>
+          <div className="space-y-2.5">
+            {([
+              {
+                title: 'Icebreaker',
+                desc: 'Restart cold conversations with AI-generated openers based on your chat history',
+                status: 'In Development' as const,
+              },
+              {
+                title: 'Smart Prompts',
+                desc: 'Context-aware reply suggestions that adapt to conversation tone',
+                status: 'Planned' as const,
+              },
+              {
+                title: 'Enhanced Pickup Lines',
+                desc: 'Multi-photo analysis for deeper personalised openers',
+                status: 'Planned' as const,
+              },
+              {
+                title: 'Vibe Check',
+                desc: 'Paste a conversation and get a full analysis of her interest level',
+                status: 'Planned' as const,
+              },
+            ] as { title: string; desc: string; status: 'In Development' | 'Planned' }[]).map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border-l-2 bg-card px-4 py-3.5"
+                style={{ borderLeftColor: item.status === 'In Development' ? '#facc15' : '#444' }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-white">{item.title}</p>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      item.status === 'In Development'
+                        ? 'bg-amber-400/15 text-amber-400'
+                        : 'bg-white/5 text-subtext'
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-subtext">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Sign out */}
         <button
           type="button"

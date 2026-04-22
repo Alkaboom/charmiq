@@ -1,0 +1,162 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+export default function PickupPage() {
+  const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
+  const [lines, setLines] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function handleFiles(files: FileList | null) {
+    if (!files) return;
+    const newImages = Array.from(files).slice(0, 3 - images.length);
+    const mapped = newImages.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    setImages((prev) => [...prev, ...mapped].slice(0, 3));
+  }
+
+  function removeImage(idx: number) {
+    setImages((prev) => {
+      URL.revokeObjectURL(prev[idx].preview);
+      return prev.filter((_, i) => i !== idx);
+    });
+  }
+
+  async function toBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve((reader.result as string).split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function generate() {
+    if (images.length === 0) { toast.error('Upload at least one screenshot first.'); return; }
+    setLoading(true);
+    setLines([]);
+    try {
+      const encoded = await Promise.all(
+        images.map(async ({ file }) => ({
+          base64: await toBase64(file),
+          mediaType: file.type || 'image/jpeg',
+        }))
+      );
+      const res = await fetch('/api/pickup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ images: encoded }),
+      });
+      const data = (await res.json()) as { lines?: string[]; error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Failed');
+      setLines(data.lines ?? []);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function copy(idx: number) {
+    await navigator.clipboard.writeText(lines[idx]);
+    setCopied(idx);
+    setTimeout(() => setCopied(null), 2000);
+  }
+
+  return (
+    <div className="min-h-screen bg-background px-4 pb-28 pt-8">
+      <div className="mx-auto max-w-xl">
+        {/* Header */}
+        <div className="mb-8 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
+            <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
+            <p className="text-sm text-subtext">Upload her profile or picture — AI writes your opener</p>
+          </div>
+        </div>
+
+        {/* Upload area */}
+        <div
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+          className="cursor-pointer rounded-2xl border-2 border-dashed border-white/10 bg-card p-8 text-center transition hover:border-accent/30"
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+          <svg className="mx-auto mb-3 h-8 w-8 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <p className="text-sm text-white">
+            {images.length === 0 ? 'Tap to upload her profile, bio, or pic' : `${images.length}/3 uploaded — tap to add more`}
+          </p>
+          <p className="mt-1 text-xs text-subtext">Up to 3 screenshots</p>
+        </div>
+
+        {/* Previews */}
+        {images.length > 0 && (
+          <div className="mt-4 flex gap-3">
+            {images.map((img, i) => (
+              <div key={i} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img.preview} alt="" className="h-20 w-20 rounded-xl object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white/70 hover:text-white"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Generate button */}
+        <button
+          type="button"
+          onClick={() => void generate()}
+          disabled={loading || images.length === 0}
+          className="mt-6 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
+        >
+          {loading ? 'Generating…' : 'Generate Pickup Lines ✨'}
+        </button>
+
+        {/* Results */}
+        {lines.length > 0 && (
+          <div className="mt-6 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your openers</h2>
+            {lines.map((line, i) => (
+              <div key={i} className="flex items-start gap-3 rounded-2xl border border-accent/20 bg-card p-4">
+                <span className="mt-0.5 shrink-0 text-xs font-bold text-accent">{i + 1}</span>
+                <p className="flex-1 text-sm leading-relaxed text-white">{line}</p>
+                <button
+                  type="button"
+                  onClick={() => void copy(i)}
+                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-accent/40 hover:text-accent"
+                >
+                  {copied === i ? 'Copied!' : 'Copy'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

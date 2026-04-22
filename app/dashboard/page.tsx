@@ -273,16 +273,33 @@ export default function DashboardPage() {
             <p className="mt-0.5 text-xs text-subtext">Create a character</p>
           </Link>
           <Link
-            href="/avatars"
+            href="/paraphrase"
             className="rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
               <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
             </div>
-            <p className="mt-3 text-sm font-semibold text-white">AI Coach</p>
-            <p className="mt-0.5 text-xs text-subtext">Pick your style</p>
+            <p className="mt-3 text-sm font-semibold text-white">Paraphraser</p>
+            <p className="mt-0.5 text-xs text-subtext">Rephrase in your style</p>
+          </Link>
+          <Link
+            href="/pickup"
+            className="col-span-2 flex items-center gap-4 rounded-2xl border border-white/5 bg-card p-4 transition hover:border-accent/30"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10">
+              <svg className="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-white">Pickup Lines</p>
+              <p className="text-xs text-subtext">Upload her profile — AI writes your opener</p>
+            </div>
+            <svg className="ml-auto h-4 w-4 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </Link>
         </div>
 
