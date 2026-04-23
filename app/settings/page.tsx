@@ -37,6 +37,13 @@ const GRADIENTS = [
   'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
 ];
 
+const EMOJI_AVATARS = [
+  '😎', '🔥', '💀', '👑', '⚡', '🦁', '🐺', '🎯',
+  '💎', '🚀', '🌙', '⭐', '💪', '🎭', '🦋', '🌊',
+  '🏆', '💫', '🐉', '🦅', '🌺', '🎸', '🤠', '🥷',
+  '🐻', '🦊', '🐯', '🦄', '🐸', '🤖', '👾', '🎃',
+];
+
 function getAvatarGradient(name: string): string {
   return GRADIENTS[name.charCodeAt(0) % GRADIENTS.length];
 }
@@ -110,6 +117,16 @@ export default function SettingsPage() {
   const [cancelSuccess, setCancelSuccess] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
+  // Profile edit
+  const [avatarEmoji, setAvatarEmoji] = useState<string | null>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editEmoji, setEditEmoji] = useState<string | null>(null);
+  const [pwNew, setPwNew] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [pwSaved, setPwSaved] = useState(false);
+
   const load = useCallback(async () => {
     const {
       data: { user },
@@ -123,6 +140,8 @@ export default function SettingsPage() {
       user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email?.split('@')[0] ?? 'User'
     );
     setIsAdmin(user.email?.toLowerCase() === ADMIN_EMAIL);
+    const emoji = user.user_metadata?.avatar_emoji as string | undefined;
+    if (emoji) setAvatarEmoji(emoji);
 
     const uRes = await fetch('/api/usage');
     if (uRes.ok) {
@@ -259,6 +278,29 @@ export default function SettingsPage() {
     }
   }
 
+  async function saveProfile() {
+    setProfileSaving(true);
+    setProfileError(null);
+    setPwSaved(false);
+    try {
+      const meta: Record<string, string> = { full_name: editName.trim() || displayName };
+      if (editEmoji) meta.avatar_emoji = editEmoji;
+      const updates: Parameters<typeof supabase.auth.updateUser>[0] = { data: meta };
+      if (pwNew.trim()) updates.password = pwNew.trim();
+      const { error } = await supabase.auth.updateUser(updates);
+      if (error) { setProfileError(error.message); return; }
+      if (editName.trim()) setDisplayName(editName.trim());
+      if (editEmoji) setAvatarEmoji(editEmoji);
+      if (pwNew.trim()) setPwSaved(true);
+      setPwNew('');
+      setProfileModalOpen(false);
+    } catch {
+      setProfileError('Something went wrong. Please try again.');
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
   async function signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -301,6 +343,103 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
+      {/* ── Profile edit modal ── */}
+      {profileModalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-edit-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 id="profile-edit-title" className="text-lg font-semibold text-white">Edit Profile</h2>
+              <button
+                type="button"
+                onClick={() => { setProfileModalOpen(false); setProfileError(null); setPwNew(''); }}
+                className="rounded-full p-1 text-subtext transition hover:bg-white/10 hover:text-white"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Current avatar preview */}
+            <div className="mb-4 flex justify-center">
+              {editEmoji ?? avatarEmoji ? (
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/5 text-4xl">
+                  {editEmoji ?? avatarEmoji}
+                </div>
+              ) : (
+                <div
+                  className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white"
+                  style={{ background: getAvatarGradient(displayName || 'U') }}
+                >
+                  {displayName[0]?.toUpperCase() ?? 'U'}
+                </div>
+              )}
+            </div>
+
+            {/* Emoji picker */}
+            <p className="mb-2 text-xs font-medium text-subtext">Choose avatar</p>
+            <div className="mb-5 grid grid-cols-8 gap-1.5">
+              {EMOJI_AVATARS.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  onClick={() => setEditEmoji(e)}
+                  className={`rounded-lg py-1 text-xl transition ${
+                    (editEmoji ?? avatarEmoji) === e
+                      ? 'bg-accent/20 ring-1 ring-accent'
+                      : 'hover:bg-white/5'
+                  }`}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+
+            {/* Display name */}
+            <label className="mb-1 block text-xs font-medium text-subtext" htmlFor="edit-name">
+              Display name
+            </label>
+            <input
+              id="edit-name"
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              placeholder={displayName}
+              className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+            />
+
+            {/* New password */}
+            <label className="mb-1 block text-xs font-medium text-subtext" htmlFor="edit-pw">
+              New password <span className="text-subtext/40">(leave blank to keep current)</span>
+            </label>
+            <input
+              id="edit-pw"
+              type="password"
+              value={pwNew}
+              onChange={(e) => setPwNew(e.target.value)}
+              placeholder="••••••••"
+              className="mb-5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+            />
+
+            {profileError ? <p className="mb-3 text-sm text-red-400">{profileError}</p> : null}
+
+            <button
+              type="button"
+              disabled={profileSaving}
+              onClick={() => void saveProfile()}
+              className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+            >
+              {profileSaving ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {cancelModalOpen ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
@@ -343,14 +482,31 @@ export default function SettingsPage() {
         </Link>
         <h1 className="text-2xl font-bold text-white">Settings</h1>
 
-        {/* Profile section */}
-        <div className="mt-8 flex items-center gap-4">
-          <div
-            className="flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold text-white"
-            style={{ background: getAvatarGradient(displayName || 'U') }}
-          >
-            {displayName[0]?.toUpperCase() ?? 'U'}
-          </div>
+        {/* Profile section — tap to edit */}
+        <button
+          type="button"
+          onClick={() => {
+            setEditName(displayName);
+            setEditEmoji(avatarEmoji);
+            setPwNew('');
+            setProfileError(null);
+            setPwSaved(false);
+            setProfileModalOpen(true);
+          }}
+          className="mt-8 flex w-full items-center gap-4 rounded-2xl p-3 text-left transition hover:bg-white/5"
+        >
+          {avatarEmoji ? (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/5 text-3xl">
+              {avatarEmoji}
+            </div>
+          ) : (
+            <div
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white"
+              style={{ background: getAvatarGradient(displayName || 'U') }}
+            >
+              {displayName[0]?.toUpperCase() ?? 'U'}
+            </div>
+          )}
           <div className="flex-1 min-w-0">
             <p className="truncate text-sm font-semibold text-white">{displayName}</p>
             <p className="truncate text-xs text-subtext">{email}</p>
@@ -360,7 +516,13 @@ export default function SettingsPage() {
               {planLabel(effectivePlan)}
             </span>
           </div>
-        </div>
+          <svg className="h-4 w-4 shrink-0 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+        {pwSaved ? (
+          <p className="mt-1 text-center text-xs text-emerald-400">Password updated.</p>
+        ) : null}
 
         {/* Usage Limits */}
         <div className="mt-8">
@@ -461,52 +623,54 @@ export default function SettingsPage() {
             ) : null}
             {cancelError ? <p className="mt-4 text-sm text-red-400">{cancelError}</p> : null}
 
-            {subLoaded && hasStripeSubscription ? (
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                {cancelAtPeriodEnd ? (
-                  <>
+            {subLoaded ? (
+              effectivePlan !== 'free' || hasStripeSubscription ? (
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                  {cancelAtPeriodEnd ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                      >
+                        Cancellation pending
+                      </button>
+                      <button
+                        type="button"
+                        disabled={resumeLoading}
+                        onClick={() => void resumeSubscription()}
+                        className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+                      >
+                        {resumeLoading ? 'Working…' : 'Renew subscription'}
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      disabled
-                      className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                      disabled={cancelLoading}
+                      onClick={() => {
+                        setCancelModalOpen(true);
+                        setCancelError(null);
+                        setCancelSuccess(null);
+                      }}
+                      className="w-full rounded-2xl border-2 border-red-500/50 bg-red-500/10 py-4 text-base font-bold text-red-100 transition hover:bg-red-500/20 disabled:opacity-50"
                     >
-                      Cancellation pending
+                      Cancel anytime — tap to cancel
                     </button>
-                    <button
-                      type="button"
-                      disabled={resumeLoading}
-                      onClick={() => void resumeSubscription()}
-                      className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
-                    >
-                      {resumeLoading ? 'Working…' : 'Renew subscription'}
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={cancelLoading}
-                    onClick={() => {
-                      setCancelModalOpen(true);
-                      setCancelError(null);
-                      setCancelSuccess(null);
-                    }}
-                    className="w-full rounded-2xl border-2 border-red-500/50 bg-red-500/10 py-4 text-base font-bold text-red-100 transition hover:bg-red-500/20 disabled:opacity-50"
-                  >
-                    Cancel Subscription
-                  </button>
-                )}
-              </div>
-            ) : subLoaded && !hasStripeSubscription ? (
-              <Link
-                href="/upgrade"
-                className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
-              >
-                Upgrade plan
-              </Link>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href="/upgrade"
+                  className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
+                >
+                  Upgrade plan
+                </Link>
+              )
             ) : null}
 
             <p className="mt-3 text-center text-xs text-subtext/70">
-              {hasStripeSubscription ? (
+              {effectivePlan !== 'free' || hasStripeSubscription ? (
                 <>
                   Change plan?{' '}
                   <Link href="/upgrade" className="text-accent hover:underline">
