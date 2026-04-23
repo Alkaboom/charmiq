@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { InstallAppButton } from '@/components/InstallAppButton';
 import { createClient } from '@/lib/supabase/client';
@@ -77,18 +77,22 @@ function IconReply() {
     </svg>
   );
 }
-function IconPencil() {
+function IconPenLine() {
   return (
     <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 20h9" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
     </svg>
   );
 }
-function IconFlame() {
+function IconSparkles() {
   return (
     <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925-3.477 5.999 5.999 0 00-1.636-1.114M12 18a3.75 3.75 0 01-3.75-3.75 4.5 4.5 0 011.313-3.172" />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3v2m0 14v2m-7-7H3m18 0h-2M5.6 5.6l1.4 1.4m10 10.4 1.4 1.4M5.6 18.4l1.4-1.4M17 6.2l1.4-1.4M9 2l.88 2.64a2 2 0 001.27 1.27L15 7l-2.64.88a2 2 0 00-1.27 1.27L9 12l-.88-2.64a2 2 0 00-1.27-1.27L4 7l2.64-.88a2 2 0 001.27-1.27L9 2z"
+      />
     </svg>
   );
 }
@@ -107,11 +111,35 @@ function IconStar() {
   );
 }
 
+const FAQ_ITEMS = [
+  {
+    q: 'How does CharmIQ work?',
+    a: 'You upload screenshots of your conversation. CharmIQ reads the context, picks up her texting style, and generates 3 replies tailored to the situation. Pick one, copy it, send it.',
+  },
+  {
+    q: 'Is my data private?',
+    a: 'Yes. Screenshots are processed by AI to extract context and are not stored permanently. We never sell your data. Full details in our Privacy Policy.',
+  },
+  {
+    q: 'Can I cancel anytime?',
+    a: 'Yes — cancel any time from Settings. Your access continues until the end of your current period. No questions asked.',
+  },
+  {
+    q: "What's the difference between the avatars?",
+    a: 'Charmer is witty and playful. Romantic is deep and warm. Smooth is composed and slow burn. Freak is bold and direct. Each one produces completely different replies.',
+  },
+  {
+    q: 'Does it work on any platform?',
+    a: 'Yes. Works for any text-based conversation — Instagram, WhatsApp, Tinder, Snapchat, iMessage, or anything else.',
+  },
+] as const;
+
 /* ═══════════════════════════════════════════════════════════════════════════
    PAGE
 ═══════════════════════════════════════════════════════════════════════════ */
 export default function LandingPage() {
   const router = useRouter();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Defensive OAuth handling. If Supabase fell back to the Site URL (this page)
   // instead of honouring our `redirectTo`, the OAuth code lands here as `?code=...`.
@@ -171,7 +199,7 @@ export default function LandingPage() {
               className="rounded-full px-5 py-2 text-sm font-semibold transition-all hover:brightness-110"
               style={{ background: '#7C3AED', color: '#000000' }}
             >
-              Start now
+              Try Now
             </Link>
           </div>
           {/* Mobile CTA */}
@@ -180,7 +208,7 @@ export default function LandingPage() {
             className="md:hidden rounded-full px-4 py-2 text-xs font-semibold"
             style={{ background: '#7C3AED', color: '#000000' }}
           >
-            Start now
+            Try Now
           </Link>
         </nav>
 
@@ -190,9 +218,12 @@ export default function LandingPage() {
           <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] max-w-[100vw] rounded-full opacity-10 blur-[120px]" style={{ background: '#7C3AED' }} />
 
           <FadeSection>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs mb-8" style={{ color: '#7C3AED', background: 'rgba(124,58,237,0.06)' }}>
+            <div
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide mb-8 uppercase"
+              style={{ color: '#7C3AED', background: 'rgba(124,58,237,0.06)' }}
+            >
               <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#7C3AED' }} />
-              AI Dating Coach · 10,000+ messages coached
+              The #1 texting app for men
             </div>
           </FadeSection>
 
@@ -212,19 +243,30 @@ export default function LandingPage() {
           <FadeSection delay={240}>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/login"
+                href="/upgrade"
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
                 style={{ background: '#7C3AED', color: '#000000' }}
               >
-                Start now
+                Start Now — 99p Trial
               </Link>
+              <a
+                href="#how-it-works"
+                className="rounded-full border border-white/15 px-8 py-4 text-sm font-semibold transition-all hover:border-white/30 hover:bg-white/5"
+                style={{ color: '#FFFFFF' }}
+              >
+                See How It Works
+              </a>
             </div>
           </FadeSection>
 
           {/* Trust badges */}
           <FadeSection delay={320}>
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs" style={{ color: '#888888' }}>
-              {['10,000+ messages coached', '4 AI personalities', 'Works on any platform'].map((t) => (
+            <div className="mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-3 text-left text-xs sm:text-center" style={{ color: '#888888' }}>
+              {[
+                '10,000+ conversations coached',
+                '4 AI personalities',
+                'Works on Instagram, WhatsApp, Tinder & more',
+              ].map((t) => (
                 <span key={t} className="flex items-center gap-2">
                   <span style={{ color: '#7C3AED' }}>✦</span>
                   {t}
@@ -233,12 +275,37 @@ export default function LandingPage() {
             </div>
           </FadeSection>
 
+          <FadeSection delay={360} className="mt-8 w-full max-w-3xl px-2">
+            <p
+              className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.2em]"
+              style={{ color: 'rgba(107, 114, 128, 0.9)' }}
+            >
+              Works on
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {['Instagram', 'WhatsApp', 'Tinder', 'Snapchat', 'Facebook', 'iMessage', 'Any App'].map((p) => (
+                <span
+                  key={p}
+                  className="inline-flex rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-[11px]"
+                  style={{ color: 'rgba(156, 163, 175, 0.95)' }}
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
+          </FadeSection>
+
           {/* Chat preview mockup */}
           <FadeSection delay={400} className="mt-20 w-full max-w-sm">
             <div className="rounded-2xl border border-white/[0.08] p-5 text-left" style={{ background: '#111118' }}>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="h-2 w-2 rounded-full" style={{ background: '#7C3AED' }} />
-                <span className="text-xs" style={{ color: '#888888' }}>Sofia · Instagram</span>
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full" style={{ background: '#00FF7F' }} title="Your Turn" />
+                  <span className="text-xs font-semibold text-white">Your Turn</span>
+                </div>
+                <span className="text-xs" style={{ color: '#888888' }}>
+                  Sofia · Instagram
+                </span>
               </div>
               {/* Her message */}
               <div className="flex justify-start mb-3">
@@ -300,26 +367,35 @@ export default function LandingPage() {
                   },
                   {
                     num: '04',
-                    icon: <IconPencil />,
+                    icon: <IconPenLine />,
                     title: 'RIZZ PARAPHRASER',
                     desc: 'Stop sounding boring. Type what you want to say, pick your avatar, and get it rewritten so it actually lands.',
                     delay: 300,
-                    cta: { href: '/paraphrase', label: 'Try now' },
+                    cta: { href: '/tools/paraphrase', label: 'Try now' },
                   },
                   {
                     num: '05',
-                    icon: <IconFlame />,
+                    icon: <IconSparkles />,
                     title: 'AI PERSONALISED PICKUP LINES',
                     desc: 'Stop using generic lines. Upload her profile and get 3 openers written specifically for her that make her actually respond.',
                     delay: 400,
-                    cta: { href: '/pickup', label: 'Generate Lines' },
+                    badge: 'NEW',
+                    cta: { href: '/tools/pickup', label: 'Generate Lines' },
                   },
                 ]
-              ).map(({ num, icon, title, desc, delay, cta }) => (
+              ).map(({ num, icon, title, desc, delay, cta, badge }) => (
                 <FadeSection key={num} delay={delay}>
                   <div className="relative flex h-full flex-col rounded-2xl border border-white/[0.07] p-7 transition-colors hover:border-[#7C3AED]/20" style={{ background: '#111118' }}>
-                    <span className="absolute top-6 right-6 text-3xl font-black" style={{ color: 'rgba(124,58,237,0.08)' }}>{num}</span>
-                    <div className="mb-4" style={{ color: '#7C3AED' }}>{icon}</div>
+                    {badge && (
+                      <span
+                        className="absolute left-5 top-5 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                        style={{ background: '#7C3AED', color: '#000000' }}
+                      >
+                        {badge}
+                      </span>
+                    )}
+                    <span className="absolute right-6 top-6 text-3xl font-black" style={{ color: 'rgba(124,58,237,0.08)' }}>{num}</span>
+                    <div className={`mb-4 ${badge ? 'mt-6' : ''}`} style={{ color: '#7C3AED' }}>{icon}</div>
                     <h3 className="text-lg font-bold mb-2 uppercase">{title}</h3>
                     <p className={`text-sm leading-relaxed ${cta ? 'flex-1' : ''}`} style={{ color: '#888888' }}>{desc}</p>
                     {cta && (
@@ -581,6 +657,70 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* ── FAQ ───────────────────────────────────────────────────────── */}
+        <section id="faq" className="py-28 px-6">
+          <div className="mx-auto max-w-2xl">
+            <FadeSection className="mb-12 text-center">
+              <h2 className="text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
+                Frequently asked questions
+              </h2>
+            </FadeSection>
+            <div className="space-y-3">
+              {FAQ_ITEMS.map((item, i) => {
+                const open = openFaq === i;
+                return (
+                  <FadeSection key={item.q} delay={i * 50}>
+                    <div
+                      className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111118] transition-[border-color] duration-200"
+                      style={{
+                        borderLeftWidth: 4,
+                        borderLeftColor: open ? '#7C3AED' : 'rgba(255,255,255,0.06)',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-between gap-4 p-5 text-left"
+                        onClick={() => setOpenFaq(open ? null : i)}
+                        aria-expanded={open}
+                        aria-controls={`faq-panel-${i}`}
+                        id={`faq-trigger-${i}`}
+                      >
+                        <span className="text-sm font-semibold text-white sm:text-base">{item.q}</span>
+                        <span className="shrink-0 text-lg font-light leading-none" style={{ color: '#7C3AED' }}>
+                          {open ? '−' : '+'}
+                        </span>
+                      </button>
+                      {open && (
+                        <div
+                          className="border-t border-white/[0.06] px-5 pb-5"
+                          id={`faq-panel-${i}`}
+                          role="region"
+                          aria-labelledby={`faq-trigger-${i}`}
+                        >
+                          <div className="pt-4 text-sm leading-relaxed" style={{ color: '#9CA3AF' }}>
+                            {i === 1 ? (
+                              <>
+                                Yes. Screenshots are processed by AI to extract context and are not stored permanently.
+                                We never sell your data. Full details in our{' '}
+                                <Link href="/privacy" className="font-medium text-violet hover:underline" style={{ color: '#7C3AED' }}>
+                                  Privacy Policy
+                                </Link>
+                                .
+                              </>
+                            ) : (
+                              item.a
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </FadeSection>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* ── FINAL CTA ─────────────────────────────────────────────────── */}
         <section className="py-28 px-6">
           <div className="mx-auto max-w-3xl">
@@ -597,11 +737,11 @@ export default function LandingPage() {
                     Join the guys who let CharmIQ do the hard part.
                   </p>
                   <Link
-                    href="/login"
+                    href="/upgrade"
                     className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
                     style={{ background: '#7C3AED', color: '#000000' }}
                   >
-                    Start now
+                    Start Now — 99p Trial
                   </Link>
                 </div>
               </div>
