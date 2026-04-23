@@ -368,15 +368,15 @@ function UpgradeContent() {
                         <span className="mb-1 inline-flex animate-pulse items-center rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
                           Limited — 3 Days Only
                         </span>
-                        <h2 className="text-xl font-extrabold text-white">3-Day Free Trial</h2>
+                        <h2 className="text-xl font-extrabold text-white">3-Day Trial</h2>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="text-3xl font-extrabold text-white">£0.00</div>
-                        <div className="text-xs text-subtext">for 3 days</div>
+                        <div className="text-3xl font-extrabold text-white">£0.99</div>
+                        <div className="text-xs text-subtext">one-time</div>
                       </div>
                     </div>
                     <p className="mb-5 text-sm text-subtext">
-                      Then £5.99/week. Card required. Cancel anytime before day 4.
+                      Then £5.99/week. Cancel anytime.
                     </p>
                     <ul className="mb-5 space-y-2">
                       {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
@@ -393,7 +393,7 @@ function UpgradeContent() {
                     >
                       {loading === 'trial' ? 'Redirecting...' : 'Start Free Trial'}
                     </button>
-                    <p className="mt-2.5 text-center text-xs text-subtext/60">Cancel before day 4 to pay nothing</p>
+                    <p className="mt-2.5 text-center text-xs text-subtext/60">99p today, then £5.99/week</p>
                   </div>
                 </div>
               </div>

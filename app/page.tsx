@@ -538,15 +538,15 @@ export default function LandingPage() {
                       </span>
                       <span className="text-xs font-semibold" style={{ color: '#7C3AED' }}>3 Days Only</span>
                     </div>
-                    <h3 className="text-2xl font-extrabold text-white uppercase">3-Day Free Trial</h3>
+                    <h3 className="text-2xl font-extrabold text-white uppercase">3-Day Trial</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
-                      Then £5.99/week. Card required. Cancel anytime before day 4.
+                      Then £5.99/week. Cancel anytime.
                     </p>
                   </div>
                   <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-extrabold text-white">£0.00</span>
-                      <span className="text-sm" style={{ color: '#888' }}>for 3 days</span>
+                      <span className="text-4xl font-extrabold text-white">£0.99</span>
+                      <span className="text-sm" style={{ color: '#888' }}>one-time</span>
                     </div>
                     <Link
                       href="/upgrade?plan=trial"
