@@ -119,7 +119,7 @@ export async function POST(request: Request) {
           userId: userId,
           plan: 'trial',
         },
-      });
+      } as any);
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
