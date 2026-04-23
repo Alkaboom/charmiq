@@ -391,76 +391,6 @@ export default function SettingsPage() {
 
         </div>
 
-        {/* Subscription — plan, next billing, cancel in app */}
-        {subLoaded && hasStripeSubscription ? (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-card p-6">
-            <h2 className="text-base font-bold text-white">Subscription</h2>
-            <div className="mt-4 space-y-3 text-sm">
-              <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
-                <span className="text-subtext">Current plan</span>
-                <span className="font-semibold text-white">{planLabel(effectivePlan)}</span>
-              </div>
-              <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
-                <span className="text-subtext">Status</span>
-                <span className="font-semibold text-white">
-                  {cancelAtPeriodEnd ? 'Cancellation scheduled' : 'Active'}
-                </span>
-              </div>
-              {nextBillingLabel ? (
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-subtext">Next billing date</span>
-                  <span className="text-right font-semibold text-white">{nextBillingLabel}</span>
-                </div>
-              ) : null}
-            </div>
-            <p className="mt-3 text-xs text-subtext">No refunds. You keep access for the time you have already paid for.</p>
-            {cancelSuccess ? (
-              <p className="mt-3 text-sm text-emerald-400/95">{cancelSuccess}</p>
-            ) : null}
-            {cancelError ? <p className="mt-3 text-sm text-red-400">{cancelError}</p> : null}
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              {cancelAtPeriodEnd ? (
-                <>
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
-                  >
-                    Cancellation pending
-                  </button>
-                  <button
-                    type="button"
-                    disabled={resumeLoading}
-                    onClick={() => void resumeSubscription()}
-                    className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
-                  >
-                    {resumeLoading ? 'Working…' : 'Renew subscription'}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  disabled={cancelLoading}
-                  onClick={() => {
-                    setCancelModalOpen(true);
-                    setCancelError(null);
-                    setCancelSuccess(null);
-                  }}
-                  className="w-full rounded-2xl border-2 border-red-500/50 bg-red-500/10 py-4 text-base font-bold text-red-100 transition hover:bg-red-500/20 disabled:opacity-50"
-                >
-                  Cancel Subscription
-                </button>
-              )}
-            </div>
-            <p className="mt-3 text-center text-xs text-subtext/70">
-              Change plan?{' '}
-              <Link href="/upgrade" className="text-accent hover:underline">
-                View options
-              </Link>
-            </p>
-          </div>
-        ) : null}
-
         {/* Menu rows */}
         <div className="mt-8 space-y-1">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtext">General</h2>
@@ -491,6 +421,103 @@ export default function SettingsPage() {
               </svg>
             </Link>
           ))}
+        </div>
+
+        {/* Subscription — always visible, cancel/renew only when on paid plan */}
+        <div className="mt-8">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtext">Subscription</h2>
+          <div className="rounded-2xl border border-white/10 bg-card p-5">
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
+                <span className="text-subtext">Current plan</span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${planBadgeClasses(effectivePlan)}`}
+                >
+                  {planLabel(effectivePlan)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
+                <span className="text-subtext">Status</span>
+                <span className="font-semibold text-white">
+                  {!hasStripeSubscription
+                    ? 'Free'
+                    : cancelAtPeriodEnd
+                      ? 'Cancellation scheduled'
+                      : 'Active'}
+                </span>
+              </div>
+              {nextBillingLabel && hasStripeSubscription ? (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-subtext">
+                    {cancelAtPeriodEnd ? 'Access until' : 'Next billing date'}
+                  </span>
+                  <span className="text-right font-semibold text-white">{nextBillingLabel}</span>
+                </div>
+              ) : null}
+            </div>
+
+            {cancelSuccess ? (
+              <p className="mt-4 text-sm text-emerald-400/95">{cancelSuccess}</p>
+            ) : null}
+            {cancelError ? <p className="mt-4 text-sm text-red-400">{cancelError}</p> : null}
+
+            {subLoaded && hasStripeSubscription ? (
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                {cancelAtPeriodEnd ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                    >
+                      Cancellation pending
+                    </button>
+                    <button
+                      type="button"
+                      disabled={resumeLoading}
+                      onClick={() => void resumeSubscription()}
+                      className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+                    >
+                      {resumeLoading ? 'Working…' : 'Renew subscription'}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={cancelLoading}
+                    onClick={() => {
+                      setCancelModalOpen(true);
+                      setCancelError(null);
+                      setCancelSuccess(null);
+                    }}
+                    className="w-full rounded-2xl border-2 border-red-500/50 bg-red-500/10 py-4 text-base font-bold text-red-100 transition hover:bg-red-500/20 disabled:opacity-50"
+                  >
+                    Cancel Subscription
+                  </button>
+                )}
+              </div>
+            ) : subLoaded && !hasStripeSubscription ? (
+              <Link
+                href="/upgrade"
+                className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
+              >
+                Upgrade plan
+              </Link>
+            ) : null}
+
+            <p className="mt-3 text-center text-xs text-subtext/70">
+              {hasStripeSubscription ? (
+                <>
+                  Change plan?{' '}
+                  <Link href="/upgrade" className="text-accent hover:underline">
+                    View options
+                  </Link>
+                </>
+              ) : (
+                'No refunds. Access is kept for the period already paid.'
+              )}
+            </p>
+          </div>
         </div>
 
         {/* Updates */}
