@@ -46,15 +46,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
   }
 
+  // Validate all required env vars up front
   const priceStarter = STRIPE_PRICE.starter;
-  const pricePro = STRIPE_PRICE.pro;
-  const priceElite = STRIPE_PRICE.elite;
+  const pricePro     = STRIPE_PRICE.pro;
+  const priceElite   = STRIPE_PRICE.elite;
+  const priceTrialOnetime = process.env.STRIPE_PRICE_TRIAL_ONETIME;
 
-  if ((planId === 'trial' || planId === 'starter') && !priceStarter) {
+  if (planId === 'trial' && !priceStarter) {
     return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
   }
-  if (planId === 'trial' && !process.env.STRIPE_PRICE_TRIAL_ONETIME) {
+  if (planId === 'trial' && !priceTrialOnetime) {
     return NextResponse.json({ error: 'STRIPE_PRICE_TRIAL_ONETIME is not configured.' }, { status: 500 });
+  }
+  if (planId === 'starter' && !priceStarter) {
+    return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
   }
   if (planId === 'pro' && !pricePro) {
     return NextResponse.json({ error: 'STRIPE_PRICE_PRO is not configured.' }, { status: 500 });
@@ -63,40 +68,38 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'STRIPE_PRICE_ELITE is not configured.' }, { status: 500 });
   }
 
-  const base = appUrl(request);
-  const successUrl = `${base}/dashboard?upgraded=true`;
-  const cancelUrl = `${base}/upgrade`;
-  const userEmail = user.email;
-  const userId = user.id;
-
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     console.error('[Stripe checkout] STRIPE_SECRET_KEY is not set');
     return NextResponse.json(
       { error: 'Payment system is not configured. STRIPE_SECRET_KEY is missing.' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
   const stripe = new Stripe(key, { typescript: true });
 
-  const meta = (p: string): Stripe.MetadataParam => ({
-    user_id: userId,
-    plan: p,
-  });
+  const base       = appUrl(request);
+  const successUrl = `${base}/dashboard?upgraded=true`;
+  const cancelUrl  = `${base}/upgrade`;
+  const userEmail  = user.email;
+  const userId     = user.id;
 
-  try {
-    if (planId === 'trial' && priceStarter) {
+  // ── TRIAL ────────────────────────────────────────────────────────────────
+  if (planId === 'trial') {
+    console.log('Checkout plan: trial', { userId, userEmail });
+    try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        currency: 'usd',
         payment_method_types: ['card'],
         line_items: [
           {
-            price: priceStarter,
+            price: priceStarter!,
             quantity: 1,
           },
           {
-            price: process.env.STRIPE_PRICE_TRIAL_ONETIME,
+            price: priceTrialOnetime!,
             quantity: 1,
           },
         ],
@@ -108,7 +111,7 @@ export async function POST(request: Request) {
             },
           },
           metadata: {
-            userId: userId,
+            userId,
             plan: 'starter',
           },
         },
@@ -117,7 +120,7 @@ export async function POST(request: Request) {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
-          userId: userId,
+          userId,
           plan: 'trial',
         },
       });
@@ -125,14 +128,23 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
       return NextResponse.json({ url: session.url });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Checkout failed';
+      console.error('Stripe checkout error (trial):', message, err);
+      return NextResponse.json({ error: message }, { status: 500 });
     }
+  }
 
-    if (planId === 'starter' && priceStarter) {
+  // ── STARTER ──────────────────────────────────────────────────────────────
+  if (planId === 'starter') {
+    console.log('Checkout plan: starter', { userId, userEmail });
+    try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        currency: 'usd',
         payment_method_types: ['card'],
         allow_promotion_codes: true,
-        line_items: [{ price: priceStarter, quantity: 1 }],
+        line_items: [{ price: priceStarter!, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,
         subscription_data: {
@@ -140,20 +152,29 @@ export async function POST(request: Request) {
         },
         success_url: successUrl,
         cancel_url: cancelUrl,
-        metadata: meta('starter'),
+        metadata: { user_id: userId, plan: 'starter' },
       });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
       return NextResponse.json({ url: session.url });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Checkout failed';
+      console.error('Stripe checkout error (starter):', message, err);
+      return NextResponse.json({ error: message }, { status: 500 });
     }
+  }
 
-    if (planId === 'pro' && pricePro) {
+  // ── PRO ──────────────────────────────────────────────────────────────────
+  if (planId === 'pro') {
+    console.log('Checkout plan: pro', { userId, userEmail });
+    try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        currency: 'usd',
         payment_method_types: ['card'],
         allow_promotion_codes: true,
-        line_items: [{ price: pricePro, quantity: 1 }],
+        line_items: [{ price: pricePro!, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,
         subscription_data: {
@@ -161,20 +182,29 @@ export async function POST(request: Request) {
         },
         success_url: successUrl,
         cancel_url: cancelUrl,
-        metadata: meta('pro'),
+        metadata: { user_id: userId, plan: 'pro' },
       });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
       return NextResponse.json({ url: session.url });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Checkout failed';
+      console.error('Stripe checkout error (pro):', message, err);
+      return NextResponse.json({ error: message }, { status: 500 });
     }
+  }
 
-    if (planId === 'elite' && priceElite) {
+  // ── ELITE ─────────────────────────────────────────────────────────────────
+  if (planId === 'elite') {
+    console.log('Checkout plan: elite', { userId, userEmail });
+    try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        currency: 'usd',
         payment_method_types: ['card'],
         allow_promotion_codes: true,
-        line_items: [{ price: priceElite, quantity: 1 }],
+        line_items: [{ price: priceElite!, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,
         subscription_data: {
@@ -182,18 +212,18 @@ export async function POST(request: Request) {
         },
         success_url: successUrl,
         cancel_url: cancelUrl,
-        metadata: meta('elite'),
+        metadata: { user_id: userId, plan: 'elite' },
       });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
       return NextResponse.json({ url: session.url });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Checkout failed';
+      console.error('Stripe checkout error (elite):', message, err);
+      return NextResponse.json({ error: message }, { status: 500 });
     }
-
-    return NextResponse.json({ error: 'Plan not available.' }, { status: 400 });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Stripe checkout failed';
-    console.error('[Stripe checkout]', msg, e);
-    return NextResponse.json({ error: msg }, { status: 500 });
   }
+
+  return NextResponse.json({ error: 'Plan not available.' }, { status: 400 });
 }
