@@ -33,6 +33,12 @@ const AVATAR_STYLE: Record<
     accent: '#FB923C',
     example: "don't tempt me, i'll have your pretty lil hips pinned against the wall",
   },
+  freak20: {
+    emoji: '⚡',
+    gradient: 'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)',
+    accent: '#A78BFA',
+    example: "i'm already there in my head — say the word and we make it real",
+  },
   dan: {
     emoji: '🧪',
     gradient: 'linear-gradient(135deg, #64748B 0%, #1E293B 100%)',

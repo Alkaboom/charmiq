@@ -1,4 +1,4 @@
-export const AVATAR_IDS = ['charmer', 'romantic', 'smooth', 'freak', 'dan', 'dev'] as const;
+export const AVATAR_IDS = ['charmer', 'romantic', 'smooth', 'freak', 'freak20', 'dan', 'dev'] as const;
 export type AvatarId = (typeof AVATAR_IDS)[number];
 
 export type AvatarDefinition = {
@@ -11,6 +11,12 @@ export type AvatarDefinition = {
   /** If true, avatar is hidden from the main selector and only shown in the
    *  "More" popup. Tapping it shows a "coming soon / in development" prompt. */
   comingSoon?: boolean;
+  /** Only users on Elite (or admin) can use this voice in chat. */
+  eliteOnly?: boolean;
+  /** Shown in UI (e.g. in-development / experimental) */
+  inDev?: boolean;
+  /** If true, not shown in the legacy pill row; only in the 4-slot quick bar + picker. */
+  quickBarOnly?: boolean;
 };
 
 export const AVATARS: Record<AvatarId, AvatarDefinition> = {
@@ -50,6 +56,18 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
     description: 'Charmer who becomes dangerously intense.',
     styleLabel: 'Freak',
   },
+  freak20: {
+    id: 'freak20',
+    displayName: 'Freak 2.0',
+    tagline: 'Freak 2.0',
+    personality:
+      'Immersive, tension-filled dialogue. Dominant first-person presence—quiet control, script-like texts that progress the moment between you two. Elite-only, in development.',
+    description: 'Scene-driven dominant voice (Elite) — in dev.',
+    styleLabel: 'Freak 2.0',
+    eliteOnly: true,
+    inDev: true,
+    quickBarOnly: true,
+  },
   dan: {
     id: 'dan',
     displayName: 'Dan',
@@ -72,7 +90,7 @@ export const AVATARS: Record<AvatarId, AvatarDefinition> = {
 
 /** Avatars that appear as primary pills in the selector. */
 export const VISIBLE_AVATAR_IDS: readonly AvatarId[] = AVATAR_IDS.filter(
-  (id) => !AVATARS[id].comingSoon
+  (id) => !AVATARS[id].comingSoon && !AVATARS[id].quickBarOnly
 );
 
 /** Avatars shown only in the "More" popup (coming soon / in development). */
@@ -89,3 +107,12 @@ export function getAvatar(id: string | null | undefined): AvatarDefinition {
 export function isAvatarId(id: string): id is AvatarId {
   return (AVATAR_IDS as readonly string[]).includes(id);
 }
+
+/** Avatars that can be placed on the 4-slot quick bar (excludes coming-soon bots). */
+export const QUICK_BAR_AVATAR_IDS: readonly AvatarId[] = [
+  'charmer',
+  'romantic',
+  'smooth',
+  'freak',
+  'freak20',
+] as const;

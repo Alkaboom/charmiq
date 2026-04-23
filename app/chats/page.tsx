@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { QuickAvatarDock, getQuickBarSlots } from '@/components/QuickAvatarDock';
+import { useDevPreview } from '@/components/DevPreviewProvider';
 import { createClient } from '@/lib/supabase/client';
+import type { UsageCheckResult } from '@/lib/usage';
+import type { AvatarId } from '@/constants/avatars';
+import { isAvatarId } from '@/constants/avatars';
 
 type CharacterRow = {
   id: string;
@@ -67,9 +72,17 @@ function platformGradient(platform: string): string {
 export default function ChatsPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { overridePlan } = useDevPreview();
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
+  const [voiceBar, setVoiceBar] = useState<AvatarId>('charmer');
+
+  useEffect(() => {
+    const s = getQuickBarSlots();
+    if (s[0] && isAvatarId(s[0])) setVoiceBar(s[0] as AvatarId);
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -78,6 +91,9 @@ export default function ChatsPage() {
         router.replace('/login');
         return;
       }
+
+      const uRes = await fetch('/api/usage');
+      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
 
       const { data: characters } = await supabase
         .from('characters')
@@ -133,6 +149,8 @@ export default function ChatsPage() {
     }
   }, [router, supabase]);
 
+  const effPlan = overridePlan(usage?.plan ?? 'free');
+
   useEffect(() => {
     void load();
   }, [load]);
@@ -146,7 +164,7 @@ export default function ChatsPage() {
   }, [threads, query]);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-40">
       {/* Sticky header */}
       <header className="sticky top-0 z-20 border-b border-white/5 bg-[#0a0f0a]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-6 pb-3">
@@ -250,6 +268,19 @@ export default function ChatsPage() {
             ))}
           </ul>
         )}
+      </div>
+
+      {/* Quick voice loadout — fixed above bottom nav; same 4 slots as in chat */}
+      <div className="fixed bottom-20 left-0 right-0 z-40 border-t border-white/5 bg-[#0a0a0f]/95 px-4 py-2.5 backdrop-blur-md">
+        <div className="mx-auto max-w-2xl">
+          <p className="mb-1 text-[9px] text-subtext">Your 4 quick voices (tap + to change the lineup)</p>
+          <QuickAvatarDock
+            value={voiceBar}
+            onChange={setVoiceBar}
+            plan={effPlan}
+            isAdmin={usage?.isAdmin}
+          />
+        </div>
       </div>
     </div>
   );

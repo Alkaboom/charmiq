@@ -198,8 +198,8 @@ export async function POST(request: Request) {
   // Fallback: parse A: B: C: labeled lines
   const lines: string[] = [];
   for (const label of ['A', 'B', 'C']) {
-    const match = raw.match(new RegExp(`${label}:\\s*(.+?)(?=\\n[A-C]:|$)`, 's'));
-    if (match) lines.push(match[1].trim().replace(/\n.*/s, '').trim());
+    const match = raw.match(new RegExp(`${label}:\\s*([\\s\\S]+?)(?=\\n[A-C]:|$)`));
+    if (match) lines.push(match[1].trim().replace(/\n[\s\S]*/, '').trim());
   }
   if (lines.length === 3) return NextResponse.json({ lines });
 

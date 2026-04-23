@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { AvatarSelector } from '@/components/AvatarSelector';
+import { QuickAvatarDock } from '@/components/QuickAvatarDock';
 import { ConversationHistory, type HistoryMessage } from '@/components/ConversationHistory';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import { PaywallModal } from '@/components/PaywallModal';
@@ -51,6 +51,7 @@ function cleanError(e: unknown): string {
   if (raw.includes('busy') || raw.includes('429')) return 'AI service is busy. Please try again.';
   if (raw.includes('unavailable') || raw.includes('5')) return 'AI service is temporarily down. Please try again.';
   if (raw.includes('limit reached') || raw.includes('PAYWALL')) return 'Daily limit reached. Upgrade to continue.';
+  if (raw.includes('Elite only') || raw.includes('ELITE_ONLY')) return 'Freak 2.0 is available on Elite only.';
   return 'Something went wrong. Please try again.';
 }
 
@@ -63,7 +64,7 @@ export default function ChatPage() {
   const id = String(params.id);
   const router = useRouter();
   const supabase = createClient();
-  const { overrideUsage, previewPlan, trackGeneration } = useDevPreview();
+  const { overrideUsage, overridePlan, previewPlan, trackGeneration } = useDevPreview();
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [character, setCharacter] = useState<Character | null>(null);
@@ -90,6 +91,7 @@ export default function ChatPage() {
   const [paywall, setPaywall] = useState(false);
 
   const eu = overrideUsage(usage);
+  const effectivePlan = overridePlan(eu?.plan ?? 'free');
   const isUnlimited = eu?.unlimited === true || eu?.isAdmin === true;
   const remaining = isUnlimited ? Infinity : Math.max((eu?.dailyLimit ?? 0) - (eu?.usedToday ?? 0), 0);
   const atLimit = !isUnlimited && remaining <= 0;
@@ -102,12 +104,17 @@ export default function ChatPage() {
     if (!user) { router.replace('/login'); return; }
 
     const uRes = await fetch('/api/usage');
-    if (uRes.ok) setUsage(await uRes.json() as UsageCheckResult);
+    let canFreak20 = false;
+    if (uRes.ok) {
+      const uj = await uRes.json() as UsageCheckResult;
+      setUsage(uj);
+      canFreak20 = uj.plan === 'elite' || uj.isAdmin === true;
+    }
 
     /* Core query — columns that always exist */
     const { data: ch, error } = await supabase
       .from('characters')
-      .select('id, name, platform, is_trained')
+      .select('id, name, platform, is_trained, selected_avatar')
       .eq('id', id).eq('user_id', user.id).maybeSingle();
     if (error || !ch) { router.replace('/dashboard'); return; }
 
@@ -129,7 +136,13 @@ export default function ChatPage() {
     } catch { /* columns not yet added */ }
 
     setCharacter({ ...ch, last_message, conversation_context, communication_style, personality_tone });
-    setAvatarId('charmer');
+    const sel = String((ch as { selected_avatar?: string }).selected_avatar ?? '');
+    if (isAvatarId(sel)) {
+      if (sel === 'freak20' && !canFreak20) setAvatarId('freak');
+      else setAvatarId(sel);
+    } else {
+      setAvatarId('charmer');
+    }
 
     /* Messages — include cached response options so we can restore pending state */
     const { data: msgs } = await supabase
@@ -169,7 +182,8 @@ export default function ChatPage() {
       setMessageId(latest.id);
       setLastSentMessage(latest.their_message);
       if (latest.avatar_used && isAvatarId(latest.avatar_used)) {
-        setAvatarId(latest.avatar_used);
+        const au = latest.avatar_used;
+        setAvatarId(au === 'freak20' && !canFreak20 ? 'freak' : au);
       }
       setAutoFired(true); // don't re-fire PATH A
     }
@@ -537,7 +551,13 @@ export default function ChatPage() {
 
         <div className="px-4 pb-3 pt-2">
           <div className="mx-auto mb-1.5 max-w-3xl">
-            <AvatarSelector value={avatarId} disabled={generating || atLimit} onChange={(v) => void persistAvatar(v)} />
+            <QuickAvatarDock
+              value={avatarId}
+              disabled={generating || atLimit}
+              plan={effectivePlan}
+              isAdmin={eu?.isAdmin}
+              onChange={(v) => void persistAvatar(v)}
+            />
           </div>
           <div className="mx-auto flex max-w-3xl items-end gap-2">
             <label className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 ${atLimit ? 'pointer-events-none opacity-30' : 'cursor-pointer text-subtext hover:text-white'}`}>
@@ -560,6 +580,7 @@ export default function ChatPage() {
                   : avatarId === 'romantic' ? 'Get a romantic reply'
                   : avatarId === 'smooth' ? 'Get a smooth reply'
                   : avatarId === 'freak' ? 'Get an NSFW reply'
+                  : avatarId === 'freak20' ? 'Freak 2.0 — immersive reply'
                   : 'Paste her message, then tap ✨'
                 }
                 className={`w-full resize-none rounded-xl border px-4 py-2.5 text-sm outline-none transition ${

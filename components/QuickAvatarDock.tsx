@@ -1,0 +1,246 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+import { AVATARS, QUICK_BAR_AVATAR_IDS, type AvatarId } from '@/constants/avatars';
+import type { PlanTier } from '@/constants/plans';
+
+const STORAGE_KEY = 'charmiq_quick_bar_v1';
+const DEFAULT_SLOTS: [AvatarId, AvatarId, AvatarId, AvatarId] = [
+  'charmer',
+  'romantic',
+  'smooth',
+  'freak',
+];
+
+type Props = {
+  value: AvatarId;
+  onChange: (id: AvatarId) => void;
+  /** Effective plan (include dev preview override from parent if any) */
+  plan: PlanTier;
+  /** Admin email — full access */
+  isAdmin?: boolean;
+  disabled?: boolean;
+};
+
+export function getQuickBarSlots(): [AvatarId, AvatarId, AvatarId, AvatarId] {
+  if (typeof window === 'undefined') return DEFAULT_SLOTS;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_SLOTS;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed) || parsed.length !== 4) return DEFAULT_SLOTS;
+    const next: AvatarId[] = [];
+    for (const x of parsed) {
+      if (typeof x === 'string' && QUICK_BAR_AVATAR_IDS.includes(x as AvatarId)) {
+        next.push(x as AvatarId);
+      }
+    }
+    if (next.length !== 4) return DEFAULT_SLOTS;
+    return [next[0]!, next[1]!, next[2]!, next[3]!];
+  } catch {
+    return DEFAULT_SLOTS;
+  }
+}
+
+function writeSlots(s: [AvatarId, AvatarId, AvatarId, AvatarId]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch { /* */ }
+}
+
+function sanitizeSlots(
+  s: [AvatarId, AvatarId, AvatarId, AvatarId],
+  allowFreak20: boolean,
+): [AvatarId, AvatarId, AvatarId, AvatarId] {
+  if (allowFreak20) return s;
+  const next = s.map((x) => (x === 'freak20' ? 'freak' : x)) as [AvatarId, AvatarId, AvatarId, AvatarId];
+  if (JSON.stringify(next) !== JSON.stringify(s)) writeSlots(next);
+  return next;
+}
+
+export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Props) {
+  const canUseFreak20 = plan === 'elite' || isAdmin === true;
+
+  const [slots, setSlots] = useState<[AvatarId, AvatarId, AvatarId, AvatarId]>(DEFAULT_SLOTS);
+  const [picker, setPicker] = useState(false);
+  const [draft, setDraft] = useState<Set<AvatarId>>(new Set(DEFAULT_SLOTS));
+
+  useEffect(() => {
+    setSlots(sanitizeSlots(getQuickBarSlots(), canUseFreak20));
+  }, [canUseFreak20]);
+
+  useEffect(() => {
+    if (value === 'freak20' && !canUseFreak20) onChange('freak');
+  }, [value, canUseFreak20, onChange]);
+
+  useEffect(() => {
+    if (picker) {
+      setDraft(new Set(sanitizeSlots(getQuickBarSlots(), canUseFreak20)));
+    }
+  }, [picker, canUseFreak20]);
+
+  const openPicker = useCallback(() => {
+    if (disabled) return;
+    setPicker(true);
+  }, [disabled]);
+
+  const toggleDraft = (id: AvatarId) => {
+    if (id === 'freak20' && !canUseFreak20) {
+      toast.error('Freak 2.0 is Elite only.');
+      return;
+    }
+    setDraft((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) {
+        if (n.size <= 1) return n;
+        n.delete(id);
+        return n;
+      }
+      if (n.size >= 4) {
+        toast.message('Pick exactly 4 — remove one to add another.');
+        return n;
+      }
+      n.add(id);
+      return n;
+    });
+  };
+
+  const savePicker = () => {
+    if (draft.size !== 4) {
+      toast.error('Select exactly 4 avatars for your loadout.');
+      return;
+    }
+    const list = Array.from(draft) as [AvatarId, AvatarId, AvatarId, AvatarId];
+    setSlots(list);
+    writeSlots(list);
+    if (!list.includes(value)) {
+      onChange(list[0]!);
+    }
+    setPicker(false);
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <p className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-subtext">Voice</p>
+        <div className="flex flex-1 items-center justify-end gap-1.5">
+          {slots.map((aid) => {
+            const a = AVATARS[aid];
+            const active = value === aid;
+            const lockedFreak = aid === 'freak20' && !canUseFreak20;
+            return (
+              <button
+                key={aid}
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  if (lockedFreak) {
+                    toast.error('Upgrade to Elite to use Freak 2.0');
+                    return;
+                  }
+                  onChange(aid);
+                }}
+                title={a.styleLabel + (aid === 'freak20' && a.inDev ? ' (In dev)' : '')}
+                className={`relative flex h-8 min-w-[2.5rem] shrink-0 items-center justify-center rounded-full border px-2 text-[10px] font-bold transition disabled:opacity-50 ${
+                  active
+                    ? 'border-violet bg-[#1a1025] text-violet'
+                    : lockedFreak
+                      ? 'border-white/5 bg-white/[0.03] text-subtext/40'
+                      : 'border-white/10 text-subtext hover:border-violet/30 hover:text-white'
+                }`}
+              >
+                {a.displayName === 'Freak 2.0' ? '2.0' : a.displayName.slice(0, 4)}
+                {active ? (
+                  <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-violet" />
+                ) : null}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={openPicker}
+            aria-label="Change loadout"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-white/15 text-subtext transition hover:border-violet/40 hover:text-violet disabled:opacity-50"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {picker ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => setPicker(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4">
+              <h3 className="text-base font-semibold text-white">Your 4-voice loadout</h3>
+              <p className="mt-0.5 text-xs text-subtext">Tap up to 4. They appear as quick-picks at the bottom.</p>
+            </div>
+            <div className="space-y-2">
+              {QUICK_BAR_AVATAR_IDS.map((aid) => {
+                const a = AVATARS[aid];
+                const el = aid === 'freak20' && !canUseFreak20;
+                const on = draft.has(aid);
+                return (
+                  <button
+                    key={aid}
+                    type="button"
+                    onClick={() => (el ? toast.error('Elite only') : toggleDraft(aid))}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+                      on ? 'border-violet bg-[#1a1025]' : 'border-white/[0.06] bg-background/50 hover:border-violet/25'
+                    } ${el ? 'opacity-50' : ''}`}
+                  >
+                    <div className="min-w-0">
+                      <p className={`text-sm font-semibold ${on ? 'text-violet' : 'text-white'}`}>{a.displayName}</p>
+                      <p className="text-[11px] text-subtext">{a.description}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {a.inDev ? (
+                        <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-400">In dev</span>
+                      ) : null}
+                      {el ? <span className="text-[10px] text-subtext">Elite</span> : null}
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
+                          on ? 'border-violet bg-violet' : 'border-white/20'
+                        }`}
+                      >
+                        {on ? <span className="h-2 w-2 rounded-sm bg-white" /> : null}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-center text-[11px] text-subtext">{draft.size}/4 selected</p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPicker(false)}
+                className="flex-1 rounded-xl border border-white/10 py-2.5 text-sm font-medium text-subtext transition hover:border-white/20"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={savePicker}
+                className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-bold text-black"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

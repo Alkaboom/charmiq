@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 
 import { isAvatarId } from '@/constants/avatars';
+import { isAdminEmail } from '@/lib/auth-admin';
 import { generateResponses } from '@/lib/ai';
 import { messageRowsToHistoryPairs } from '@/lib/conversation';
 import { createClient } from '@/lib/supabase/server';
-import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
+import { checkDailyResponseUsage, getSubscriptionPlan, incrementResponseUsage } from '@/lib/usage';
 
 export async function POST(request: Request) {
   const supabase = createClient();
@@ -34,6 +35,16 @@ export async function POST(request: Request) {
   }
   if (!isAvatarId(avatarId)) {
     return NextResponse.json({ error: 'Invalid avatar' }, { status: 400 });
+  }
+
+  if (avatarId === 'freak20') {
+    const plan = await getSubscriptionPlan(user.id, user.email);
+    if (plan !== 'elite' && !isAdminEmail(user.email)) {
+      return NextResponse.json(
+        { error: 'Freak 2.0 is available on Elite only.', code: 'ELITE_ONLY' },
+        { status: 403 },
+      );
+    }
   }
 
   if (!theirMessage) {
