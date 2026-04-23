@@ -237,20 +237,6 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Search bar */}
-        <div className="mt-5">
-          <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-card px-4 py-3">
-            <svg className="h-4 w-4 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search profiles..."
-              className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-subtext/50"
-            />
-          </div>
-        </div>
-
         {/* Upgrade banner — slim strip */}
         {ep === 'free' && !eu?.isAdmin ? (
           <div className="mt-4 flex h-10 items-center justify-between rounded-xl border border-violet/25 bg-[#1a1025] px-4">
