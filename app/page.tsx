@@ -464,7 +464,7 @@ export default function LandingPage() {
                     </div>
                     <h3 className="text-2xl font-extrabold text-white uppercase">Try For $0.99</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
-                      20 prompts/day · 2 avatars · Auto-renews unless cancelled
+                      20 prompts total · 2 avatars · Full access for 3 days · Auto-renews unless cancelled
                     </p>
                   </div>
                   <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
@@ -512,23 +512,23 @@ export default function LandingPage() {
                     href="/upgrade"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
-                    Get Starter Pack
+                    Get Starter Pack — $5.99/week
                   </Link>
                 </div>
               </FadeSection>
 
-              {/* Weekly Unlimited */}
+              {/* Weekly Pro */}
               <FadeSection delay={160}>
                 <div className="rounded-2xl border border-white/[0.07] p-8 h-full flex flex-col" style={{ background: '#111118' }}>
                   <div className="mb-6">
-                    <h3 className="text-lg font-bold mb-2 uppercase">Weekly Unlimited</h3>
+                    <h3 className="text-lg font-bold mb-2 uppercase">Weekly Pro</h3>
                     <div className="flex items-baseline gap-1">
                       <span className="text-4xl font-extrabold text-white">$15.99</span>
                       <span className="text-sm" style={{ color: '#888' }}>/week</span>
                     </div>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+                    {['300 prompts per week', 'All 4 avatars', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -538,7 +538,7 @@ export default function LandingPage() {
                     href="/upgrade"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
-                    Get Weekly
+                    Get Weekly Pro — $15.99/week
                   </Link>
                 </div>
               </FadeSection>
@@ -561,7 +561,7 @@ export default function LandingPage() {
                       <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>Save $34 vs weekly plan</span>
                     </div>
                     <ul className="space-y-3 flex-1 mb-8">
-                      {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+                      {['Unlimited prompts', 'All four avatars included', 'Cancel anytime'].map((f) => (
                         <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                           <IconCheck />{f}
                         </li>
@@ -572,7 +572,7 @@ export default function LandingPage() {
                       className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
-                      Get Monthly
+                      Get Monthly — $29.99/mo
                     </Link>
                   </div>
                 </div>

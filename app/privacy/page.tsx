@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities -- static legal copy */
 import Link from 'next/link';
 
 export const metadata = {
