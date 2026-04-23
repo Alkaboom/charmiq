@@ -164,7 +164,7 @@ export default function LandingPage() {
               className="rounded-full px-5 py-2 text-sm font-semibold transition-all hover:brightness-110"
               style={{ background: '#7C3AED', color: '#000000' }}
             >
-              Get Started
+              Start now
             </Link>
           </div>
           {/* Mobile CTA */}
@@ -173,7 +173,7 @@ export default function LandingPage() {
             className="md:hidden rounded-full px-4 py-2 text-xs font-semibold"
             style={{ background: '#7C3AED', color: '#000000' }}
           >
-            Get Started
+            Start now
           </Link>
         </nav>
 
@@ -190,18 +190,15 @@ export default function LandingPage() {
           </FadeSection>
 
           <FadeSection delay={80}>
-            <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.08] tracking-tight max-w-3xl uppercase">
-              The AI That{' '}
-              <span style={{ color: '#7C3AED' }}>Texts</span>{' '}
-              For You
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] tracking-tight max-w-4xl uppercase">
+              <span className="text-white">Stop overthinking.</span>{' '}
+              <span style={{ color: '#7C3AED' }}>Start charming.</span>
             </h1>
           </FadeSection>
 
           <FadeSection delay={160}>
             <p className="mt-6 text-lg max-w-xl leading-relaxed" style={{ color: '#888888' }}>
-              Upload your screenshots. Pick your style.
-              <br />
-              Get 3 perfect replies instantly.
+              The AI that texts for you.
             </p>
           </FadeSection>
 
@@ -212,14 +209,14 @@ export default function LandingPage() {
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
                 style={{ background: '#7C3AED', color: '#000000' }}
               >
-                Start For Free
+                Start now
               </Link>
               <a
                 href="#how-it-works"
                 className="rounded-full border border-white/15 px-8 py-4 text-sm font-semibold transition-all hover:border-white/30 hover:bg-white/5"
                 style={{ color: '#FFFFFF' }}
               >
-                See How It Works
+                Try now
               </a>
             </div>
           </FadeSection>
@@ -270,8 +267,11 @@ export default function LandingPage() {
         <section id="how-it-works" className="py-28 px-6">
           <div className="mx-auto max-w-5xl">
             <FadeSection className="text-center mb-16">
-              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Process</span>
-              <h2 className="mt-3 text-4xl font-bold uppercase">How CharmIQ Works</h2>
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Features</span>
+              <h2 className="mt-3 text-3xl sm:text-4xl font-bold uppercase leading-tight max-w-3xl mx-auto">
+                <span className="text-white">Stop struggling.</span>{' '}
+                <span style={{ color: '#7C3AED' }}>Start connecting.</span>
+              </h2>
             </FadeSection>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -302,7 +302,7 @@ export default function LandingPage() {
                     num: '04',
                     icon: <IconPencil />,
                     title: 'RIZZ PARAPHRASER',
-                    desc: 'Type what you want to say. Pick your avatar. Get it rewritten in their style instantly. Sound like the most interesting guy in her inbox.',
+                    desc: 'Stop sounding boring. Type what you want to say, pick your avatar, and get it rewritten so it actually lands.',
                     delay: 300,
                     cta: { href: '/paraphrase', label: 'Try It Free' },
                   },
@@ -310,7 +310,7 @@ export default function LandingPage() {
                     num: '05',
                     icon: <IconFlame />,
                     title: 'AI PERSONALISED PICKUP LINES',
-                    desc: 'Upload her profile screenshot. Get 3 openers written just for her. Not generic lines — ones that actually make her respond.',
+                    desc: 'Stop using generic lines. Upload her profile and get 3 openers written specifically for her that make her actually respond.',
                     delay: 400,
                     cta: { href: '/pickup', label: 'Generate Lines' },
                   },
@@ -464,7 +464,7 @@ export default function LandingPage() {
                     </div>
                     <h3 className="text-2xl font-extrabold text-white uppercase">Try For $0.99</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
-                      20 prompts total · 2 avatars · Full access for 3 days · Auto-renews unless cancelled
+                      20 prompts total · 4 avatars · Full access for 3 days · Auto-renews unless cancelled
                     </p>
                   </div>
                   <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
@@ -502,7 +502,7 @@ export default function LandingPage() {
                     <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>$9.99 → $5.99 · Cancel anytime</span>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
+                    {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -528,7 +528,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['300 prompts per week', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+                    {['300 prompts per week', 'All 4 avatars + latest model updates', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -561,7 +561,7 @@ export default function LandingPage() {
                       <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>Save $34 vs weekly plan</span>
                     </div>
                     <ul className="space-y-3 flex-1 mb-8">
-                      {['Unlimited prompts', 'All four avatars included', 'Cancel anytime'].map((f) => (
+                      {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
                         <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                           <IconCheck />{f}
                         </li>
@@ -590,11 +590,11 @@ export default function LandingPage() {
                 <div className="pointer-events-none absolute inset-0 opacity-20 blur-[80px]" style={{ background: 'radial-gradient(ellipse at center, #7C3AED 0%, transparent 70%)' }} />
                 <div className="relative">
                   <h2 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4 uppercase">
-                    Stop overthinking.<br />
-                    <span style={{ color: '#7C3AED' }}>Start charming.</span>
+                    <span className="text-white">Stop guessing.</span>{' '}
+                    <span style={{ color: '#7C3AED' }}>Start winning.</span>
                   </h2>
-                  <p className="mb-10 text-base" style={{ color: '#888888' }}>
-                    Join thousands of men using CharmIQ to have better conversations.
+                  <p className="mb-10 text-base max-w-lg mx-auto" style={{ color: '#888888' }}>
+                    Join the guys who let CharmIQ do the hard part.
                   </p>
                   <Link
                     href="/login"

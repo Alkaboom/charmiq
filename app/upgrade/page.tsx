@@ -87,7 +87,7 @@ export default function UpgradePage() {
                   </div>
                 </div>
                 <ul className="space-y-2 mb-5">
-                  {['20 prompts total', '2 avatars included', 'Full access for 3 days', 'Auto-renews unless cancelled'].map((f) => (
+                  {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews unless cancelled'].map((f) => (
                     <li key={f} className="flex items-center gap-2.5 text-sm text-white/80">
                       <IconCheck />{f}
                     </li>
@@ -130,7 +130,7 @@ export default function UpgradePage() {
               </div>
             </div>
             <ul className="space-y-2 mb-5">
-              {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
+              {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -156,7 +156,7 @@ export default function UpgradePage() {
               </div>
             </div>
             <ul className="space-y-2 mb-5">
-              {['300 prompts per week', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+              {['300 prompts per week', 'All 4 avatars + latest model updates', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -186,7 +186,7 @@ export default function UpgradePage() {
             </div>
             <p className="text-xs font-semibold text-accent mb-4">Save $34 vs weekly plan</p>
             <ul className="space-y-2 mb-5">
-              {['Unlimited prompts', 'All four avatars included', 'Cancel anytime'].map((f) => (
+              {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-white">
                   <IconCheck />{f}
                 </li>
