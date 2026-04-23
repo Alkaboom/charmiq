@@ -348,12 +348,12 @@ function UpgradeContent() {
             <span className="text-accent">Don&apos;t leave her waiting.</span>
           </h1>
           <p className="mt-3 text-sm text-subtext">
-            £0.00 for 3 days, then £5.99/week. Card required. Cancel before day 4 to pay nothing.
+            $0.99 for 3 days, then $5.99/week. Cancel anytime.
           </p>
         </div>
 
         <div className="mt-10 space-y-4">
-          {/* 3-day free trial — hidden once user has/had a paid plan */}
+          {/* 3-day trial — hidden once user has/had a paid plan */}
           {showTrial ? (
             <>
               <div
@@ -371,12 +371,12 @@ function UpgradeContent() {
                         <h2 className="text-xl font-extrabold text-white">3-Day Trial</h2>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="text-3xl font-extrabold text-white">£0.99</div>
+                        <div className="text-3xl font-extrabold text-white">$0.99</div>
                         <div className="text-xs text-subtext">one-time</div>
                       </div>
                     </div>
                     <p className="mb-5 text-sm text-subtext">
-                      Then £5.99/week. Cancel anytime.
+                      Then $5.99/week. Cancel anytime.
                     </p>
                     <ul className="mb-5 space-y-2">
                       {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
@@ -391,9 +391,9 @@ function UpgradeContent() {
                       onClick={() => void checkout('trial')}
                       className="w-full rounded-full bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
                     >
-                      {loading === 'trial' ? 'Redirecting...' : 'Start Free Trial'}
+                      {loading === 'trial' ? 'Redirecting...' : 'Start Trial — $0.99'}
                     </button>
-                    <p className="mt-2.5 text-center text-xs text-subtext/60">99p today, then £5.99/week</p>
+                    <p className="mt-2.5 text-center text-xs text-subtext/60">$0.99 today, then $5.99/week</p>
                   </div>
                 </div>
               </div>

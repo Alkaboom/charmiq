@@ -247,7 +247,7 @@ export default function LandingPage() {
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
                 style={{ background: '#7C3AED', color: '#000000' }}
               >
-                Start Free Trial
+                Start Trial — $0.99
               </Link>
               <a
                 href="#how-it-works"
@@ -526,7 +526,7 @@ export default function LandingPage() {
               <p className="mt-3 text-sm" style={{ color: '#888888' }}>No hidden fees. Cancel anytime.</p>
             </FadeSection>
 
-            {/* 3-day free trial — full-width banner */}
+            {/* 3-day trial — full-width banner */}
             <FadeSection delay={0} className="mb-6">
               <div className="relative overflow-hidden rounded-2xl p-[1px]" style={{ background: 'linear-gradient(135deg, #7C3AED, rgba(124,58,237,0.3))' }}>
                 <div className="rounded-2xl px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6" style={{ background: '#1a1025' }}>
@@ -540,12 +540,12 @@ export default function LandingPage() {
                     </div>
                     <h3 className="text-2xl font-extrabold text-white uppercase">3-Day Trial</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
-                      Then £5.99/week. Cancel anytime.
+                      Then $5.99/week. Cancel anytime.
                     </p>
                   </div>
                   <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-extrabold text-white">£0.99</span>
+                      <span className="text-4xl font-extrabold text-white">$0.99</span>
                       <span className="text-sm" style={{ color: '#888' }}>one-time</span>
                     </div>
                     <Link
@@ -553,7 +553,7 @@ export default function LandingPage() {
                       className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] whitespace-nowrap"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
-                      Start Free Trial
+                      Start Trial — $0.99
                     </Link>
                   </div>
                 </div>
@@ -741,7 +741,7 @@ export default function LandingPage() {
                     className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
                     style={{ background: '#7C3AED', color: '#000000' }}
                   >
-                    Start Free Trial
+                    Start Trial — $0.99
                   </Link>
                 </div>
               </div>
