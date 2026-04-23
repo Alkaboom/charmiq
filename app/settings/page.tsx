@@ -100,6 +100,16 @@ export default function SettingsPage() {
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
+  const [subLoaded, setSubLoaded] = useState(false);
+  const [hasStripeSubscription, setHasStripeSubscription] = useState(false);
+  const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
+  const [periodEnd, setPeriodEnd] = useState<string | null>(null);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [resumeLoading, setResumeLoading] = useState(false);
+  const [cancelSuccess, setCancelSuccess] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     const {
       data: { user },
@@ -125,6 +135,119 @@ export default function SettingsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const loadSubscriptionState = useCallback(async () => {
+    setCancelError(null);
+    try {
+      const res = await fetch('/api/stripe/cancel');
+      const data = (await res.json()) as {
+        hasSubscription?: boolean;
+        cancelAtPeriodEnd?: boolean;
+        currentPeriodEnd?: string | null;
+        error?: string;
+      };
+      if (!res.ok) {
+        setHasStripeSubscription(false);
+        setSubLoaded(true);
+        return;
+      }
+      setHasStripeSubscription(!!data.hasSubscription);
+      setCancelAtPeriodEnd(!!data.cancelAtPeriodEnd);
+      setPeriodEnd(data.currentPeriodEnd ?? null);
+    } catch {
+      setHasStripeSubscription(false);
+    } finally {
+      setSubLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSubscriptionState();
+  }, [loadSubscriptionState]);
+
+  async function confirmCancel() {
+    setCancelLoading(true);
+    setCancelError(null);
+    setCancelSuccess(null);
+    try {
+      const res = await fetch('/api/stripe/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        message?: string;
+        currentPeriodEnd?: string | null;
+        error?: string;
+      };
+      if (!res.ok) {
+        setCancelError('Something went wrong. Please email charmiq@googlegroups.com to cancel.');
+        return;
+      }
+      if (data.success) {
+        const end = data.currentPeriodEnd;
+        if (end) {
+          const d = new Date(end);
+          const label = d.toLocaleDateString(undefined, {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+          setCancelSuccess(
+            `Your subscription has been cancelled. You still have full access until ${label}.`,
+          );
+          setPeriodEnd(end);
+        } else {
+          setCancelSuccess(
+            data.message ??
+              'Your subscription has been cancelled. You keep access until your current billing period ends.',
+          );
+        }
+        setCancelAtPeriodEnd(true);
+        setHasStripeSubscription(true);
+      }
+      setCancelModalOpen(false);
+    } catch {
+      setCancelError('Something went wrong. Please email charmiq@googlegroups.com to cancel.');
+    } finally {
+      setCancelLoading(false);
+    }
+  }
+
+  async function resumeSubscription() {
+    setResumeLoading(true);
+    setCancelError(null);
+    setCancelSuccess(null);
+    try {
+      const res = await fetch('/api/stripe/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume: true }),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        message?: string;
+        currentPeriodEnd?: string | null;
+      };
+      if (!res.ok) {
+        setCancelError('Something went wrong. Please email charmiq@googlegroups.com.');
+        return;
+      }
+      if (data.success) {
+        setCancelSuccess(data.message ?? 'Your subscription will continue.');
+        setCancelAtPeriodEnd(false);
+        if (data.currentPeriodEnd) setPeriodEnd(data.currentPeriodEnd);
+        void loadSubscriptionState();
+      }
+    } catch {
+      setCancelError('Something went wrong. Please email charmiq@googlegroups.com.');
+    } finally {
+      setResumeLoading(false);
+    }
+  }
 
   async function signOut() {
     const { error } = await supabase.auth.signOut();
@@ -159,6 +282,42 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
+      {cancelModalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cancel-sub-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
+            <h2 id="cancel-sub-title" className="text-lg font-semibold text-white">
+              Cancel subscription?
+            </h2>
+            <p className="mt-2 text-sm text-subtext">
+              You&apos;ll keep access until the end of your current billing period. There are no refunds — all
+              sales are final. You can cancel in time to avoid the next charge.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCancelModalOpen(false)}
+                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
+              >
+                Keep my subscription
+              </button>
+              <button
+                type="button"
+                disabled={cancelLoading}
+                onClick={() => void confirmCancel()}
+                className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50"
+              >
+                {cancelLoading ? 'Cancelling…' : 'Yes, cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="mx-auto max-w-xl">
         <Link href="/" className="mb-1 block text-xs text-subtext/60 transition hover:text-subtext">
           ← Back to home
@@ -280,27 +439,60 @@ export default function SettingsPage() {
           </Link>
         </div>
 
-        {/* Cancellation — email only */}
-        <div className="mt-8 rounded-2xl border border-white/10 bg-card p-5">
-          <h2 className="text-sm font-semibold text-white">Cancel subscription</h2>
-          <p className="mt-3 text-sm leading-relaxed text-subtext">
-            To cancel your subscription, email us at:{' '}
-            <a href="mailto:charmiq@googlegroups.com" className="text-accent hover:underline">
-              charmiq@googlegroups.com
-            </a>{' '}
-            with the subject line: <span className="text-white/90">Cancel Subscription</span>
-            <br />
-            <br />
-            We will process your cancellation within 2 working days. You keep access until your current
-            period ends.
-          </p>
-          <a
-            href={`mailto:charmiq@googlegroups.com?subject=${encodeURIComponent('Cancel Subscription')}&body=${encodeURIComponent(`Hi, I would like to cancel my CharmIQ subscription. My account email is: ${email}`)}`}
-            className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-background py-3 text-sm font-semibold text-white transition hover:bg-white/5"
-          >
-            Send cancellation email
-          </a>
-        </div>
+        {/* Subscription — cancel at period end (instant in Stripe) */}
+        {subLoaded && hasStripeSubscription ? (
+          <div className="mt-8 rounded-2xl border border-white/10 bg-card p-5">
+            <h2 className="text-sm font-semibold text-white">Your subscription</h2>
+            <p className="mt-2 text-xs text-subtext">
+              No refunds. You can schedule cancellation at any time; you keep access until the end of the
+              period you already paid for.
+            </p>
+            {cancelSuccess ? (
+              <p className="mt-3 text-sm text-emerald-400/95">{cancelSuccess}</p>
+            ) : null}
+            {cancelError ? <p className="mt-3 text-sm text-red-400">{cancelError}</p> : null}
+            {periodEnd && !cancelAtPeriodEnd ? (
+              <p className="mt-2 text-xs text-subtext">
+                Current period ends:{' '}
+                {new Date(periodEnd).toLocaleDateString(undefined, { dateStyle: 'long' })}.
+              </p>
+            ) : null}
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              {cancelAtPeriodEnd ? (
+                <>
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                  >
+                    Cancellation pending
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resumeLoading}
+                    onClick={() => void resumeSubscription()}
+                    className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {resumeLoading ? 'Working…' : 'Renew subscription'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled={cancelLoading}
+                  onClick={() => {
+                    setCancelModalOpen(true);
+                    setCancelError(null);
+                    setCancelSuccess(null);
+                  }}
+                  className="w-full rounded-xl border border-red-500/30 bg-red-500/10 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+                >
+                  Cancel subscription
+                </button>
+              )}
+            </div>
+          </div>
+        ) : null}
 
         {/* Updates */}
         <div className="mt-8">
