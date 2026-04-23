@@ -40,8 +40,7 @@ export function PromptCounter({ usage: externalUsage, onUsageChange }: Props) {
 
   if (usage.unlimited) {
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs">
-        <span className="text-violet font-semibold">Unlimited prompts</span>
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs font-semibold">
         <span className="text-violet">∞</span>
       </div>
     );
@@ -51,26 +50,21 @@ export function PromptCounter({ usage: externalUsage, onUsageChange }: Props) {
   const total = usage.dailyLimit ?? 0;
   const percentRemaining = total > 0 ? (remaining / total) * 100 : 0;
 
+  // Color coding based on remaining
   let colorClasses = 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400';
-  if (remaining <= 5) {
+  if (total === 0 || remaining === 0) {
+    colorClasses = 'border-red-500/30 bg-red-500/10 text-red-400';
+  } else if (remaining <= 5) {
     colorClasses = 'border-red-500/30 bg-red-500/10 text-red-400';
   } else if (percentRemaining < 20) {
     colorClasses = 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400';
   }
 
-  const isTrial = usage.plan === 'starter' && total === 20;
-
   return (
     <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${colorClasses}`}>
-      {isTrial ? (
-        <span>
-          {usage.usedToday} / {total} prompts used
-        </span>
-      ) : (
-        <span>
-          {remaining} prompt{remaining !== 1 ? 's' : ''} remaining
-        </span>
-      )}
+      <span>
+        {remaining} / {total}
+      </span>
     </div>
   );
 }

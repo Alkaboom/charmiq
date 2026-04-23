@@ -415,9 +415,17 @@ export async function canCreateCharacter(
     return { allowed: true, plan: 'elite', count: 0, limit: Infinity };
   }
 
+  const sub = await fetchSubscriptionFields(userId);
+  const product = parseProductPlan(sub?.product_plan);
   const plan = await getSubscriptionPlan(userId, userEmail);
-  const max = LIMITS[plan].maxCharacters;
   const n = await countCharactersForUser(userId);
+  
+  // Trial users (product_plan === 'trial') get max 1 character
+  if (product === 'trial') {
+    return { allowed: n < 1, plan, count: n, limit: 1 };
+  }
+  
+  const max = LIMITS[plan].maxCharacters;
   
   if (!Number.isFinite(max)) {
     return { allowed: true, plan, count: n, limit: Infinity };
