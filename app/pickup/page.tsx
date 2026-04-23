@@ -3,6 +3,14 @@
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+type ContentType = 'photo' | 'bio' | 'story';
+
+const CONTENT_TYPES: { value: ContentType; label: string; desc: string }[] = [
+  { value: 'photo', label: 'Photo', desc: 'Her photo or appearance' },
+  { value: 'bio', label: 'Bio', desc: 'Her bio text' },
+  { value: 'story', label: 'Story', desc: 'She posted a story' },
+];
+
 const LINE_LABELS = ['A', 'B', 'C'] as const;
 
 export default function PickupPage() {
@@ -11,6 +19,7 @@ export default function PickupPage() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [detailOverride, setDetailOverride] = useState('');
+  const [contentType, setContentType] = useState<ContentType>('photo');
   const [variationSeed, setVariationSeed] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -55,6 +64,7 @@ export default function PickupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           images: encoded,
+          contentType,
           detailOverride: detailOverride.trim() || undefined,
           variationSeed: seed,
         }),
@@ -94,16 +104,37 @@ export default function PickupPage() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white">Personalised Pickup Lines</h1>
+              <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
               <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
             </div>
             <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>
           </div>
         </div>
 
+        {/* Content type selector */}
+        <div>
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">What are you uploading?</label>
+          <div className="flex gap-2">
+            {CONTENT_TYPES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setContentType(t.value)}
+                className={`flex-1 rounded-xl border py-2.5 text-center transition ${
+                  contentType === t.value
+                    ? 'border-violet bg-[#1a1025]'
+                    : 'border-white/[0.08] bg-card hover:border-violet/30'
+                }`}
+              >
+                <p className={`text-xs font-semibold ${contentType === t.value ? 'text-violet' : 'text-white'}`}>{t.label}</p>
+                <p className="mt-0.5 text-[10px] text-subtext leading-tight">{t.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Upload */}
         <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Upload screenshot</label>
           <div
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}

@@ -4,68 +4,71 @@ import { createClient } from '@/lib/supabase/server';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-/* ─── v5 system prompt ───────────────────────────────────────────── */
-const BASE_PROMPT = `You are writing playful, teasing opening messages for a confident man.
+/* ─── Content-type context injected before the prompt ───────────── */
+const CONTENT_TYPE_CONTEXT: Record<string, string> = {
+  photo: 'You are looking at a photo of her. Focus on her physical features — eyes, smile, hair, style, the energy she gives off.',
+  bio: 'You are looking at her bio text. Focus on what she wrote about herself — her personality, interests, or how she describes herself.',
+  story: 'You are looking at her Instagram story. Focus on what she chose to share — her environment, activity, mood, or any genuine detail visible.',
+};
 
-Read her profile screenshot carefully.
+/* ─── System prompt ──────────────────────────────────────────────── */
+function buildPrompt(contentType: string, detailOverride?: string, variationSeed = 0): string {
+  const context = CONTENT_TYPE_CONTEXT[contentType] ?? CONTENT_TYPE_CONTEXT.photo;
 
-Identify one small, specific detail from:
-- her bio
-- her photo
-- her environment
+  let prompt = `You are writing charming personalised opening messages for a confident man.
 
-Ignore:
-- music/song overlays
-- Instagram UI elements
-- highlight names
-- usernames or generic labels
+You are looking at her Instagram profile, photo, or bio screenshot.
 
-Focus only on real, meaningful details.
+${context}
 
-Task:
-Write 3 opening messages based on that detail.
+IGNORE completely:
+- Any vinyl or music sticker on the image
+- Song names or artist names
+- Instagram highlight labels
+- Any overlay text or UI elements
+- Her username or handle
 
-Each message should feel like:
-- a playful tease
-- a witty observation
-- or a light challenge
+FOCUS only on:
+- Her physical features if visible in the photo — eyes, smile, hair, style, energy she gives off
+- Any genuine detail from her bio text
+- The vibe or aesthetic of her photo
+
+Write 3 opening messages. Each one should feel like it was written just for her based on what you actually see.
+
+Tone options — write one of each:
+A: Charming and smooth — notices something specific about her with quiet confidence
+B: Teasing and playful — challenges or lightly pokes fun at something you notice about her
+C: Sarcastic and witty — a clever observation that makes her laugh or want to clap back
 
 Rules:
-- Never start with hey, hi, or hello
-- Never give generic compliments
-- Be playful, teasing, slightly bold
-- Do not be explicit or sexual
+- Never start with hey hi or hello
+- Never say you are beautiful or gorgeous
+- Be specific to what you actually see
+- Keep each one under 20 words
+- Do not mention the word photo or picture
+- Write like a man who notices things other men miss
 
-Structure:
-- Each line under 15 words
-- Each line must feel different:
-  one playful assumption
-  one teasing challenge
-  one witty or slightly sarcastic line
+Examples of the right tone:
+If she has curly hair:
+A: those curls have been living rent free in my head all week
+B: bet you spend 45 minutes on those curls then pretend it was effortless
+C: your hair said choose chaos today and honestly respect
 
-Goal:
-Make her curious, slightly challenged, or amused enough to reply.
+If her bio says she is a nurse:
+A: saving lives by day and probably the most interesting person in any room by night
+B: a nurse who actually looks like this should come with a warning
+C: you have the power to either save me or finish me off`;
 
-Output:
-Only return 3 lines labeled exactly as:
-A:
-B:
-C:
-
-Example Tone:
-Bio: coffee lover
-A: you definitely judge people by their coffee order
-B: let me guess oat milk wasn't always your personality
-C: coffee addiction or character trait be honest`;
-
-function buildPrompt(detailOverride?: string, variationSeed = 0): string {
-  let prompt = BASE_PROMPT;
   if (detailOverride?.trim()) {
     prompt += `\n\nFocus specifically on this detail: ${detailOverride.trim()}`;
   }
+
   if (variationSeed > 0) {
-    prompt += `\n\nThis is regeneration attempt #${variationSeed}. You MUST use completely different angles, phrasing, and approaches compared to previous attempts. Vary the structure significantly.`;
+    prompt += `\n\nThis is regeneration attempt #${variationSeed}. You MUST use completely different angles, phrasing, and observations. Do not repeat the same structure or tone from previous attempts.`;
   }
+
+  prompt += `\n\nReturn ONLY a raw JSON object with no markdown no backticks:\n{"a": "opener1", "b": "opener2", "c": "opener3"}`;
+
   return prompt;
 }
 
@@ -79,6 +82,7 @@ export async function POST(request: Request) {
 
   const body = (await request.json()) as {
     images?: { base64: string; mediaType: string }[];
+    contentType?: string;
     detailOverride?: string;
     variationSeed?: number;
   };
@@ -91,7 +95,11 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
-  const systemPrompt = buildPrompt(body.detailOverride, body.variationSeed ?? 0);
+  const systemPrompt = buildPrompt(
+    body.contentType ?? 'photo',
+    body.detailOverride,
+    body.variationSeed ?? 0,
+  );
 
   const imageParts = images.map((img) => ({
     type: 'image_url' as const,
@@ -112,7 +120,7 @@ export async function POST(request: Request) {
         { role: 'system', content: systemPrompt },
         { role: 'user', content: imageParts },
       ],
-      max_tokens: 300,
+      max_tokens: 350,
       temperature: 0.95,
     }),
   });
@@ -126,24 +134,29 @@ export async function POST(request: Request) {
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-  // Parse A: B: C: labeled lines
+  // Parse JSON response {"a": ..., "b": ..., "c": ...}
+  try {
+    const cleaned = raw.replace(/```[a-z]*\n?/g, '').replace(/```/g, '').trim();
+    const parsed = JSON.parse(cleaned) as { a?: string; b?: string; c?: string };
+    const lines = [parsed.a, parsed.b, parsed.c].filter(Boolean) as string[];
+    if (lines.length === 3) return NextResponse.json({ lines });
+  } catch {
+    // fall through to label-based parsing
+  }
+
+  // Fallback: parse A: B: C: labeled lines
   const lines: string[] = [];
   for (const label of ['A', 'B', 'C']) {
     const match = raw.match(new RegExp(`${label}:\\s*(.+?)(?=\\n[A-C]:|$)`, 's'));
-    if (match) {
-      lines.push(match[1].trim().replace(/\n.*/s, '').trim());
-    }
+    if (match) lines.push(match[1].trim().replace(/\n.*/s, '').trim());
   }
+  if (lines.length === 3) return NextResponse.json({ lines });
 
-  // Fallback: split by newline if labels not found
-  if (lines.length < 3) {
-    const fallback = raw
-      .split('\n')
-      .map((l) => l.replace(/^[ABC]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
-      .filter(Boolean)
-      .slice(0, 3);
-    return NextResponse.json({ lines: fallback });
-  }
-
-  return NextResponse.json({ lines });
+  // Last resort: split by newline
+  const fallback = raw
+    .split('\n')
+    .map((l) => l.replace(/^[ABC]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  return NextResponse.json({ lines: fallback });
 }
