@@ -247,7 +247,7 @@ export default function LandingPage() {
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
                 style={{ background: '#7C3AED', color: '#000000' }}
               >
-                Start Trial — $0.99
+                Start Trial
               </Link>
               <a
                 href="#how-it-works"
@@ -553,7 +553,7 @@ export default function LandingPage() {
                       className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] whitespace-nowrap"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
-                      Start Trial — $0.99
+                      Start Trial
                     </Link>
                   </div>
                 </div>
@@ -588,7 +588,7 @@ export default function LandingPage() {
                     href="/upgrade?plan=starter"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
-                    Get Starter Pack — $5.99/week
+                    Get Starter Pack
                   </Link>
                 </div>
               </FadeSection>
@@ -614,7 +614,7 @@ export default function LandingPage() {
                     href="/upgrade?plan=pro"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
-                    Get Weekly Pro — $15.99/week
+                    Get Weekly Pro
                   </Link>
                 </div>
               </FadeSection>
@@ -648,7 +648,7 @@ export default function LandingPage() {
                       className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
-                      Get Monthly — $29.99/mo
+                      Get Monthly
                     </Link>
                   </div>
                 </div>
@@ -741,7 +741,7 @@ export default function LandingPage() {
                     className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
                     style={{ background: '#7C3AED', color: '#000000' }}
                   >
-                    Start Trial — $0.99
+                    Start Trial
                   </Link>
                 </div>
               </div>
