@@ -88,35 +88,35 @@ export default function ParaphrasePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 pb-28 pt-8">
+    <div className="min-h-screen bg-background px-4 pb-28 pt-6">
       <div className="mx-auto max-w-xl">
 
         {/* Header */}
-        <div className="mb-8 flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
-              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <div className="mb-6 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet/10">
+              <svg className="h-4 w-4 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Charm Paraphrase</h1>
-              <p className="text-sm text-subtext">Elevate your message — get 3 better versions instantly</p>
+              <h1 className="text-lg font-bold text-white">Charm Paraphrase</h1>
+              <p className="text-xs text-subtext">Get 3 better versions instantly</p>
             </div>
           </div>
           {eu && !eu.unlimited && eu.dailyLimit != null ? (
-            <div className="shrink-0 rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs text-subtext">
+            <div className="shrink-0 rounded-full border border-white/10 bg-card px-2.5 py-1 text-[10px] text-subtext">
               <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
             </div>
           ) : eu?.unlimited ? (
-            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">Unlimited</div>
+            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-2.5 py-1 text-[10px] text-violet">Unlimited</div>
           ) : null}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Text input */}
           <div>
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">
+            <label className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-subtext">
               Your message
             </label>
             <textarea
@@ -124,31 +124,31 @@ export default function ParaphrasePage() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste your message…"
               rows={4}
-              className="w-full resize-none rounded-2xl border border-white/[0.06] bg-card px-4 py-3 text-sm text-white placeholder:text-subtext/50 outline-none focus:border-violet/40 transition shadow-card"
+              className="w-full resize-none rounded-xl border border-white/[0.06] bg-card px-3 py-2.5 text-sm text-white placeholder:text-subtext/50 outline-none focus:border-violet/40 transition shadow-card"
             />
           </div>
 
           {/* Avatar picker */}
           <div>
-            <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-subtext">
+            <label className="mb-2 block text-[10px] font-medium uppercase tracking-wider text-subtext">
               Style
             </label>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {AVATARS.map((a) => (
                 <button
                   key={a.id}
                   type="button"
                   onClick={() => setAvatarId(a.id)}
-                  className={`rounded-xl border p-3 text-left transition ${
+                  className={`rounded-xl border p-2.5 text-left transition ${
                     avatarId === a.id
                       ? 'border-violet bg-[#1a1025] shadow-glow-violet-sm'
                       : 'border-white/[0.08] bg-card hover:border-violet/30'
                   }`}
                 >
-                  <p className={`text-sm font-semibold ${avatarId === a.id ? 'text-violet' : 'text-white'}`}>
+                  <p className={`text-xs font-semibold ${avatarId === a.id ? 'text-violet' : 'text-white'}`}>
                     {a.label}
                   </p>
-                  <p className="mt-0.5 text-xs text-subtext">{a.desc}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-subtext">{a.desc}</p>
                 </button>
               ))}
             </div>
@@ -156,13 +156,15 @@ export default function ParaphrasePage() {
 
           {/* Tension Level slider */}
           <div>
-            <div className="mb-3 flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-subtext">
-                Tension Level
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">
+                Tension level
               </label>
-              <span className="text-xs font-semibold text-violet">
-                {TENSION_LEVELS[intensity - 1].label}
-                <span className="ml-1 font-normal text-subtext">— {TENSION_LEVELS[intensity - 1].desc}</span>
+              <span className="max-w-[58%] text-right text-[10px] text-violet">
+                <span className="font-medium">{TENSION_LEVELS[intensity - 1].label}</span>
+                <span className="block font-normal text-subtext/90 sm:inline sm:ml-1">
+                  {TENSION_LEVELS[intensity - 1].desc}
+                </span>
               </span>
             </div>
             <div className="relative px-1">
@@ -198,8 +200,8 @@ export default function ParaphrasePage() {
 
         {/* Results */}
         {results.length > 0 && (
-          <div className="mt-6 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your options</h2>
+          <div className="mt-5 space-y-2.5">
+            <h2 className="text-[10px] font-medium uppercase tracking-wider text-subtext">Your options</h2>
             {results.map((result, i) => (
               <div
                 key={i}

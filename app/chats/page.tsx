@@ -5,12 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { QuickAvatarDock, getQuickBarSlots } from '@/components/QuickAvatarDock';
-import { useDevPreview } from '@/components/DevPreviewProvider';
 import { createClient } from '@/lib/supabase/client';
-import type { UsageCheckResult } from '@/lib/usage';
-import type { AvatarId } from '@/constants/avatars';
-import { isAvatarId } from '@/constants/avatars';
 import { getCharEmojiFromStorage } from '@/lib/character-emoji';
 
 type CharacterRow = {
@@ -75,19 +70,11 @@ function platformGradient(platform: string): string {
 export default function ChatsPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { overridePlan } = useDevPreview();
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [voiceBar, setVoiceBar] = useState<AvatarId>('charmer');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const s = getQuickBarSlots();
-    if (s[0] && isAvatarId(s[0])) setVoiceBar(s[0] as AvatarId);
-  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -96,9 +83,6 @@ export default function ChatsPage() {
         router.replace('/login');
         return;
       }
-
-      const uRes = await fetch('/api/usage');
-      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
 
       const { data: characters } = await supabase
         .from('characters')
@@ -155,8 +139,6 @@ export default function ChatsPage() {
     }
   }, [router, supabase]);
 
-  const effPlan = overridePlan(usage?.plan ?? 'free');
-
   const deleteChat = useCallback(async (id: string) => {
     setDeleting(true);
     try {
@@ -187,11 +169,11 @@ export default function ChatsPage() {
   }, [threads, query]);
 
   return (
-    <div className="min-h-screen bg-background pb-40">
+    <div className="min-h-screen bg-background pb-24">
       {/* Sticky header */}
       <header className="sticky top-0 z-20 border-b border-white/5 bg-[#0a0f0a]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-6 pb-3">
-          <h1 className="text-2xl font-bold tracking-tight text-white">Chats</h1>
+          <h1 className="text-lg font-bold tracking-tight text-white">Chats</h1>
           <Link
             href="/create"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-black transition hover:brightness-110"
@@ -250,54 +232,59 @@ export default function ChatsPage() {
           <>
             <ul className="divide-y divide-white/[0.04]">
               {filtered.map((t) => (
-                <li key={t.id} className="flex items-center gap-1">
+                <li key={t.id} className="flex min-w-0 items-stretch gap-2 pl-1 pr-2">
                   <Link
                     href={t.isTrained ? `/chat/${t.id}` : `/create?id=${t.id}`}
-                    className="flex flex-1 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.03]"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-3 pl-2 pr-1 transition hover:bg-white/[0.03]"
                   >
-                    {/* Avatar */}
                     <div className="relative shrink-0">
                       <div
-                        className="flex h-14 w-14 items-center justify-center rounded-full text-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
+                        className="flex h-12 w-12 items-center justify-center rounded-full text-xl leading-none shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
                         style={{ background: platformGradient(t.platform) }}
                       >
                         {t.emoji}
                       </div>
                       {t.unread ? (
-                        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-accent" />
+                        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-accent" />
                       ) : null}
                     </div>
 
-                    {/* Body */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className={`truncate text-[15px] ${t.unread ? 'font-bold text-white' : 'font-semibold text-white'}`}>
-                          {t.name}
-                        </p>
-                        <span className={`shrink-0 text-[11px] ${t.unread ? 'font-semibold text-violet' : 'text-subtext'}`}>
-                          {formatTimeAgo(t.lastAt)}
-                        </span>
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-2">
-                        <p className={`truncate text-[13px] ${t.unread ? 'text-white/85' : 'text-subtext'}`}>
-                          {t.lastPreview}
-                        </p>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-subtext/60">{t.platform}</p>
+                    <div className="min-w-0 flex-1 overflow-hidden">
+                      <p
+                        className={`truncate text-sm ${t.unread ? 'font-semibold text-white' : 'font-medium text-white'}`}
+                      >
+                        {t.name}
+                      </p>
+                      <p
+                        className={`mt-0.5 line-clamp-2 text-sm leading-snug ${t.unread ? 'text-white/90' : 'text-subtext'}`}
+                      >
+                        {t.lastPreview}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-subtext/70">{t.platform}</p>
                     </div>
                   </Link>
 
-                  {/* Delete button */}
-                  <button
-                    type="button"
-                    onClick={(e) => { e.preventDefault(); setDeleteId(t.id); }}
-                    aria-label="Delete chat"
-                    className="group mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtext/40 transition hover:text-red-500"
-                  >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
+                  <div className="flex w-9 shrink-0 flex-col items-center justify-center gap-1 py-2">
+                    <span
+                      className={`shrink-0 text-center text-[10px] leading-tight ${t.unread ? 'font-medium text-violet' : 'text-subtext'}`}
+                    >
+                      {formatTimeAgo(t.lastAt)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setDeleteId(t.id);
+                      }}
+                      aria-label="Remove chat"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-subtext/45 transition hover:bg-white/5 hover:text-red-400"
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -330,19 +317,6 @@ export default function ChatsPage() {
             ) : null}
           </>
         )}
-      </div>
-
-      {/* Quick voice loadout — fixed above bottom nav; same 4 slots as in chat */}
-      <div className="fixed bottom-20 left-0 right-0 z-40 border-t border-white/5 bg-[#0a0a0f]/95 px-4 py-2.5 backdrop-blur-md">
-        <div className="mx-auto max-w-2xl">
-          <p className="mb-1 text-[9px] text-subtext">Your 4 quick voices (tap + to change the lineup)</p>
-          <QuickAvatarDock
-            value={voiceBar}
-            onChange={setVoiceBar}
-            plan={effPlan}
-            isAdmin={usage?.isAdmin}
-          />
-        </div>
       </div>
     </div>
   );
