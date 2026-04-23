@@ -177,7 +177,7 @@ function UpgradeContent() {
                   </div>
                 </div>
                 <p className="mb-5 text-sm text-subtext">
-                  Then £5.99/week. Card required. Cancel via email anytime before day 4.
+                  Then £5.99/week. Card required. Cancel anytime before day 4.
                 </p>
                 <ul className="mb-5 space-y-2">
                   {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
@@ -213,7 +213,7 @@ function UpgradeContent() {
             <div className="mb-4 mt-1 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-white">Starter Pack</h2>
-                <span className="text-xs font-semibold text-accent">Weekly · Cancel via email anytime</span>
+                <span className="text-xs font-semibold text-accent">Weekly · Cancel anytime</span>
               </div>
               <div className="flex shrink-0 items-baseline gap-2 text-right">
                 <span className="text-2xl font-extrabold text-white">$5.99</span>
@@ -222,7 +222,7 @@ function UpgradeContent() {
               </div>
             </div>
             <ul className="mb-5 space-y-2">
-              {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel via email anytime'].map((f) => (
+              {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -248,7 +248,7 @@ function UpgradeContent() {
               </div>
             </div>
             <ul className="mb-5 space-y-2">
-              {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel via email anytime'].map((f) => (
+              {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -278,7 +278,7 @@ function UpgradeContent() {
             </div>
             <p className="mb-4 text-xs font-semibold text-accent">Save $34 vs weekly plan</p>
             <ul className="mb-5 space-y-2">
-              {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel via email anytime'].map((f) => (
+              {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-white">
                   <IconCheck />{f}
                 </li>
@@ -296,7 +296,7 @@ function UpgradeContent() {
         </div>
 
         <p className="mt-6 text-center text-[10px] leading-relaxed text-subtext/50">
-          Secure payments via Stripe. Cancel via email anytime.
+          Secure payments via Stripe. Cancel anytime.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[9px] text-subtext/55">
           <button

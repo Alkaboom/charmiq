@@ -122,7 +122,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Can I cancel anytime?',
-    a: 'Yes — email charmiq@googlegroups.com with the subject “Cancel Subscription”. We process cancellations within 2 working days. Your access continues until the end of your current billing period. No refunds — all sales are final.',
+    a: 'Yes — cancel anytime in Settings. Your access continues until the end of your current billing period. No refunds — all sales are final.',
   },
   {
     q: "What's the difference between the avatars?",
@@ -523,7 +523,7 @@ export default function LandingPage() {
             <FadeSection className="text-center mb-16">
               <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Pricing</span>
               <h2 className="mt-3 text-4xl font-bold uppercase">Simple Pricing</h2>
-              <p className="mt-3 text-sm" style={{ color: '#888888' }}>No hidden fees. Cancel via email anytime.</p>
+              <p className="mt-3 text-sm" style={{ color: '#888888' }}>No hidden fees. Cancel anytime.</p>
             </FadeSection>
 
             {/* 3-day free trial — full-width banner */}
@@ -540,7 +540,7 @@ export default function LandingPage() {
                     </div>
                     <h3 className="text-2xl font-extrabold text-white uppercase">3-Day Free Trial</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
-                      Then £5.99/week. Card required. Cancel via email anytime before day 4.
+                      Then £5.99/week. Card required. Cancel anytime before day 4.
                     </p>
                   </div>
                   <div className="relative flex flex-col sm:items-end gap-4 shrink-0">
@@ -575,10 +575,10 @@ export default function LandingPage() {
                       <span className="text-4xl font-extrabold text-white">$5.99</span>
                       <span className="text-sm" style={{ color: '#888' }}>/week</span>
                     </div>
-                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>$9.99 → $5.99 · Cancel via email anytime</span>
+                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>$9.99 → $5.99 · Cancel anytime</span>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel via email anytime'].map((f) => (
+                    {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -604,7 +604,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel via email anytime'].map((f) => (
+                    {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -637,7 +637,7 @@ export default function LandingPage() {
                       <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>Save $34 vs weekly plan</span>
                     </div>
                     <ul className="space-y-3 flex-1 mb-8">
-                      {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel via email anytime'].map((f) => (
+                      {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
                         <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                           <IconCheck />{f}
                         </li>

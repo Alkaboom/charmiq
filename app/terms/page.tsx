@@ -57,7 +57,7 @@ export default function TermsPage() {
             {[
               'You must be 16+ to use CharmIQ',
               "Don't use it to harass anyone",
-              'Paid plans auto-renew — cancel by email to charmiq@googlegroups.com',
+              'Paid plans auto-renew — cancel anytime in Settings',
               'AI suggestions are for inspiration — use your judgement',
               'Questions? charmiq@googlegroups.com',
             ].map((item) => (
@@ -93,8 +93,7 @@ export default function TermsPage() {
               Keep your login details safe and don't share them. Make sure your account info is
               accurate, and let us know if you think someone else has gotten into your account. If
               we ever need to close your account — which we'd only do for serious violations — we'll
-              aim to let you know. You can also stop using the service or request cancellation by
-              email as described in these terms.
+              aim to let you know. You can cancel your paid subscription anytime in Settings.
             </p>
           </Section>
 
@@ -116,11 +115,10 @@ export default function TermsPage() {
                 monthly) renew at the price shown until cancelled.
               </li>
               <li>
-                <span className="text-white">Cancellations and refunds.</span> To cancel your
-                subscription, email charmiq@googlegroups.com with the subject &apos;Cancel
-                Subscription&apos;. Cancellations are processed within 2 working days. You retain
-                access until the end of your current billing period. There are strictly no refunds
-                under any circumstances. All sales are final.
+                <span className="text-white">Cancellations and refunds.</span> You can cancel your
+                paid subscription in the CharmIQ app under Settings. Cancellation takes effect at the
+                end of your current billing period; you keep access until then. There are strictly no
+                refunds under any circumstances. All sales are final.
               </li>
             </ul>
           </Section>
