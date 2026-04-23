@@ -2,12 +2,32 @@ import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getStripe, planFromPriceId, dbTierFromPlan } from '@/lib/stripe';
+import { getStripe, productPlanFromPriceId } from '@/lib/stripe';
 
 export const runtime = 'nodejs';
 
+function metadataUserId(meta: Stripe.Metadata | null | undefined): string | null {
+  if (!meta) return null;
+  return meta.user_id ?? meta.userId ?? null;
+}
+
+function planFromSessionMetadata(
+  planRaw: string | undefined,
+  subscriptionId: string | null,
+): { plan: 'starter' | 'pro' | 'elite'; product_plan: string | null } {
+  if (planRaw === 'trial') {
+    return { plan: 'starter', product_plan: 'trial' };
+  }
+  if (planRaw === 'starter' || planRaw === 'pro' || planRaw === 'elite') {
+    return { plan: planRaw, product_plan: planRaw };
+  }
+  if (subscriptionId) {
+    return { plan: 'starter', product_plan: 'starter' };
+  }
+  return { plan: 'starter', product_plan: null };
+}
+
 export async function POST(request: Request) {
-  // ── Verify webhook signature ───────────────────────────────────────────
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) {
     console.error('[Webhook] STRIPE_WEBHOOK_SECRET not set');
@@ -15,7 +35,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.text();
-  const sig  = request.headers.get('stripe-signature');
+  const sig = request.headers.get('stripe-signature');
   if (!sig) {
     return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400 });
   }
@@ -31,175 +51,169 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
+  const now = new Date().toISOString();
 
   try {
     switch (event.type) {
-
-      // ── Checkout completed → activate subscription ───────────────────
       case 'checkout.session.completed': {
-        const session    = event.data.object as Stripe.Checkout.Session;
-        const userId     = session.client_reference_id ?? session.metadata?.user_id;
-        const customerId = typeof session.customer === 'string'
-          ? session.customer
-          : (session.customer as Stripe.Customer | null)?.id;
+        const session = event.data.object as Stripe.Checkout.Session;
+        const userId =
+          session.client_reference_id ??
+          metadataUserId(session.metadata) ??
+          null;
 
-        // One-time $0.99 trial payment → 3 days of `pro` access, no auto-renewal.
-        if (session.mode === 'payment' && session.metadata?.plan === 'trial') {
-          if (!userId || !customerId) {
-            console.warn('[Webhook] checkout.session.completed (trial): missing userId or customerId');
-            break;
+        const customerId =
+          typeof session.customer === 'string'
+            ? session.customer
+            : (session.customer as Stripe.Customer | null)?.id ?? null;
+
+        const subscriptionIdStr =
+          typeof session.subscription === 'string'
+            ? session.subscription
+            : (session.subscription as Stripe.Subscription | null)?.id ?? null;
+
+        if (!userId || !customerId) {
+          console.warn('[Webhook] checkout.session.completed: missing user_id or customer');
+          break;
+        }
+
+        const planMeta = session.metadata?.plan;
+        const { plan, product_plan } = planFromSessionMetadata(planMeta, subscriptionIdStr);
+
+        let status: string = 'active';
+        if (planMeta === 'trial') status = 'trialing';
+
+        let expiresAt: string | null = null;
+        if (subscriptionIdStr) {
+          const sub = await stripe.subscriptions.retrieve(subscriptionIdStr);
+          if (sub.current_period_end) {
+            expiresAt = new Date(sub.current_period_end * 1000).toISOString();
           }
-          const expiresAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-          await admin.from('subscriptions').upsert(
-            {
-              user_id:                userId,
-              plan:                   'pro',
-              product_plan:           'trial',
-              stripe_customer_id:     customerId,
-              stripe_subscription_id: null,
-              expires_at:             expiresAt,
-              updated_at:             new Date().toISOString(),
-            },
-            { onConflict: 'user_id' },
-          );
-          console.log(`[Webhook] Trial recorded for user ${userId} (expires: ${expiresAt})`);
-          break;
+          if (sub.status === 'trialing') status = 'trialing';
         }
-
-        const subscriptionId = typeof session.subscription === 'string'
-          ? session.subscription
-          : (session.subscription as Stripe.Subscription | null)?.id;
-
-        if (!userId || !customerId || !subscriptionId) {
-          console.warn('[Webhook] checkout.session.completed: missing userId/customerId/subscriptionId');
-          break;
-        }
-
-        const sub     = await stripe.subscriptions.retrieve(subscriptionId);
-        const priceId = sub.items.data[0]?.price?.id;
-        const plan    = priceId ? planFromPriceId(priceId) : null;
-
-        if (!plan) {
-          console.warn('[Webhook] checkout.session.completed: unknown priceId', priceId);
-          break;
-        }
-
-        // Stripe period end → expiry timestamp (stripe is source of truth)
-        const expiresAt = sub.current_period_end
-          ? new Date(sub.current_period_end * 1000).toISOString()
-          : null;
 
         await admin.from('subscriptions').upsert(
           {
-            user_id:                userId,
-            plan:                   dbTierFromPlan(plan),
-            product_plan:           plan,
-            stripe_customer_id:     customerId,
-            stripe_subscription_id: subscriptionId,
-            expires_at:             expiresAt,
-            updated_at:             new Date().toISOString(),
+            user_id: userId,
+            plan,
+            product_plan,
+            status,
+            stripe_customer_id: customerId,
+            stripe_subscription_id: subscriptionIdStr,
+            expires_at: expiresAt,
+            updated_at: now,
           },
           { onConflict: 'user_id' },
         );
 
-        console.log(`[Webhook] Activated plan "${plan}" (tier: ${dbTierFromPlan(plan)}) for user ${userId}`);
+        console.log(`[Webhook] checkout completed for user ${userId} plan=${plan} product_plan=${product_plan}`);
         break;
       }
 
-      // ── Subscription updated → sync plan ────────────────────────────
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription;
-        const customerId   = typeof subscription.customer === 'string'
-          ? subscription.customer : null;
+        const customerId = typeof subscription.customer === 'string' ? subscription.customer : null;
         if (!customerId) break;
 
-        const { data: row } = await admin
-          .from('subscriptions')
-          .select('user_id')
-          .eq('stripe_customer_id', customerId)
-          .maybeSingle();
-
-        if (!row?.user_id) break;
-
-        // Cancelled or past_due → downgrade to free
-        if (subscription.status === 'canceled' || subscription.status === 'past_due') {
-          await admin
+        let userId = metadataUserId(subscription.metadata);
+        if (!userId) {
+          const { data: row } = await admin
             .from('subscriptions')
-            .update({
-              plan:                   'free',
-              product_plan:           null,
-              stripe_subscription_id: null,
-              expires_at:             null,
-              updated_at:             new Date().toISOString(),
-            })
-            .eq('user_id', row.user_id);
-          console.log(`[Webhook] Downgraded user ${row.user_id} to free (status: ${subscription.status})`);
+            .select('user_id')
+            .eq('stripe_customer_id', customerId)
+            .maybeSingle();
+          userId = row?.user_id ?? null;
+        }
+        if (!userId) {
+          console.warn('[Webhook] subscription.updated: no user_id');
           break;
         }
 
-        // Active / trialing → update plan and expiry
+        const st = subscription.status;
+        if (st === 'past_due' || st === 'unpaid') {
+          await admin
+            .from('subscriptions')
+            .update({
+              plan: 'starter',
+              status: st,
+              updated_at: now,
+            })
+            .eq('user_id', userId);
+          console.log(`[Webhook] User ${userId} downgraded to starter (${st})`);
+          break;
+        }
+
+        if (st === 'canceled') {
+          break;
+        }
+
         const priceId = subscription.items.data[0]?.price?.id;
-        const plan    = priceId ? planFromPriceId(priceId) : null;
-        if (!plan) break;
+        const pp = priceId ? productPlanFromPriceId(priceId) : null;
+        let plan: 'starter' | 'pro' | 'elite' = 'starter';
+        if (pp === 'pro') plan = 'pro';
+        else if (pp === 'elite') plan = 'elite';
+        else if (pp === 'starter' || pp === 'trial') plan = 'starter';
 
         const periodEnd = subscription.current_period_end
           ? new Date(subscription.current_period_end * 1000).toISOString()
           : null;
 
+        let statusOut = 'active';
+        if (st === 'trialing') statusOut = 'trialing';
+
         await admin
           .from('subscriptions')
           .update({
-            plan:                   dbTierFromPlan(plan),
-            product_plan:           plan,
+            plan,
+            product_plan: pp ?? 'starter',
+            status: statusOut,
             stripe_subscription_id: subscription.id,
-            expires_at:             periodEnd,
-            updated_at:             new Date().toISOString(),
+            expires_at: periodEnd,
+            updated_at: now,
           })
-          .eq('user_id', row.user_id);
+          .eq('user_id', userId);
 
-        console.log(`[Webhook] Updated plan to "${plan}" (tier: ${dbTierFromPlan(plan)}) for user ${row.user_id}`);
+        console.log(`[Webhook] subscription.updated user ${userId} -> ${plan} (${st})`);
         break;
       }
 
-      // ── Subscription deleted → downgrade to free ─────────────────────
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription;
-        const customerId   = typeof subscription.customer === 'string'
-          ? subscription.customer : null;
-        if (!customerId) break;
+        const customerId = typeof subscription.customer === 'string' ? subscription.customer : null;
+        let userId = metadataUserId(subscription.metadata);
 
-        const { data: row } = await admin
-          .from('subscriptions')
-          .select('user_id')
-          .eq('stripe_customer_id', customerId)
-          .maybeSingle();
-
-        if (!row?.user_id) break;
+        if (!userId && customerId) {
+          const { data: row } = await admin
+            .from('subscriptions')
+            .select('user_id')
+            .eq('stripe_customer_id', customerId)
+            .maybeSingle();
+          userId = row?.user_id ?? null;
+        }
+        if (!userId) break;
 
         await admin
           .from('subscriptions')
           .update({
-            plan:                   'free',
-            product_plan:           null,
+            plan: 'starter',
+            status: 'cancelled',
             stripe_subscription_id: null,
-            expires_at:             null,
-            updated_at:             new Date().toISOString(),
+            updated_at: now,
           })
-          .eq('user_id', row.user_id);
+          .eq('user_id', userId);
 
-        console.log(`[Webhook] Subscription deleted — downgraded user ${row.user_id} to free`);
+        console.log(`[Webhook] subscription.deleted user ${userId} -> starter / cancelled`);
         break;
       }
 
-      // ── Trial will end soon (optional reminder hook) ──────────────────
-      case 'customer.subscription.trial_will_end': {
-        // You can send reminder emails here in future
-        console.log('[Webhook] Trial ending soon for subscription:', (event.data.object as Stripe.Subscription).id);
+      case 'invoice.paid': {
+        const invoice = event.data.object as Stripe.Invoice;
+        const subId = typeof invoice.subscription === 'string' ? invoice.subscription : null;
+        console.log(`[Webhook] invoice.paid sub=${subId} amount_paid=${invoice.amount_paid}`);
         break;
       }
 
       default:
-        // Unhandled event — ignore
         break;
     }
   } catch (e) {

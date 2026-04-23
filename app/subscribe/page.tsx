@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-type CheckoutPlan = 'trial' | 'starter' | 'weekly' | 'monthly';
+type CheckoutPlan = 'trial' | 'starter' | 'pro' | 'elite';
 
 function IconCheck() {
   return (
@@ -163,11 +163,11 @@ export default function SubscribePage() {
             <button
               type="button"
               disabled={loading !== null}
-              onClick={() => void checkout('weekly')}
+              onClick={() => void checkout('pro')}
               className="mt-5 w-full rounded-full border py-3 text-sm font-semibold transition-all hover:bg-white/[0.04] disabled:opacity-50"
               style={{ borderColor: 'rgba(255,255,255,0.15)', color: '#FFFFFF' }}
             >
-              {loading === 'weekly' ? 'Redirecting…' : 'Get Weekly Unlimited'}
+              {loading === 'pro' ? 'Redirecting…' : 'Get Weekly Pro'}
             </button>
           </div>
 
@@ -208,11 +208,11 @@ export default function SubscribePage() {
               <button
                 type="button"
                 disabled={loading !== null}
-                onClick={() => void checkout('monthly')}
+                onClick={() => void checkout('elite')}
                 className="mt-5 w-full rounded-full py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_22px_rgba(0,255,127,0.22)] disabled:opacity-50"
                 style={{ background: '#00FF7F', color: '#000000' }}
               >
-                {loading === 'monthly' ? 'Redirecting…' : 'Get Monthly Unlimited'}
+                {loading === 'elite' ? 'Redirecting…' : 'Get Elite (Monthly)'}
               </button>
             </div>
           </div>

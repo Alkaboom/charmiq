@@ -1,1 +1,1 @@
-export type PlanTier = 'free' | 'pro' | 'elite';
+export type PlanTier = 'free' | 'starter' | 'pro' | 'elite';

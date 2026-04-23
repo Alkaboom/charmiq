@@ -17,8 +17,10 @@ function localDateString(d: Date = new Date()): string {
   return `${y}-${m}-${day}`;
 }
 
-function parseProductPlan(v: string | null | undefined): 'trial' | 'starter' | 'weekly' | 'monthly' | null {
-  if (v === 'trial' || v === 'starter' || v === 'weekly' || v === 'monthly') return v;
+function parseProductPlan(
+  v: string | null | undefined,
+): 'trial' | 'starter' | 'weekly' | 'monthly' | 'pro' | 'elite' | null {
+  if (v === 'trial' || v === 'starter' || v === 'weekly' || v === 'monthly' || v === 'pro' || v === 'elite') return v;
   return null;
 }
 
@@ -57,13 +59,14 @@ type SubFields = {
   product_plan: string | null;
   expires_at: string | null;
   stripe_subscription_id: string | null;
+  status: string | null;
 };
 
 async function fetchSubscriptionFields(userId: string): Promise<SubFields | null> {
   const supabase = createClient();
   const full = await supabase
     .from('subscriptions')
-    .select('plan, product_plan, expires_at, stripe_subscription_id')
+    .select('plan, product_plan, expires_at, stripe_subscription_id, status')
     .eq('user_id', userId)
     .maybeSingle();
 
@@ -86,7 +89,13 @@ async function fetchSubscriptionFields(userId: string): Promise<SubFields | null
     return null;
   }
   const b = base.data as { plan: string; expires_at: string | null; stripe_subscription_id: string | null };
-  return { plan: b.plan, product_plan: null, expires_at: b.expires_at, stripe_subscription_id: b.stripe_subscription_id };
+  return {
+    plan: b.plan,
+    product_plan: null,
+    expires_at: b.expires_at,
+    stripe_subscription_id: b.stripe_subscription_id,
+    status: null,
+  };
 }
 
 export async function getSubscriptionPlan(userId: string, userEmail?: string | null): Promise<PlanTier> {
@@ -106,7 +115,7 @@ export async function getSubscriptionPlan(userId: string, userEmail?: string | n
     throw error;
   }
   const plan = data?.plan as PlanTier | undefined;
-  if (plan === 'pro' || plan === 'elite') {
+  if (plan === 'starter' || plan === 'pro' || plan === 'elite') {
     return plan;
   }
   return 'free';
@@ -261,6 +270,46 @@ export async function checkDailyResponseUsage(userId: string, userEmail?: string
       unlimited: true,
       allowed: true,
       shouldShowPaywall: false,
+    };
+  }
+
+  if (dbPlan === 'pro' && product === 'pro') {
+    const used = await sumUsageRolling7Days(userId);
+    const allowed = used < WEEKLY_PRO_CAP;
+    return {
+      plan: 'pro',
+      usedToday: used,
+      dailyLimit: WEEKLY_PRO_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'starter' && product === 'trial' && expiresAt) {
+    const { start, end } = trialWindowBounds(expiresAt);
+    const used = await sumUsageBetween(userId, start, end);
+    const allowed = used < TRIAL_WINDOW_TOTAL;
+    return {
+      plan: 'starter',
+      usedToday: used,
+      dailyLimit: TRIAL_WINDOW_TOTAL,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'starter') {
+    const used = await sumUsageRolling7Days(userId);
+    const allowed = used < STARTER_WEEKLY_CAP;
+    return {
+      plan: 'starter',
+      usedToday: used,
+      dailyLimit: STARTER_WEEKLY_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
     };
   }
 

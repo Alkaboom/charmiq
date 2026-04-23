@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 
 import { createClient } from '@/lib/supabase/client';
 
@@ -11,7 +11,16 @@ export const dynamic = 'force-dynamic';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next') ?? '/dashboard';
+  const next = useMemo(() => {
+    const explicit = searchParams.get('next');
+    if (explicit) return explicit;
+    const redirect = searchParams.get('redirect');
+    const plan = searchParams.get('plan');
+    if (redirect === 'upgrade' && plan) {
+      return `/upgrade?plan=${encodeURIComponent(plan)}`;
+    }
+    return '/dashboard';
+  }, [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +149,10 @@ function LoginForm() {
         </p>
         <p className="mt-4 text-center text-sm text-subtext">
           No account?{' '}
-          <Link href="/signup" className="text-accent hover:underline">
+          <Link
+            href={searchParams.toString() ? `/signup?${searchParams.toString()}` : '/signup'}
+            className="text-accent hover:underline"
+          >
             Sign up
           </Link>
         </p>

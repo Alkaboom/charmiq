@@ -15,12 +15,14 @@ const ADMIN_EMAIL = 'redacted@example.invalid';
 function planLabel(plan: PlanTier) {
   if (plan === 'elite') return 'Elite';
   if (plan === 'pro') return 'Pro';
-  return 'Starter';
+  if (plan === 'starter') return 'Starter';
+  return 'Included';
 }
 
 function planBadgeClasses(plan: PlanTier) {
   if (plan === 'elite') return 'bg-violet/10 text-violet';
   if (plan === 'pro') return 'bg-violet/10 text-violet';
+  if (plan === 'starter') return 'bg-violet/10 text-violet';
   return 'bg-white/5 text-subtext';
 }
 
