@@ -1,8 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { hasSubscriptionHistoryForFullAppAccess } from '@/lib/paid-subscription-core';
-
 /**
  * These routes need a session. `/upgrade` is excluded so visitors can read pricing
  * and CTA (checkout still requires login in the client).
@@ -26,11 +24,6 @@ function pathRequiresAuth(pathname: string): boolean {
   return AUTH_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-function isAdminEmailInMiddleware(userEmail: string | undefined): boolean {
-  const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!admin || !userEmail) return false;
-  return userEmail.trim().toLowerCase() === admin;
-}
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -81,19 +74,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && needsAuth && !isAdminEmailInMiddleware(user.email)) {
-    const { data: sub } = await supabase
-      .from('subscriptions')
-      .select('status, plan, stripe_customer_id, stripe_subscription_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (!hasSubscriptionHistoryForFullAppAccess(sub)) {
-      const u = request.nextUrl.clone();
-      u.pathname = '/upgrade';
-      u.search = '';
-      return NextResponse.redirect(u);
-    }
-  }
 
   if (isAuthPage && user) {
     const url = request.nextUrl.clone();
