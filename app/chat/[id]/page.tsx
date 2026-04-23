@@ -13,6 +13,7 @@ import { ResponseCard } from '@/components/ResponseCard';
 import type { AvatarId } from '@/constants/avatars';
 import { isAvatarId } from '@/constants/avatars';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
+import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
 
@@ -89,6 +90,7 @@ export default function ChatPage() {
   /* Misc */
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const [paywall, setPaywall] = useState(false);
+  const [charEmoji, setCharEmoji] = useState(DEFAULT_CHAR_EMOJI);
 
   const eu = overrideUsage(usage);
   const effectivePlan = overridePlan(eu?.plan ?? 'free');
@@ -198,6 +200,10 @@ export default function ChatPage() {
   }, [id, router, supabase]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    setCharEmoji(getCharEmojiFromStorage(id));
+  }, [id]);
 
   /* Scroll to bottom */
   useEffect(() => {
@@ -418,8 +424,8 @@ export default function ChatPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-accent text-xs font-bold">
-            {character.name[0]?.toUpperCase()}
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-xl leading-none" title={character.name}>
+            {charEmoji}
           </div>
           <div className="flex-1">
             <p className="text-sm font-semibold text-white">{character.name}</p>

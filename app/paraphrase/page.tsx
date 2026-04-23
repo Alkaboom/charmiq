@@ -1,7 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+
+import { useDevPreview } from '@/components/DevPreviewProvider';
+import type { UsageCheckResult } from '@/lib/usage';
 
 const AVATARS = [
   { id: 'charmer', label: 'Charmer', desc: 'Witty & magnetic' },
@@ -20,6 +23,7 @@ type AvatarId = (typeof AVATARS)[number]['id'];
 type TensionLevel = 1 | 2 | 3;
 
 export default function ParaphrasePage() {
+  const { overrideUsage } = useDevPreview();
   const [text, setText] = useState('');
   const [avatarId, setAvatarId] = useState<AvatarId>('charmer');
   const [intensity, setIntensity] = useState<TensionLevel>(2);
@@ -27,6 +31,20 @@ export default function ParaphrasePage() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [variationSeed, setVariationSeed] = useState(0);
+  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
+
+  const refreshUsage = useCallback(async () => {
+    try {
+      const uRes = await fetch('/api/usage');
+      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
+    } catch { /* */ }
+  }, []);
+
+  useEffect(() => {
+    void refreshUsage();
+  }, [refreshUsage]);
+
+  const eu = overrideUsage(usage);
 
   async function generate(seed = 0) {
     if (!text.trim()) { toast.error('Paste a message first.'); return; }
@@ -42,6 +60,7 @@ export default function ParaphrasePage() {
       const data = (await res.json()) as { results?: string[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
       setResults(data.results ?? []);
+      void refreshUsage();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to paraphrase');
     } finally {
@@ -73,9 +92,9 @@ export default function ParaphrasePage() {
       <div className="mx-auto max-w-xl">
 
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
+        <div className="mb-8 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
               <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
@@ -85,6 +104,13 @@ export default function ParaphrasePage() {
               <p className="text-sm text-subtext">Elevate your message — get 3 better versions instantly</p>
             </div>
           </div>
+          {eu && !eu.unlimited && eu.dailyLimit != null ? (
+            <div className="shrink-0 rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs text-subtext">
+              <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
+            </div>
+          ) : eu?.unlimited ? (
+            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">Unlimited</div>
+          ) : null}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

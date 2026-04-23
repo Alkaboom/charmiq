@@ -11,14 +11,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
 import type { AvatarId } from '@/constants/avatars';
 import { isAvatarId } from '@/constants/avatars';
-
-const CHAR_EMOJI_KEY = (id: string) => `ciq_char_emoji_v1_${id}`;
-const DEFAULT_EMOJI = '🔥';
-
-function getCharEmoji(id: string): string {
-  if (typeof window === 'undefined') return DEFAULT_EMOJI;
-  return localStorage.getItem(CHAR_EMOJI_KEY(id)) ?? DEFAULT_EMOJI;
-}
+import { getCharEmojiFromStorage } from '@/lib/character-emoji';
 
 type CharacterRow = {
   id: string;
@@ -144,7 +137,7 @@ export default function ChatsPage() {
           name: c.name,
           platform: c.platform,
           initial: (c.name[0] ?? '?').toUpperCase(),
-          emoji: getCharEmoji(c.id),
+          emoji: getCharEmojiFromStorage(c.id),
           isTrained: c.is_trained,
           lastPreview: preview.slice(0, 90) + (preview.length > 90 ? '…' : ''),
           lastAt: m?.created_at ?? c.created_at,

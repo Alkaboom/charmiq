@@ -204,20 +204,24 @@ export default function UpgradePage() {
 
         </div>
 
-        <p className="mt-6 text-center text-xs text-subtext/60">
+        <p className="mt-6 text-center text-[10px] leading-relaxed text-subtext/50">
           Secure payments via Stripe. Cancel anytime.
         </p>
-        <div className="mt-4 flex items-center justify-center gap-4">
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[9px] text-subtext/55">
           <button
             type="button"
             onClick={() => void restore()}
-            className="text-sm text-subtext underline hover:text-white"
+            className="underline transition hover:text-subtext"
           >
             Restore purchase
           </button>
-          <span className="text-subtext/30">·</span>
-          <Link href="/privacy" className="text-sm text-subtext underline hover:text-white">
-            Privacy Policy
+          <span className="text-subtext/20">·</span>
+          <Link href="/privacy" className="underline transition hover:text-subtext">
+            Privacy
+          </Link>
+          <span className="text-subtext/20">·</span>
+          <Link href="/terms" className="underline transition hover:text-subtext">
+            Terms
           </Link>
         </div>
       </div>

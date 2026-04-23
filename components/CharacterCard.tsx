@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emoji';
 
 type Props = {
   id: string;
@@ -42,6 +45,11 @@ export function CharacterCard({
   isTrained,
   onDeleteClick,
 }: Props) {
+  const [emoji, setEmoji] = useState(DEFAULT_CHAR_EMOJI);
+  useEffect(() => {
+    setEmoji(getCharEmojiFromStorage(id));
+  }, [id]);
+
   return (
     <div className="group relative rounded-2xl border border-white/[0.06] bg-card shadow-card transition hover:border-violet/30 hover:shadow-glow-violet-sm">
       <button
@@ -57,10 +65,10 @@ export function CharacterCard({
 
       <Link href={isTrained ? `/chat/${id}` : `/create?id=${id}`} className="block p-4">
         <div
-          className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none"
           style={{ background: getAvatarGradient(name) }}
         >
-          {name[0]?.toUpperCase()}
+          {emoji}
         </div>
         <p className="mt-3 text-sm font-semibold text-white truncate">{name}</p>
         <p className="text-xs text-subtext">{platform}</p>

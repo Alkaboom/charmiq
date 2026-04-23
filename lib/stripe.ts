@@ -28,16 +28,11 @@ export function planFromPriceId(priceId: string): PlanId | null {
 }
 
 /**
- * Maps a Stripe plan to the DB plan tier the `subscriptions.plan` column
- * accepts (`free` | `pro` | `elite`). This is what `lib/usage.ts` reads
- * to enforce limits, so keep it in sync with constants/limits.ts.
- *
- *   trial    → pro     (20 prompts/day, 2 avatars)
- *   starter  → pro     (60 prompts total — one-time pack)
- *   weekly   → elite   (unlimited)
- *   monthly  → elite   (unlimited)
+ * Maps a Stripe product to the DB `subscriptions.plan` column (`free` | `pro` | `elite`).
+ * `product_plan` on the same row (see migrations) stores the Stripe product id for limits
+ * (trial / starter / weekly / monthly). Weekly is *pro* with a weekly prompt cap, not unlimited.
  */
 export function dbTierFromPlan(plan: PlanId): 'pro' | 'elite' {
-  if (plan === 'weekly' || plan === 'monthly') return 'elite';
+  if (plan === 'monthly') return 'elite';
   return 'pro';
 }

@@ -11,6 +11,7 @@ import { UploadZone } from '@/components/UploadZone';
 import { PLATFORMS } from '@/constants/platforms';
 import { RELATIONSHIP_TAGS } from '@/constants/tags';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
+import { charEmojiStorageKey, DEFAULT_CHAR_EMOJI } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import { isMissingColumnError } from '@/lib/supabase/schema-errors';
 
@@ -19,8 +20,7 @@ const MAX = 20;
 
 type Step = 1 | 2 | 3;
 
-const CHAR_EMOJI_KEY = (id: string) => `ciq_char_emoji_v1_${id}`;
-const DEFAULT_EMOJI = '🔥';
+const DEFAULT_EMOJI = DEFAULT_CHAR_EMOJI;
 
 const EMOJI_GRID = [
   '🔥','👑','💎','🌹','⚡','🎭','🌙','☀️',
@@ -178,7 +178,7 @@ export default function CreateCharacterPage() {
     const newId = parsed.data.id;
     setCharacterId(newId);
     // Persist emoji choice
-    try { localStorage.setItem(CHAR_EMOJI_KEY(newId), selectedEmoji); } catch {}
+    try { localStorage.setItem(charEmojiStorageKey(newId), selectedEmoji); } catch {}
     setStep(2);
   }
 

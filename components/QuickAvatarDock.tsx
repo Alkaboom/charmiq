@@ -34,11 +34,15 @@ export function getQuickBarSlots(): [AvatarId, AvatarId, AvatarId, AvatarId] {
     const next: AvatarId[] = [];
     for (const x of parsed) {
       if (typeof x === 'string' && QUICK_BAR_AVATAR_IDS.includes(x as AvatarId)) {
-        next.push(x as AvatarId);
+        if (!next.includes(x as AvatarId)) {
+          next.push(x as AvatarId);
+        }
       }
     }
-    if (next.length !== 4) return DEFAULT_SLOTS;
-    return [next[0]!, next[1]!, next[2]!, next[3]!];
+    if (next.length < 1) {
+      return DEFAULT_SLOTS;
+    }
+    return buildFourUniqueSlots(next);
   } catch {
     return DEFAULT_SLOTS;
   }
@@ -48,6 +52,26 @@ function writeSlots(s: [AvatarId, AvatarId, AvatarId, AvatarId]) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   } catch { /* */ }
+}
+
+/** Four distinct voice slots; pad from DEFAULT_SLOTS when fewer than 4 are picked. */
+function buildFourUniqueSlots(picked: AvatarId[]): [AvatarId, AvatarId, AvatarId, AvatarId] {
+  const out: AvatarId[] = [];
+  for (const id of picked) {
+    if (!out.includes(id) && out.length < 4) {
+      out.push(id);
+    }
+  }
+  for (const d of DEFAULT_SLOTS) {
+    if (out.length >= 4) break;
+    if (!out.includes(d)) {
+      out.push(d);
+    }
+  }
+  while (out.length < 4) {
+    out.push(out[out.length - 1]!);
+  }
+  return [out[0]!, out[1]!, out[2]!, out[3]!];
 }
 
 function sanitizeSlots(
@@ -115,10 +139,7 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
       toast.error('Select at least 1 avatar.');
       return;
     }
-    // Pad to 4 if fewer selected by repeating last item
-    const arr = Array.from(draft);
-    while (arr.length < 4) arr.push(arr[arr.length - 1]!);
-    const list = arr.slice(0, 4) as [AvatarId, AvatarId, AvatarId, AvatarId];
+    const list = buildFourUniqueSlots(Array.from(draft));
     setSlots(list);
     writeSlots(list);
     if (!list.includes(value)) {
@@ -132,13 +153,13 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
       <div className="flex items-center justify-between gap-2">
         <p className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-subtext">Voice</p>
         <div className="flex flex-1 items-center justify-end gap-1.5">
-          {slots.map((aid) => {
+          {slots.map((aid, i) => {
             const a = AVATARS[aid];
             const active = value === aid;
             const lockedFreak = aid === 'freak20' && !canUseFreak20;
             return (
               <button
-                key={aid}
+                key={`${i}-${aid}`}
                 type="button"
                 disabled={disabled}
                 onClick={() => {

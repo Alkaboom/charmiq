@@ -54,6 +54,7 @@ export async function POST(request: Request) {
             {
               user_id:                userId,
               plan:                   'pro',
+              product_plan:           'trial',
               stripe_customer_id:     customerId,
               stripe_subscription_id: null,
               expires_at:             expiresAt,
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
           {
             user_id:                userId,
             plan:                   dbTierFromPlan(plan),
+            product_plan:           plan,
             stripe_customer_id:     customerId,
             stripe_subscription_id: subscriptionId,
             expires_at:             expiresAt,
@@ -125,6 +127,7 @@ export async function POST(request: Request) {
             .from('subscriptions')
             .update({
               plan:                   'free',
+              product_plan:           null,
               stripe_subscription_id: null,
               expires_at:             null,
               updated_at:             new Date().toISOString(),
@@ -147,6 +150,7 @@ export async function POST(request: Request) {
           .from('subscriptions')
           .update({
             plan:                   dbTierFromPlan(plan),
+            product_plan:           plan,
             stripe_subscription_id: subscription.id,
             expires_at:             periodEnd,
             updated_at:             new Date().toISOString(),
@@ -176,6 +180,7 @@ export async function POST(request: Request) {
           .from('subscriptions')
           .update({
             plan:                   'free',
+            product_plan:           null,
             stripe_subscription_id: null,
             expires_at:             null,
             updated_at:             new Date().toISOString(),

@@ -5,11 +5,88 @@ import type { PlanTier } from '@/constants/plans';
 import { isAdminEmail } from '@/lib/auth-admin';
 import { createClient } from '@/lib/supabase/server';
 
+const FREE_DAILY_CAP = 20;
+const TRIAL_WINDOW_TOTAL = 20;
+const STARTER_WEEKLY_CAP = 60;
+const WEEKLY_PRO_CAP = 300;
+
 function localDateString(d: Date = new Date()): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function parseProductPlan(v: string | null | undefined): 'trial' | 'starter' | 'weekly' | 'monthly' | null {
+  if (v === 'trial' || v === 'starter' || v === 'weekly' || v === 'monthly') return v;
+  return null;
+}
+
+/** Sum prompt counts in usage for date in [start, end] (YYYY-MM-MM, local). */
+async function sumUsageBetween(userId: string, start: string, end: string): Promise<number> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('usage')
+    .select('count')
+    .eq('user_id', userId)
+    .gte('date', start)
+    .lte('date', end);
+
+  if (error) {
+    throw error;
+  }
+  return (data ?? []).reduce((acc, row) => acc + (Number((row as { count?: number }).count) || 0), 0);
+}
+
+/** Rolling 7-day sum including today (last 7 local calendar days). */
+async function sumUsageRolling7Days(userId: string): Promise<number> {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - 6);
+  return sumUsageBetween(userId, localDateString(start), localDateString(end));
+}
+
+function trialWindowBounds(expiresAt: string): { start: string; end: string } {
+  const exp = new Date(expiresAt);
+  const start = new Date(exp.getTime() - 3 * 24 * 60 * 60 * 1000);
+  return { start: localDateString(start), end: localDateString(exp) };
+}
+
+type SubFields = {
+  plan: string | null;
+  product_plan: string | null;
+  expires_at: string | null;
+  stripe_subscription_id: string | null;
+};
+
+async function fetchSubscriptionFields(userId: string): Promise<SubFields | null> {
+  const supabase = createClient();
+  const full = await supabase
+    .from('subscriptions')
+    .select('plan, product_plan, expires_at, stripe_subscription_id')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (!full.error && full.data) {
+    return full.data as SubFields;
+  }
+  if (!full.error && !full.data) {
+    return null;
+  }
+
+  const base = await supabase
+    .from('subscriptions')
+    .select('plan, expires_at, stripe_subscription_id')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (base.error) {
+    throw base.error;
+  }
+  if (!base.data) {
+    return null;
+  }
+  const b = base.data as { plan: string; expires_at: string | null; stripe_subscription_id: string | null };
+  return { plan: b.plan, product_plan: null, expires_at: b.expires_at, stripe_subscription_id: b.stripe_subscription_id };
 }
 
 export async function getSubscriptionPlan(userId: string, userEmail?: string | null): Promise<PlanTier> {
@@ -140,7 +217,6 @@ export type UsageCheckResult = {
 };
 
 export async function checkDailyResponseUsage(userId: string, userEmail?: string | null): Promise<UsageCheckResult> {
-  // ADMIN ACCOUNT - bypass all limits
   if (isAdminEmail(userEmail)) {
     return {
       plan: 'elite',
@@ -153,14 +229,34 @@ export async function checkDailyResponseUsage(userId: string, userEmail?: string
     };
   }
 
-  const plan = await getSubscriptionPlan(userId, userEmail);
-  const rawLimit = LIMITS[plan].responsesPerDay;
+  const sub = await fetchSubscriptionFields(userId);
+  const dbPlan = (sub?.plan as PlanTier | undefined) ?? 'free';
+  const hasStripeSub = Boolean(sub?.stripe_subscription_id);
+  const expiresAt = sub?.expires_at ?? null;
+  let product = parseProductPlan(sub?.product_plan);
 
-  if (!Number.isFinite(rawLimit)) {
-    const usedToday = await getResponsesUsedToday(userId);
+  if (dbPlan === 'pro' && !hasStripeSub && expiresAt && !product) {
+    product = 'trial';
+  }
+
+  if (dbPlan === 'pro' && !hasStripeSub && expiresAt && new Date() > new Date(expiresAt)) {
+    const used = await getResponsesUsedToday(userId);
+    const allowed = used < FREE_DAILY_CAP;
     return {
-      plan,
-      usedToday,
+      plan: 'free',
+      usedToday: used,
+      dailyLimit: FREE_DAILY_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'elite') {
+    const used = await getResponsesUsedToday(userId);
+    return {
+      plan: 'elite',
+      usedToday: used,
       dailyLimit: null,
       unlimited: true,
       allowed: true,
@@ -168,12 +264,78 @@ export async function checkDailyResponseUsage(userId: string, userEmail?: string
     };
   }
 
-  const usedToday = await getResponsesUsedToday(userId);
-  const allowed = usedToday < rawLimit;
+  if (dbPlan === 'pro' && product === 'weekly') {
+    const used = await sumUsageRolling7Days(userId);
+    const allowed = used < WEEKLY_PRO_CAP;
+    return {
+      plan: 'pro',
+      usedToday: used,
+      dailyLimit: WEEKLY_PRO_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'pro' && product === 'starter') {
+    const used = await sumUsageRolling7Days(userId);
+    const allowed = used < STARTER_WEEKLY_CAP;
+    return {
+      plan: 'pro',
+      usedToday: used,
+      dailyLimit: STARTER_WEEKLY_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'pro' && product === 'trial' && expiresAt) {
+    const { start, end } = trialWindowBounds(expiresAt);
+    const used = await sumUsageBetween(userId, start, end);
+    const allowed = used < TRIAL_WINDOW_TOTAL;
+    return {
+      plan: 'pro',
+      usedToday: used,
+      dailyLimit: TRIAL_WINDOW_TOTAL,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'free' || !sub) {
+    const used = await getResponsesUsedToday(userId);
+    const allowed = used < FREE_DAILY_CAP;
+    return {
+      plan: 'free',
+      usedToday: used,
+      dailyLimit: FREE_DAILY_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  if (dbPlan === 'pro') {
+    const used = await sumUsageRolling7Days(userId);
+    const allowed = used < STARTER_WEEKLY_CAP;
+    return {
+      plan: 'pro',
+      usedToday: used,
+      dailyLimit: STARTER_WEEKLY_CAP,
+      unlimited: false,
+      allowed,
+      shouldShowPaywall: !allowed,
+    };
+  }
+
+  const used = await getResponsesUsedToday(userId);
+  const allowed = used < FREE_DAILY_CAP;
   return {
-    plan,
-    usedToday,
-    dailyLimit: rawLimit,
+    plan: 'free',
+    usedToday: used,
+    dailyLimit: FREE_DAILY_CAP,
     unlimited: false,
     allowed,
     shouldShowPaywall: !allowed,

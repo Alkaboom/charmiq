@@ -1,7 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+
+import { useDevPreview } from '@/components/DevPreviewProvider';
+import type { UsageCheckResult } from '@/lib/usage';
 
 type ContentType = 'photo' | 'bio' | 'story';
 
@@ -14,6 +17,7 @@ const CONTENT_TYPES: { value: ContentType; label: string; desc: string }[] = [
 const LINE_LABELS = ['A', 'B', 'C'] as const;
 
 export default function PickupPage() {
+  const { overrideUsage } = useDevPreview();
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
   const [lines, setLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -21,7 +25,21 @@ export default function PickupPage() {
   const [detailOverride, setDetailOverride] = useState('');
   const [contentType, setContentType] = useState<ContentType>('photo');
   const [variationSeed, setVariationSeed] = useState(0);
+  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const refreshUsage = useCallback(async () => {
+    try {
+      const uRes = await fetch('/api/usage');
+      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
+    } catch { /* */ }
+  }, []);
+
+  useEffect(() => {
+    void refreshUsage();
+  }, [refreshUsage]);
+
+  const eu = overrideUsage(usage);
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
@@ -96,7 +114,8 @@ export default function PickupPage() {
       <div className="mx-auto max-w-xl space-y-5">
 
         {/* Header */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
             <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
@@ -109,6 +128,14 @@ export default function PickupPage() {
             </div>
             <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>
           </div>
+        </div>
+          {eu && !eu.unlimited && eu.dailyLimit != null ? (
+            <div className="shrink-0 rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs text-subtext">
+              <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
+            </div>
+          ) : eu?.unlimited ? (
+            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">Unlimited</div>
+          ) : null}
         </div>
 
         {/* Content type selector */}

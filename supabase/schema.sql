@@ -12,6 +12,7 @@ create table if not exists public.subscriptions (
   stripe_customer_id text,
   stripe_subscription_id text,
   expires_at timestamptz,
+  product_plan text,
   updated_at timestamptz not null default now()
 );
 
