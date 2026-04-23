@@ -3,58 +3,16 @@
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-/* ─── Types ─────────────────────────────────────────────────────── */
-type AvatarId = 'charmer' | 'romantic' | 'smooth' | 'freak';
-type InputType = 'photo' | 'bio' | 'story';
-type RiskTier = 1 | 2 | 3;
+const LINE_LABELS = ['A', 'B', 'C'] as const;
 
-const AVATARS: { id: AvatarId; label: string }[] = [
-  { id: 'charmer', label: 'Charmer' },
-  { id: 'romantic', label: 'Romantic' },
-  { id: 'smooth', label: 'Smooth' },
-  { id: 'freak', label: 'Freak' },
-];
-
-const RISK_TIERS: { value: RiskTier; label: string; desc: string }[] = [
-  { value: 1, label: 'Safe', desc: 'Light teasing' },
-  { value: 2, label: 'Edgy', desc: 'Playful challenge' },
-  { value: 3, label: 'Bold', desc: 'High tension' },
-];
-
-const INPUT_TYPES: { value: InputType; label: string }[] = [
-  { value: 'photo', label: 'Photo' },
-  { value: 'bio', label: 'Bio' },
-  { value: 'story', label: 'Story' },
-];
-
-const ANGLE_BOOSTS: { key: 'humor' | 'sarcasm' | 'boldness'; label: string }[] = [
-  { key: 'humor', label: 'Humor' },
-  { key: 'sarcasm', label: 'Sarcasm' },
-  { key: 'boldness', label: 'Boldness' },
-];
-
-/* ─── Page ───────────────────────────────────────────────────────── */
 export default function PickupPage() {
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
   const [lines, setLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Controls
-  const [avatarId, setAvatarId] = useState<AvatarId>('charmer');
-  const [riskTier, setRiskTier] = useState<RiskTier>(1);
-  const [inputType, setInputType] = useState<InputType>('photo');
   const [detailOverride, setDetailOverride] = useState('');
-  const [angleBoost, setAngleBoost] = useState<Record<string, boolean>>({
-    humor: false,
-    sarcasm: false,
-    boldness: false,
-  });
-
-  function toggleAngle(key: string) {
-    setAngleBoost((prev) => ({ ...prev, [key]: !prev[key] }));
-  }
+  const [variationSeed, setVariationSeed] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
@@ -81,7 +39,7 @@ export default function PickupPage() {
     });
   }
 
-  async function generate() {
+  async function generate(seed = 0) {
     if (images.length === 0) { toast.error('Upload at least one screenshot first.'); return; }
     setLoading(true);
     setLines([]);
@@ -92,17 +50,13 @@ export default function PickupPage() {
           mediaType: file.type || 'image/jpeg',
         }))
       );
-      const activeAngles = Object.entries(angleBoost).filter(([, v]) => v).map(([k]) => k);
       const res = await fetch('/api/pickup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           images: encoded,
-          avatarId,
-          riskTier,
-          inputType,
           detailOverride: detailOverride.trim() || undefined,
-          angleBoost: activeAngles,
+          variationSeed: seed,
         }),
       });
       const data = (await res.json()) as { lines?: string[]; error?: string };
@@ -113,6 +67,12 @@ export default function PickupPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function tryAgain() {
+    const next = variationSeed + 1;
+    setVariationSeed(next);
+    void generate(next);
   }
 
   async function copy(idx: number) {
@@ -134,94 +94,30 @@ export default function PickupPage() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
+              <h1 className="text-2xl font-bold text-white">Personalised Pickup Lines</h1>
               <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
             </div>
-            <p className="text-sm text-subtext">Upload her profile — AI writes a sharp, specific opener</p>
+            <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>
           </div>
         </div>
 
-        {/* Avatar selector */}
+        {/* Upload */}
         <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Style</label>
-          <div className="flex gap-2">
-            {AVATARS.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => setAvatarId(a.id)}
-                className={`flex-1 rounded-xl border py-2 text-xs font-semibold transition ${
-                  avatarId === a.id
-                    ? 'border-violet bg-[#1a1025] text-violet'
-                    : 'border-white/[0.08] bg-card text-subtext hover:border-violet/30 hover:text-white'
-                }`}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Risk tier */}
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Risk Level</label>
-          <div className="flex gap-2">
-            {RISK_TIERS.map((r) => (
-              <button
-                key={r.value}
-                type="button"
-                onClick={() => setRiskTier(r.value)}
-                className={`flex-1 rounded-xl border px-2 py-2.5 text-center transition ${
-                  riskTier === r.value
-                    ? 'border-violet bg-[#1a1025]'
-                    : 'border-white/[0.08] bg-card hover:border-violet/30'
-                }`}
-              >
-                <p className={`text-xs font-semibold ${riskTier === r.value ? 'text-violet' : 'text-white'}`}>{r.label}</p>
-                <p className="mt-0.5 text-[10px] text-subtext">{r.desc}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Input type */}
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">What are you uploading?</label>
-          <div className="flex gap-2">
-            {INPUT_TYPES.map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                onClick={() => setInputType(t.value)}
-                className={`flex-1 rounded-xl border py-2 text-xs font-semibold transition ${
-                  inputType === t.value
-                    ? 'border-violet bg-[#1a1025] text-violet'
-                    : 'border-white/[0.08] bg-card text-subtext hover:border-violet/30 hover:text-white'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Upload area */}
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Upload screenshots</label>
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Upload screenshot</label>
           <div
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-            className="cursor-pointer rounded-2xl border-2 border-dashed border-white/[0.08] bg-card p-6 text-center transition hover:border-violet/30 shadow-card"
+            className="cursor-pointer rounded-2xl border-2 border-dashed border-white/[0.08] bg-card p-8 text-center transition hover:border-violet/30 shadow-card"
           >
             <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleFiles(e.target.files)} />
-            <svg className="mx-auto mb-2 h-7 w-7 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <svg className="mx-auto mb-3 h-8 w-8 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
             <p className="text-sm text-white">
-              {images.length === 0 ? 'Tap to upload' : `${images.length}/3 uploaded — tap for more`}
+              {images.length === 0 ? 'Tap to upload her profile, bio, or pic' : `${images.length}/3 uploaded — tap to add more`}
             </p>
-            <p className="mt-0.5 text-xs text-subtext">Up to 3 · clearer image = better opener</p>
+            <p className="mt-1 text-xs text-subtext">Up to 3 screenshots · clearer image = sharper opener</p>
           </div>
 
           {images.length > 0 && (
@@ -250,41 +146,20 @@ export default function PickupPage() {
             type="text"
             value={detailOverride}
             onChange={(e) => setDetailOverride(e.target.value)}
-            placeholder="e.g. coffee cup, tattoo, mountain in background..."
+            placeholder="e.g. coffee cup, tattoo, background, outfit…"
             className="w-full rounded-xl border border-white/[0.06] bg-card px-4 py-3 text-sm text-white placeholder:text-subtext/40 outline-none focus:border-violet/40 transition"
           />
-          <p className="mt-1 text-xs text-subtext">Force AI to reference this specific detail</p>
+          <p className="mt-1 text-xs text-subtext">Force AI to build the opener around this specific detail</p>
         </div>
 
-        {/* Angle Boost */}
-        <div>
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">Angle Boost</label>
-          <div className="flex gap-2">
-            {ANGLE_BOOSTS.map((b) => (
-              <button
-                key={b.key}
-                type="button"
-                onClick={() => toggleAngle(b.key)}
-                className={`flex-1 rounded-xl border py-2 text-xs font-semibold transition ${
-                  angleBoost[b.key]
-                    ? 'border-violet bg-[#1a1025] text-violet'
-                    : 'border-white/[0.08] bg-card text-subtext hover:border-violet/30 hover:text-white'
-                }`}
-              >
-                {b.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Generate button */}
+        {/* Generate */}
         <button
           type="button"
-          onClick={() => void generate()}
+          onClick={() => void generate(0)}
           disabled={loading || images.length === 0}
           className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
         >
-          {loading ? 'Generating…' : 'Generate Opener ✨'}
+          {loading ? 'Generating…' : 'Generate Lines ✨'}
         </button>
 
         {/* Results */}
@@ -293,7 +168,7 @@ export default function PickupPage() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your openers</h2>
             {lines.map((line, i) => (
               <div key={i} className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card">
-                <span className="mt-0.5 shrink-0 text-xs font-bold text-violet">{i + 1}</span>
+                <span className="mt-0.5 shrink-0 text-sm font-bold text-violet">{LINE_LABELS[i]}</span>
                 <p className="flex-1 text-sm leading-relaxed text-white">{line}</p>
                 <button
                   type="button"
@@ -305,10 +180,9 @@ export default function PickupPage() {
               </div>
             ))}
 
-            {/* Try Again */}
             <button
               type="button"
-              onClick={() => void generate()}
+              onClick={tryAgain}
               disabled={loading}
               className="mt-1 w-full rounded-xl border border-white/[0.08] bg-card py-3 text-sm font-semibold text-subtext transition hover:border-violet/30 hover:text-white disabled:opacity-50"
             >

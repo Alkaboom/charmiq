@@ -10,11 +10,19 @@ const AVATARS = [
   { id: 'freak', label: 'Freak', desc: 'Bold & spicy' },
 ] as const;
 
+const TENSION_LEVELS = [
+  { value: 1, label: 'Light', desc: 'Casual, effortless' },
+  { value: 2, label: 'Medium', desc: 'Confident, engaging' },
+  { value: 3, label: 'High', desc: 'Intense, layered' },
+] as const;
+
 type AvatarId = (typeof AVATARS)[number]['id'];
+type TensionLevel = 1 | 2 | 3;
 
 export default function ParaphrasePage() {
   const [text, setText] = useState('');
   const [avatarId, setAvatarId] = useState<AvatarId>('charmer');
+  const [intensity, setIntensity] = useState<TensionLevel>(2);
   const [results, setResults] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
@@ -29,7 +37,7 @@ export default function ParaphrasePage() {
       const res = await fetch('/api/paraphrase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, avatarId, variationSeed: seed }),
+        body: JSON.stringify({ text, avatarId, intensity, variationSeed: seed }),
       });
       const data = (await res.json()) as { results?: string[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
@@ -43,13 +51,14 @@ export default function ParaphrasePage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setVariationSeed(0);
     void generate(0);
   }
 
   function tryAgain() {
-    const nextSeed = variationSeed + 1;
-    setVariationSeed(nextSeed);
-    void generate(nextSeed);
+    const next = variationSeed + 1;
+    setVariationSeed(next);
+    void generate(next);
   }
 
   async function copy(idx: number) {
@@ -96,7 +105,7 @@ export default function ParaphrasePage() {
           {/* Avatar picker */}
           <div>
             <label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-subtext">
-              Pick your style
+              Style
             </label>
             <div className="grid grid-cols-2 gap-2.5">
               {AVATARS.map((a) => (
@@ -114,6 +123,32 @@ export default function ParaphrasePage() {
                     {a.label}
                   </p>
                   <p className="mt-0.5 text-xs text-subtext">{a.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tension Level */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">
+              Tension Level
+            </label>
+            <div className="flex gap-2">
+              {TENSION_LEVELS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  onClick={() => setIntensity(t.value)}
+                  className={`flex-1 rounded-xl border px-2 py-2.5 text-center transition ${
+                    intensity === t.value
+                      ? 'border-violet bg-[#1a1025]'
+                      : 'border-white/[0.08] bg-card hover:border-violet/30'
+                  }`}
+                >
+                  <p className={`text-xs font-semibold ${intensity === t.value ? 'text-violet' : 'text-white'}`}>
+                    {t.label}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-subtext">{t.desc}</p>
                 </button>
               ))}
             </div>
@@ -150,7 +185,6 @@ export default function ParaphrasePage() {
               </div>
             ))}
 
-            {/* Try Again */}
             <button
               type="button"
               onClick={tryAgain}
