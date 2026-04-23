@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import type { Stripe as StripeType } from 'stripe';
 
 import { createClient } from '@/lib/supabase/server';
 import { type CheckoutPlanId, STRIPE_PRICE } from '@/lib/stripe';
@@ -82,39 +81,30 @@ export async function POST(request: Request) {
 
   const stripe = new Stripe(key, { typescript: true });
 
-  const meta = (p: string): StripeType.MetadataParam => ({
+  const meta = (p: string): Stripe.MetadataParam => ({
     user_id: userId,
     plan: p,
   });
 
   try {
-    if (planId === 'trial' && priceStarter && priceTrial) {
-      /* add_invoice_items is valid at session top level; Stripe Node types can lag. */
-      type SessionParamsWithAddInvoice = StripeType.Checkout.SessionCreateParams & {
-        add_invoice_items: { price: string; quantity: number }[];
-      };
+    if (planId === 'trial' && priceTrial) {
+      /* Simple recurring 99p subscription using STRIPE_PRICE_TRIAL.
+         Set this price up in Stripe Dashboard as: recurring, £0.99, billing every 3 days.
+         No add_invoice_items or trial_period_days needed — Stripe handles the cadence. */
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
-        line_items: [{ price: priceStarter, quantity: 1 }],
-        add_invoice_items: [{ price: priceTrial, quantity: 1 }],
-        subscription_data: {
-          trial_period_days: 3,
-          trial_settings: {
-            end_behavior: { missing_payment_method: 'cancel' },
-          },
-          metadata: {
-            user_id: userId,
-            plan: 'starter',
-          },
-        },
+        line_items: [{ price: priceTrial, quantity: 1 }],
         payment_method_collection: 'always',
         customer_email: userEmail,
         client_reference_id: userId,
+        subscription_data: {
+          metadata: { user_id: userId, plan: 'trial' },
+        },
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: meta('trial'),
-      } as SessionParamsWithAddInvoice);
+      });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
