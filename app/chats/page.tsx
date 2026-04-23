@@ -31,7 +31,6 @@ type ChatThread = {
   platform: string;
   initial: string;
   emoji: string;
-  isTrained: boolean;
   lastPreview: string;
   lastAt: string;
   fromThem: boolean;
@@ -75,6 +74,7 @@ export default function ChatsPage() {
   const [query, setQuery] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [untrainedCount, setUntrainedCount] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -97,6 +97,8 @@ export default function ChatsPage() {
         .order('created_at', { ascending: false });
 
       const chars = (characters ?? []) as CharacterRow[];
+      setUntrainedCount(chars.filter((c) => !c.is_trained).length);
+      const trained = chars.filter((c) => c.is_trained);
       const msgs = (messages ?? []) as MessageRow[];
 
       const latestByChar = new Map<string, MessageRow>();
@@ -104,7 +106,7 @@ export default function ChatsPage() {
         if (!latestByChar.has(m.character_id)) latestByChar.set(m.character_id, m);
       }
 
-      const list: ChatThread[] = chars.map((c) => {
+      const list: ChatThread[] = trained.map((c) => {
         const m = latestByChar.get(c.id);
         const hasTheir = Boolean(m?.their_message);
         const hasChose = Boolean(m?.chosen_response);
@@ -112,9 +114,7 @@ export default function ChatsPage() {
           ? `You: ${m.chosen_response}`
           : m?.their_message
             ? m.their_message
-            : c.is_trained
-              ? 'Tap to start a conversation'
-              : 'Finish training to start chatting';
+            : 'Tap to start a conversation';
 
         return {
           id: c.id,
@@ -122,8 +122,7 @@ export default function ChatsPage() {
           platform: c.platform,
           initial: (c.name[0] ?? '?').toUpperCase(),
           emoji: getCharEmojiFromStorage(c.id),
-          isTrained: c.is_trained,
-          lastPreview: preview.slice(0, 90) + (preview.length > 90 ? '…' : ''),
+          lastPreview: preview,
           lastAt: m?.created_at ?? c.created_at,
           fromThem: hasTheir && !hasChose,
           unread: hasTheir && !hasChose,
@@ -227,14 +226,18 @@ export default function ChatsPage() {
             ))}
           </ul>
         ) : filtered.length === 0 ? (
-          <EmptyState hasAny={threads.length > 0} />
+          <EmptyState
+            hasSearchButNoMatch={query.trim().length > 0 && threads.length > 0}
+            noTrainedProfiles={threads.length === 0}
+            untrainedCount={untrainedCount}
+          />
         ) : (
           <>
             <ul className="divide-y divide-white/[0.04]">
               {filtered.map((t) => (
                 <li key={t.id} className="flex min-w-0 items-stretch gap-2 pl-1 pr-2">
                   <Link
-                    href={t.isTrained ? `/chat/${t.id}` : `/create?id=${t.id}`}
+                    href={`/chat/${t.id}`}
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-3 pl-2 pr-1 transition hover:bg-white/[0.03]"
                   >
                     <div className="relative shrink-0">
@@ -256,11 +259,11 @@ export default function ChatsPage() {
                         {t.name}
                       </p>
                       <p
-                        className={`mt-0.5 line-clamp-2 text-sm leading-snug ${t.unread ? 'text-white/90' : 'text-subtext'}`}
+                        className={`mt-0.5 truncate text-xs leading-tight ${t.unread ? 'text-white/80' : 'text-subtext'}`}
                       >
                         {t.lastPreview}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-subtext/70">{t.platform}</p>
+                      <p className="mt-0.5 truncate text-[10px] text-subtext/65">{t.platform}</p>
                     </div>
                   </Link>
 
@@ -322,12 +325,36 @@ export default function ChatsPage() {
   );
 }
 
-function EmptyState({ hasAny }: { hasAny: boolean }) {
-  if (hasAny) {
+function EmptyState({
+  hasSearchButNoMatch,
+  noTrainedProfiles,
+  untrainedCount,
+}: {
+  hasSearchButNoMatch: boolean;
+  noTrainedProfiles: boolean;
+  untrainedCount: number;
+}) {
+  if (hasSearchButNoMatch) {
     return (
       <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-white/5 bg-card p-8 text-center">
         <p className="text-sm font-semibold text-white">No matches</p>
         <p className="mt-1 text-xs text-subtext">Try a different search term.</p>
+      </div>
+    );
+  }
+  if (noTrainedProfiles && untrainedCount > 0) {
+    return (
+      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-dashed border-amber-400/20 bg-card p-8 text-center">
+        <p className="text-sm font-semibold text-white">No chats to show yet</p>
+        <p className="mt-1 text-xs leading-relaxed text-subtext">
+          Finish training under <span className="text-white/80">Needs training</span> on the Home page — then your profiles appear here.
+        </p>
+        <Link
+          href="/dashboard"
+          className="mt-5 inline-block rounded-xl border border-violet/30 bg-violet/10 px-5 py-2.5 text-sm font-semibold text-violet transition hover:bg-violet/15"
+        >
+          Go to Home
+        </Link>
       </div>
     );
   }
@@ -343,7 +370,7 @@ function EmptyState({ hasAny }: { hasAny: boolean }) {
       </div>
       <p className="mt-4 text-base font-semibold text-white">No chats yet</p>
       <p className="mt-1 text-xs leading-relaxed text-subtext">
-        Create a profile and upload screenshots — then CharmIQ will draft replies you can pick from.
+        Create a profile, complete training, then open chats from here.
       </p>
       <Link
         href="/create"

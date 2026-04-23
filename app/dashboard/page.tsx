@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { CharacterCard } from '@/components/CharacterCard';
@@ -60,6 +60,8 @@ export default function DashboardPage() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [userName, setUserName] = useState('');
+
+  const activeProfiles = useMemo(() => chars.filter((c) => c.is_trained), [chars]);
 
   const load = useCallback(async () => {
     console.log('[Dashboard] load() called');
@@ -333,9 +335,16 @@ export default function DashboardPage() {
               Get started
             </Link>
           </div>
+        ) : activeProfiles.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-amber-400/20 bg-card p-8 text-center">
+            <p className="text-sm font-medium text-white">No active profiles yet</p>
+            <p className="mt-2 text-sm text-subtext">
+              When you finish training, profiles appear here. See <span className="text-white/80">Needs training</span> above.
+            </p>
+          </div>
         ) : (
           <div className="mt-4 grid grid-cols-2 gap-3">
-            {chars.map((c) => {
+            {activeProfiles.map((c) => {
               const lm = latest.get(c.id);
               const preview = lm?.their_message ? lm.their_message.slice(0, 120) : null;
               const status: 'Your Turn' | 'Waiting' =
