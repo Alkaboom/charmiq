@@ -7,8 +7,30 @@ import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
+import { hasSubscriptionHistoryForFullAppAccess } from '@/lib/paid-subscription-core';
 
 type Plan = 'trial' | 'starter' | 'pro' | 'elite';
+
+/** Dev / owner: full app access; bypass upgrade “sign out to leave” flow. */
+function isDevOrAdminSession(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const e = email.trim().toLowerCase();
+  const fromEnv = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase();
+  if (fromEnv && e === fromEnv) return true;
+  return e === 'redacted@example.invalid';
+}
+
+/** Cancel link visibility from Supabase only (not Stripe GET). */
+function shouldShowCancelFromSubscriptionRow(
+  row: { status: string | null; plan: string | null } | null,
+): boolean {
+  if (!row) return false;
+  const s = (row.status ?? '').toLowerCase();
+  const p = (row.plan ?? 'free').toLowerCase();
+  if (s === 'active' || s === 'trialing' || s === 'cancelling' || s === 'canceling') return true;
+  if (p && p !== 'free') return true;
+  return false;
+}
 
 function IconCheck() {
   return (
@@ -32,6 +54,17 @@ function UpgradeContent() {
   const [sessionUser, setSessionUser] = useState<User | null>(null);
   const [backDialogOpen, setBackDialogOpen] = useState(false);
   const [showTrial, setShowTrial] = useState(true);
+  const [navGateReady, setNavGateReady] = useState(false);
+  const [subRow, setSubRow] = useState<{
+    status: string | null;
+    plan: string | null;
+    stripe_customer_id: string | null;
+    stripe_subscription_id: string | null;
+  } | null>(null);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
@@ -55,6 +88,42 @@ function UpgradeContent() {
       }
     });
   }, [supabase.auth]);
+
+  useEffect(() => {
+    if (!sessionUser) {
+      setSubRow(null);
+      setNavGateReady(false);
+      return;
+    }
+    setNavGateReady(false);
+    void (async () => {
+      try {
+        const { data: row } = await supabase
+          .from('subscriptions')
+          .select('status, plan, stripe_customer_id, stripe_subscription_id')
+          .eq('user_id', sessionUser.id)
+          .maybeSingle();
+        const status = (row as { status?: string | null } | null)?.status ?? null;
+        const plan = (row as { plan?: string | null } | null)?.plan ?? null;
+        console.log('Sub status:', status, 'Plan:', plan);
+        setSubRow(
+          row
+            ? {
+                status: status,
+                plan: plan,
+                stripe_customer_id: (row as { stripe_customer_id?: string | null }).stripe_customer_id ?? null,
+                stripe_subscription_id: (row as { stripe_subscription_id?: string | null })
+                  .stripe_subscription_id ?? null,
+              }
+            : null,
+        );
+      } catch {
+        setSubRow(null);
+      } finally {
+        setNavGateReady(true);
+      }
+    })();
+  }, [sessionUser, supabase]);
 
   const checkout = useCallback(
     async (plan: Plan) => {
@@ -91,8 +160,80 @@ function UpgradeContent() {
       router.push('/');
       return;
     }
+    if (isDevOrAdminSession(sessionUser.email)) {
+      router.push('/dashboard');
+      return;
+    }
+    if (!navGateReady) return;
+    if (hasSubscriptionHistoryForFullAppAccess(subRow)) {
+      router.push('/dashboard');
+      return;
+    }
     setBackDialogOpen(true);
-  }, [router, sessionUser]);
+  }, [router, sessionUser, navGateReady, subRow]);
+
+  const confirmUpgradeCancel = useCallback(async () => {
+    setCancelLoading(true);
+    setCancelError(null);
+    try {
+      const res = await fetch('/api/stripe/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        currentPeriodEnd?: string | null;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        setCancelError(data.error ?? 'Could not cancel. Please try again.');
+        return;
+      }
+      if (data.success) {
+        const end = data.currentPeriodEnd;
+        const label = end
+          ? new Date(end).toLocaleDateString(undefined, {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })
+          : '';
+        setCancelSuccessMsg(
+          `Subscription cancelled. You have access until ${label || 'the end of your billing period'}.`,
+        );
+        setCancelModalOpen(false);
+        const {
+          data: { user: u },
+        } = await supabase.auth.getUser();
+        if (u) {
+          const { data: row } = await supabase
+            .from('subscriptions')
+            .select('status, plan, stripe_customer_id, stripe_subscription_id')
+            .eq('user_id', u.id)
+            .maybeSingle();
+          if (row) {
+            const st = (row as { status?: string | null }).status ?? null;
+            const pl = (row as { plan?: string | null }).plan ?? null;
+            console.log('Sub status:', st, 'Plan:', pl);
+            setSubRow({
+              status: st,
+              plan: pl,
+              stripe_customer_id: (row as { stripe_customer_id?: string | null }).stripe_customer_id ?? null,
+              stripe_subscription_id: (row as { stripe_subscription_id?: string | null })
+                .stripe_subscription_id ?? null,
+            });
+          }
+        }
+      }
+    } catch {
+      setCancelError('Something went wrong. Please try again.');
+    } finally {
+      setCancelLoading(false);
+    }
+  }, [supabase]);
 
   const signOutAndGoHome = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
@@ -135,6 +276,53 @@ function UpgradeContent() {
                 className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
               >
                 Sign out & go home
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {cancelModalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="upgrade-cancel-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="upgrade-cancel-title" className="text-lg font-semibold text-white">
+                Are you sure you want to cancel?
+              </h2>
+              <button
+                type="button"
+                onClick={() => { setCancelModalOpen(false); setCancelError(null); }}
+                className="shrink-0 rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-subtext">
+              You keep access until your billing period ends. There are no refunds.
+            </p>
+            {cancelError ? <p className="mt-3 text-sm text-red-400">{cancelError}</p> : null}
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+              <button
+                type="button"
+                onClick={() => { setCancelModalOpen(false); setCancelError(null); }}
+                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
+              >
+                Keep Subscription
+              </button>
+              <button
+                type="button"
+                disabled={cancelLoading}
+                onClick={() => void confirmUpgradeCancel()}
+                className="rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50"
+              >
+                {cancelLoading ? 'Cancelling…' : 'Yes, Cancel'}
               </button>
             </div>
           </div>
@@ -308,7 +496,26 @@ function UpgradeContent() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-[10px] leading-relaxed text-subtext/50">
+        {cancelSuccessMsg ? (
+          <p className="mt-6 text-center text-xs text-emerald-400/95">{cancelSuccessMsg}</p>
+        ) : null}
+
+        {sessionUser && navGateReady ? (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setCancelError(null);
+                setCancelModalOpen(true);
+              }}
+              className="text-sm text-gray-400 underline transition hover:text-gray-300"
+            >
+              Cancel Subscription
+            </button>
+          </div>
+        ) : null}
+
+        <p className="mt-4 text-center text-[10px] leading-relaxed text-subtext/50">
           Secure payments via Stripe. Cancel anytime.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[9px] text-subtext/55">

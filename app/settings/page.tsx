@@ -109,6 +109,7 @@ export default function SettingsPage() {
 
   const [subLoaded, setSubLoaded] = useState(false);
   const [hasStripeSubscription, setHasStripeSubscription] = useState(false);
+  const [dbSubStatus, setDbSubStatus] = useState<string | null>(null);
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
   const [periodEnd, setPeriodEnd] = useState<string | null>(null);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
@@ -159,7 +160,23 @@ export default function SettingsPage() {
   const loadSubscriptionState = useCallback(async () => {
     setCancelError(null);
     try {
-      const res = await fetch('/api/stripe/cancel');
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setDbSubStatus(null);
+        setSubLoaded(true);
+        return;
+      }
+      const [{ data: subRow }, res] = await Promise.all([
+        supabase
+          .from('subscriptions')
+          .select('status')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        fetch('/api/stripe/cancel'),
+      ]);
+      setDbSubStatus((subRow as { status?: string | null } | null)?.status ?? null);
       const data = (await res.json()) as {
         hasSubscription?: boolean;
         cancelAtPeriodEnd?: boolean;
@@ -176,10 +193,11 @@ export default function SettingsPage() {
       setPeriodEnd(data.currentPeriodEnd ?? null);
     } catch {
       setHasStripeSubscription(false);
+      setDbSubStatus(null);
     } finally {
       setSubLoaded(true);
     }
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     void loadSubscriptionState();
@@ -340,6 +358,24 @@ export default function SettingsPage() {
           day: 'numeric',
         })
       : null;
+
+  const hasVisibleSubscriptionDetails =
+    hasStripeSubscription ||
+    effectivePlan !== 'free' ||
+    cancelAtPeriodEnd ||
+    dbSubStatus === 'active' ||
+    dbSubStatus === 'trialing' ||
+    dbSubStatus === 'cancelled' ||
+    dbSubStatus === 'canceled';
+
+  const subscriptionStatusDisplay = (() => {
+    if (cancelAtPeriodEnd) return 'Cancelling';
+    if (dbSubStatus === 'trialing') return 'Trial';
+    if (dbSubStatus === 'cancelled' || dbSubStatus === 'canceled') return 'Cancelled';
+    if (hasStripeSubscription || dbSubStatus === 'active' || effectivePlan !== 'free') return 'Active';
+    return '—';
+  })();
+
   const isUnlimited = effectivePlan === 'elite' || effectiveUsage?.unlimited === true;
   const responsesUsed = effectiveUsage?.usedToday ?? 0;
   const responsesLimit = effectiveUsage?.dailyLimit ?? null;
@@ -633,10 +669,23 @@ export default function SettingsPage() {
           ))}
         </div>
 
-        {/* Subscription — always visible, cancel/renew only when on paid plan */}
+        {/* Subscription — always visible */}
         <div className="mt-8">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtext">Subscription</h2>
           <div className="rounded-2xl border border-white/10 bg-card p-5">
+            {!subLoaded ? (
+              <p className="text-center text-sm text-subtext/60">Loading…</p>
+            ) : !hasVisibleSubscriptionDetails ? (
+              <div className="text-center">
+                <p className="text-sm text-subtext">No active subscription</p>
+                <Link
+                  href="/upgrade"
+                  className="mt-3 inline-block text-sm font-semibold text-accent underline-offset-2 transition hover:underline"
+                >
+                  View plans
+                </Link>
+              </div>
+            ) : (
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
                 <span className="text-subtext">Current plan</span>
@@ -648,13 +697,7 @@ export default function SettingsPage() {
               </div>
               <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
                 <span className="text-subtext">Status</span>
-                <span className="font-semibold text-white">
-                  {!hasStripeSubscription
-                    ? 'Free'
-                    : cancelAtPeriodEnd
-                      ? 'Cancellation scheduled'
-                      : 'Active'}
-                </span>
+                <span className="font-semibold text-white">{subscriptionStatusDisplay}</span>
               </div>
               {nextBillingLabel && hasStripeSubscription ? (
                 <div className="flex items-center justify-between gap-4">
@@ -665,57 +708,60 @@ export default function SettingsPage() {
                 </div>
               ) : null}
             </div>
+            )}
 
-            {cancelSuccess ? (
-              <p className="mt-4 text-sm text-emerald-400/95">{cancelSuccess}</p>
-            ) : null}
+            {hasVisibleSubscriptionDetails ? (
+              <>
+                {cancelSuccess ? (
+                  <p className="mt-4 text-sm text-emerald-400/95">{cancelSuccess}</p>
+                ) : null}
 
-            {/* Buttons: Renew (when cancelling) or Upgrade (active paid / free) */}
-            {subLoaded ? (
-              cancelAtPeriodEnd ? (
-                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
-                  >
-                    Cancellation pending
-                  </button>
-                  <button
-                    type="button"
-                    disabled={resumeLoading}
-                    onClick={() => void resumeSubscription()}
-                    className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
-                  >
-                    {resumeLoading ? 'Working…' : 'Renew subscription'}
-                  </button>
+                {subLoaded ? (
+                  cancelAtPeriodEnd ? (
+                    <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                      >
+                        Cancellation pending
+                      </button>
+                      <button
+                        type="button"
+                        disabled={resumeLoading}
+                        onClick={() => void resumeSubscription()}
+                        className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+                      >
+                        {resumeLoading ? 'Working…' : 'Renew subscription'}
+                      </button>
+                    </div>
+                  ) : (
+                    <Link
+                      href="/upgrade"
+                      className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
+                    >
+                      {effectivePlan === 'free' ? 'Upgrade plan' : 'Upgrade / Change plan'}
+                    </Link>
+                  )
+                ) : null}
+
+                <div className="mt-4 flex items-center justify-center gap-3 text-[11px] text-subtext/50">
+                  <Link href="/upgrade" className="transition hover:text-subtext">View options</Link>
+                  {hasStripeSubscription && !cancelAtPeriodEnd ? (
+                    <>
+                      <span className="text-subtext/20">·</span>
+                      <button
+                        type="button"
+                        onClick={() => { setCancelModalOpen(true); setCancelError(null); setCancelSuccess(null); }}
+                        className="transition hover:text-red-400"
+                      >
+                        Cancel anytime
+                      </button>
+                    </>
+                  ) : null}
                 </div>
-              ) : (
-                <Link
-                  href="/upgrade"
-                  className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
-                >
-                  {effectivePlan === 'free' ? 'Upgrade plan' : 'Upgrade / Change plan'}
-                </Link>
-              )
+              </>
             ) : null}
-
-            {/* Bottom links row */}
-            <div className="mt-4 flex items-center justify-center gap-3 text-[11px] text-subtext/50">
-              <Link href="/upgrade" className="transition hover:text-subtext">View options</Link>
-              {hasStripeSubscription && !cancelAtPeriodEnd ? (
-                <>
-                  <span className="text-subtext/20">·</span>
-                  <button
-                    type="button"
-                    onClick={() => { setCancelModalOpen(true); setCancelError(null); setCancelSuccess(null); }}
-                    className="transition hover:text-red-400"
-                  >
-                    Cancel anytime
-                  </button>
-                </>
-              ) : null}
-            </div>
           </div>
         </div>
 

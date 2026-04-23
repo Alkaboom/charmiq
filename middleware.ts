@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { isActivePaidStatus } from '@/lib/paid-subscription-core';
+import { hasSubscriptionHistoryForFullAppAccess } from '@/lib/paid-subscription-core';
 
 /**
  * These routes need a session. `/upgrade` is excluded so visitors can read pricing
@@ -84,10 +84,10 @@ export async function middleware(request: NextRequest) {
   if (user && needsAuth && !isAdminEmailInMiddleware(user.email)) {
     const { data: sub } = await supabase
       .from('subscriptions')
-      .select('status')
+      .select('status, plan, stripe_customer_id, stripe_subscription_id')
       .eq('user_id', user.id)
       .maybeSingle();
-    if (!sub || !isActivePaidStatus(sub.status)) {
+    if (!hasSubscriptionHistoryForFullAppAccess(sub)) {
       const u = request.nextUrl.clone();
       u.pathname = '/upgrade';
       u.search = '';
