@@ -99,7 +99,10 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
         return n;
       }
       if (n.size >= 4) {
-        toast.message('Pick exactly 4 — remove one to add another.');
+        // swap: remove first, add new
+        const first = Array.from(n)[0]!;
+        n.delete(first);
+        n.add(id);
         return n;
       }
       n.add(id);
@@ -108,11 +111,14 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
   };
 
   const savePicker = () => {
-    if (draft.size !== 4) {
-      toast.error('Select exactly 4 avatars for your loadout.');
+    if (draft.size < 1) {
+      toast.error('Select at least 1 avatar.');
       return;
     }
-    const list = Array.from(draft) as [AvatarId, AvatarId, AvatarId, AvatarId];
+    // Pad to 4 if fewer selected by repeating last item
+    const arr = Array.from(draft);
+    while (arr.length < 4) arr.push(arr[arr.length - 1]!);
+    const list = arr.slice(0, 4) as [AvatarId, AvatarId, AvatarId, AvatarId];
     setSlots(list);
     writeSlots(list);
     if (!list.includes(value)) {
@@ -143,7 +149,7 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
                   onChange(aid);
                 }}
                 title={a.styleLabel + (aid === 'freak20' && a.inDev ? ' (In dev)' : '')}
-                className={`relative flex h-8 min-w-[2.5rem] shrink-0 items-center justify-center rounded-full border px-2 text-[10px] font-bold transition disabled:opacity-50 ${
+                className={`relative flex h-8 shrink-0 items-center justify-center rounded-full border px-2.5 text-[9px] font-bold whitespace-nowrap transition disabled:opacity-50 ${
                   active
                     ? 'border-violet bg-[#1a1025] text-violet'
                     : lockedFreak
@@ -151,7 +157,7 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
                       : 'border-white/10 text-subtext hover:border-violet/30 hover:text-white'
                 }`}
               >
-                {a.displayName === 'Freak 2.0' ? '2.0' : a.displayName.slice(0, 4)}
+                {a.displayName}
                 {active ? (
                   <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-violet" />
                 ) : null}
@@ -175,17 +181,31 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
 
       {picker ? (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm"
           onClick={() => setPicker(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-5 shadow-2xl"
+            className="animate-slide-up w-full max-w-lg rounded-t-3xl border border-white/10 bg-card p-5 pb-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4">
-              <h3 className="text-base font-semibold text-white">Your 4-voice loadout</h3>
-              <p className="mt-0.5 text-xs text-subtext">Tap up to 4. They appear as quick-picks at the bottom.</p>
+            {/* Header with X */}
+            <div className="mb-4 flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-white">Your 4-voice loadout</h3>
+                <p className="mt-0.5 text-xs text-subtext">Select up to 4 — they appear as quick-picks below.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPicker(false)}
+                aria-label="Close"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 text-subtext transition hover:border-white/20 hover:text-white"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
+
             <div className="space-y-2">
               {QUICK_BAR_AVATAR_IDS.map((aid) => {
                 const a = AVATARS[aid];
@@ -221,21 +241,14 @@ export function QuickAvatarDock({ value, onChange, plan, isAdmin, disabled }: Pr
                 );
               })}
             </div>
-            <p className="mt-3 text-center text-[11px] text-subtext">{draft.size}/4 selected</p>
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setPicker(false)}
-                className="flex-1 rounded-xl border border-white/10 py-2.5 text-sm font-medium text-subtext transition hover:border-white/20"
-              >
-                Cancel
-              </button>
+
+            <div className="mt-4">
               <button
                 type="button"
                 onClick={savePicker}
-                className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-bold text-black"
+                className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-black"
               >
-                Save
+                Save Loadout
               </button>
             </div>
           </div>

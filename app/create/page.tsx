@@ -19,6 +19,18 @@ const MAX = 20;
 
 type Step = 1 | 2 | 3;
 
+const CHAR_EMOJI_KEY = (id: string) => `ciq_char_emoji_v1_${id}`;
+const DEFAULT_EMOJI = '🔥';
+
+const EMOJI_GRID = [
+  '🔥','👑','💎','🌹','⚡','🎭','🌙','☀️',
+  '🦋','🌊','🎯','💫','🌸','🍀','🦅','🐉',
+  '🌺','🎪','🏹','💜','🦁','🐺','🦊','🐻',
+  '🌴','🍓','🎶','💥','✨','🌈','🎠','🦋',
+  '🐱','🐸','🦄','🐼','🐯','🐻‍❄️','🦊','🐶',
+  '💀','🎃','👻','🤖','👾','🎮','🎲','🎰',
+];
+
 export default function CreateCharacterPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -45,6 +57,8 @@ export default function CreateCharacterPage() {
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
+  const [selectedEmoji, setSelectedEmoji] = useState(DEFAULT_EMOJI);
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
 
   const toggleTag = (t: string) => {
     setTagError(null);
@@ -161,7 +175,10 @@ export default function CreateCharacterPage() {
       toast.error(msg);
       return;
     }
-    setCharacterId(parsed.data.id);
+    const newId = parsed.data.id;
+    setCharacterId(newId);
+    // Persist emoji choice
+    try { localStorage.setItem(CHAR_EMOJI_KEY(newId), selectedEmoji); } catch {}
     setStep(2);
   }
 
@@ -247,21 +264,71 @@ export default function CreateCharacterPage() {
         <div key="create-form-step1" className={step === 1 ? 'mt-8 space-y-5' : 'hidden'}>
           <h1 className="text-2xl font-bold text-white">Create Profile</h1>
 
-          {/* Name */}
+          {/* Name + Emoji */}
           <div>
             <label className="text-xs font-medium text-subtext">Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setNameError(null); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-              className={`mt-1.5 w-full rounded-xl border bg-card px-4 py-3 text-sm text-white outline-none transition focus:border-accent ${nameError ? 'border-red-500/60' : 'border-white/10'}`}
-              placeholder="e.g. Emily"
-            />
+            <div className="mt-1.5 flex items-center gap-2">
+              {/* Emoji avatar button */}
+              <button
+                type="button"
+                onClick={() => setEmojiPickerOpen(true)}
+                className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-card text-2xl transition hover:border-violet/40"
+                aria-label="Pick emoji avatar"
+              >
+                {selectedEmoji}
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-violet text-[8px] text-white">✏️</span>
+              </button>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setNameError(null); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+                className={`flex-1 rounded-xl border bg-card px-4 py-3 text-sm text-white outline-none transition focus:border-accent ${nameError ? 'border-red-500/60' : 'border-white/10'}`}
+                placeholder="e.g. Emily"
+              />
+            </div>
             <div className="mt-1.5 min-h-[1rem]">
               {nameError ? <p className="text-xs text-red-400">{nameError}</p> : null}
             </div>
           </div>
+
+          {/* Emoji picker modal */}
+          {emojiPickerOpen ? (
+            <div
+              className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-sm"
+              onClick={() => setEmojiPickerOpen(false)}
+            >
+              <div
+                className="animate-slide-up w-full max-w-lg rounded-t-3xl border border-white/10 bg-card p-5 pb-8 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-base font-semibold text-white">Pick an avatar emoji</h3>
+                  <button
+                    type="button"
+                    onClick={() => setEmojiPickerOpen(false)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-subtext transition hover:text-white"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="grid grid-cols-8 gap-1.5">
+                  {EMOJI_GRID.map((em) => (
+                    <button
+                      key={em}
+                      type="button"
+                      onClick={() => { setSelectedEmoji(em); setEmojiPickerOpen(false); }}
+                      className={`flex h-10 w-full items-center justify-center rounded-xl text-xl transition hover:bg-white/10 ${selectedEmoji === em ? 'bg-violet/20 ring-1 ring-violet' : ''}`}
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           {/* Platform */}
           <div>

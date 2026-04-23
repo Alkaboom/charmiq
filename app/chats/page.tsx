@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import { QuickAvatarDock, getQuickBarSlots } from '@/components/QuickAvatarDock';
 import { useDevPreview } from '@/components/DevPreviewProvider';
@@ -10,6 +11,14 @@ import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
 import type { AvatarId } from '@/constants/avatars';
 import { isAvatarId } from '@/constants/avatars';
+
+const CHAR_EMOJI_KEY = (id: string) => `ciq_char_emoji_v1_${id}`;
+const DEFAULT_EMOJI = '🔥';
+
+function getCharEmoji(id: string): string {
+  if (typeof window === 'undefined') return DEFAULT_EMOJI;
+  return localStorage.getItem(CHAR_EMOJI_KEY(id)) ?? DEFAULT_EMOJI;
+}
 
 type CharacterRow = {
   id: string;
@@ -33,6 +42,7 @@ type ChatThread = {
   name: string;
   platform: string;
   initial: string;
+  emoji: string;
   isTrained: boolean;
   lastPreview: string;
   lastAt: string;
@@ -78,6 +88,8 @@ export default function ChatsPage() {
   const [query, setQuery] = useState('');
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const [voiceBar, setVoiceBar] = useState<AvatarId>('charmer');
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const s = getQuickBarSlots();
@@ -132,6 +144,7 @@ export default function ChatsPage() {
           name: c.name,
           platform: c.platform,
           initial: (c.name[0] ?? '?').toUpperCase(),
+          emoji: getCharEmoji(c.id),
           isTrained: c.is_trained,
           lastPreview: preview.slice(0, 90) + (preview.length > 90 ? '…' : ''),
           lastAt: m?.created_at ?? c.created_at,
@@ -150,6 +163,23 @@ export default function ChatsPage() {
   }, [router, supabase]);
 
   const effPlan = overridePlan(usage?.plan ?? 'free');
+
+  const deleteChat = useCallback(async (id: string) => {
+    setDeleting(true);
+    try {
+      const { error: msgErr } = await supabase.from('messages').delete().eq('character_id', id);
+      if (msgErr) throw msgErr;
+      const { error: charErr } = await supabase.from('characters').delete().eq('id', id);
+      if (charErr) throw charErr;
+      setThreads((prev) => prev.filter((t) => t.id !== id));
+      toast.success('Chat deleted.');
+    } catch {
+      toast.error('Failed to delete chat. Try again.');
+    } finally {
+      setDeleting(false);
+      setDeleteId(null);
+    }
+  }, [supabase]);
 
   useEffect(() => {
     void load();
@@ -226,18 +256,18 @@ export default function ChatsPage() {
         ) : (
           <ul className="divide-y divide-white/[0.04]">
             {filtered.map((t) => (
-              <li key={t.id}>
+              <li key={t.id} className="flex items-center gap-1">
                 <Link
                   href={t.isTrained ? `/chat/${t.id}` : `/create?id=${t.id}`}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.03]"
+                  className="flex flex-1 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.03]"
                 >
                   {/* Avatar */}
                   <div className="relative shrink-0">
                     <div
-                      className="flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold text-white shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
+                      className="flex h-14 w-14 items-center justify-center rounded-full text-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
                       style={{ background: platformGradient(t.platform) }}
                     >
-                      {t.initial}
+                      {t.emoji}
                     </div>
                     {t.unread ? (
                       <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-accent" />
@@ -255,18 +285,56 @@ export default function ChatsPage() {
                       </span>
                     </div>
                     <div className="mt-0.5 flex items-center gap-2">
-                      <p
-                        className={`truncate text-[13px] ${t.unread ? 'text-white/85' : 'text-subtext'}`}
-                      >
+                      <p className={`truncate text-[13px] ${t.unread ? 'text-white/85' : 'text-subtext'}`}>
                         {t.lastPreview}
                       </p>
                     </div>
                     <p className="mt-0.5 text-[11px] text-subtext/60">{t.platform}</p>
                   </div>
                 </Link>
+
+                {/* Delete button */}
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); setDeleteId(t.id); }}
+                  aria-label="Delete chat"
+                  className="group mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtext/40 transition hover:text-red-500"
+                >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>
+
+          {/* Delete confirmation modal */}
+          {deleteId ? (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+              <div className="animate-slide-up w-full max-w-xs rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
+                <h3 className="text-base font-semibold text-white">Delete this chat?</h3>
+                <p className="mt-1.5 text-sm text-subtext">This will remove all messages. This can&apos;t be undone.</p>
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(null)}
+                    disabled={deleting}
+                    className="flex-1 rounded-xl border border-white/10 py-2.5 text-sm font-medium text-subtext transition hover:border-white/20 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void deleteChat(deleteId)}
+                    disabled={deleting}
+                    className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-bold text-white transition hover:bg-red-600 disabled:opacity-50"
+                  >
+                    {deleting ? 'Deleting…' : 'Delete'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         )}
       </div>
 

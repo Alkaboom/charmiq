@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
+import { incrementResponseUsage } from '@/lib/usage';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -235,6 +236,9 @@ export async function POST(request: Request) {
 
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
+
+  // Track usage (fire-and-forget — don't block response)
+  void incrementResponseUsage(user.id, user.email).catch(() => {});
 
   const results = raw
     .split('\n')

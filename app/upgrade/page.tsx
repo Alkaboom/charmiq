@@ -87,7 +87,7 @@ export default function UpgradePage() {
                   </div>
                 </div>
                 <ul className="space-y-2 mb-5">
-                  {['20 prompts per day', '2 avatars included', 'Full access for 3 days', 'Auto-renews unless cancelled'].map((f) => (
+                  {['20 prompts total', '2 avatars included', 'Full access for 3 days', 'Auto-renews unless cancelled'].map((f) => (
                     <li key={f} className="flex items-center gap-2.5 text-sm text-white/80">
                       <IconCheck />{f}
                     </li>
@@ -146,17 +146,17 @@ export default function UpgradePage() {
             </button>
           </div>
 
-          {/* Weekly */}
+          {/* Weekly Pro */}
           <div className="rounded-2xl border border-white/10 bg-card p-6">
             <div className="flex items-start justify-between gap-4 mb-4">
-              <h2 className="text-lg font-semibold text-white">Weekly Unlimited</h2>
+              <h2 className="text-lg font-semibold text-white">Weekly Pro</h2>
               <div className="shrink-0">
                 <span className="text-2xl font-extrabold text-white">$15.99</span>
                 <span className="text-xs text-subtext">/week</span>
               </div>
             </div>
             <ul className="space-y-2 mb-5">
-              {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+              {['300 prompts per week', 'All 4 avatars', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -168,7 +168,7 @@ export default function UpgradePage() {
               onClick={() => void checkout('weekly')}
               className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
             >
-              {loading === 'weekly' ? 'Redirecting...' : 'Get Weekly — $15.99/week'}
+              {loading === 'weekly' ? 'Redirecting...' : 'Get Weekly Pro — $15.99/week'}
             </button>
           </div>
 
@@ -186,7 +186,7 @@ export default function UpgradePage() {
             </div>
             <p className="text-xs font-semibold text-accent mb-4">Save $34 vs weekly plan</p>
             <ul className="space-y-2 mb-5">
-              {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
+              {['Unlimited prompts', 'All four avatars included', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-white">
                   <IconCheck />{f}
                 </li>

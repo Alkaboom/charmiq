@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { useDevPreview } from './DevPreviewProvider';
-
 const BASE_NAV = [
   {
     href: '/dashboard',
@@ -33,12 +31,6 @@ const BASE_NAV = [
   },
 ];
 
-const DEV_NAV_ITEM = {
-  href: '/icebreaker',
-  label: 'Ice 🧊',
-  icon: 'M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z',
-};
-
 function isActive(pathname: string, href: string): boolean {
   if (href === '/dashboard') return pathname === '/dashboard';
   if (href === '/chats') return pathname === '/chats' || pathname.startsWith('/chat/');
@@ -47,26 +39,18 @@ function isActive(pathname: string, href: string): boolean {
 
 export function BottomNav() {
   const pathname = usePathname();
-  const { isDevMode } = useDevPreview();
-
-  const items = isDevMode ? [...BASE_NAV, DEV_NAV_ITEM] : BASE_NAV;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/[0.06] bg-[#0D0D14]">
       <div className="mx-auto flex max-w-[390px] items-center justify-around py-2">
-        {items.map((item) => {
+        {BASE_NAV.map((item) => {
           const active = isActive(pathname, item.href);
-          const isDevItem = item.href === '/icebreaker';
           return (
             <Link
               key={item.label}
               href={item.href}
               className={`relative flex flex-col items-center gap-1 px-2 py-1.5 transition-colors ${
-                active
-                  ? 'text-violet'
-                  : isDevItem
-                    ? 'text-amber-400/60'
-                    : 'text-[#4B5563]'
+                active ? 'text-violet' : 'text-[#4B5563]'
               }`}
             >
               {active && (
