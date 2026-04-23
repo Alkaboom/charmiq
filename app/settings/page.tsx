@@ -132,7 +132,7 @@ export default function SettingsPage() {
       toast.error(error.message);
       return;
     }
-    router.replace('/login');
+    router.replace('/');
     router.refresh();
   }
 
@@ -160,6 +160,9 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
       <div className="mx-auto max-w-xl">
+        <Link href="/" className="mb-1 block text-xs text-subtext/60 transition hover:text-subtext">
+          ← Back to home
+        </Link>
         <h1 className="text-2xl font-bold text-white">Settings</h1>
 
         {/* Profile section */}

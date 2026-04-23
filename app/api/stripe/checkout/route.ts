@@ -89,23 +89,24 @@ export async function POST(request: Request) {
 
   try {
     if (planId === 'trial' && priceStarter && priceTrial) {
+      /* add_invoice_items is valid at session top level; Stripe Node types can lag. */
+      type SessionParamsWithAddInvoice = StripeType.Checkout.SessionCreateParams & {
+        add_invoice_items: { price: string; quantity: number }[];
+      };
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
         line_items: [{ price: priceStarter, quantity: 1 }],
-        /* add_invoice_items: 99p upfront — supported by Stripe API; types lag behind */
+        add_invoice_items: [{ price: priceTrial, quantity: 1 }],
         subscription_data: {
           trial_period_days: 3,
           trial_settings: {
             end_behavior: { missing_payment_method: 'cancel' },
           },
-          add_invoice_items: [{ price: priceTrial, quantity: 1 }],
           metadata: {
             user_id: userId,
             plan: 'starter',
           },
-        } as Stripe.Checkout.SessionCreateParams['subscription_data'] & {
-          add_invoice_items: { price: string; quantity: number }[];
         },
         payment_method_collection: 'always',
         customer_email: userEmail,
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: meta('trial'),
-      });
+      } as SessionParamsWithAddInvoice);
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
