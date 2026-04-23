@@ -122,6 +122,7 @@ export default function SettingsPage() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [editName, setEditName] = useState('');
   const [editEmoji, setEditEmoji] = useState<string | null>(null);
+  const [pwCurrent, setPwCurrent] = useState('');
   const [pwNew, setPwNew] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -201,7 +202,7 @@ export default function SettingsPage() {
         error?: string;
       };
       if (!res.ok) {
-        setCancelError('Something went wrong. Please try again.');
+        setCancelError(data.error ?? 'Something went wrong. Please try again.');
         return;
       }
       if (data.success) {
@@ -283,6 +284,22 @@ export default function SettingsPage() {
     setProfileError(null);
     setPwSaved(false);
     try {
+      // If changing password, verify current password first
+      if (pwNew.trim()) {
+        if (!pwCurrent.trim()) {
+          setProfileError('Please enter your current password first.');
+          return;
+        }
+        const { error: reAuthError } = await supabase.auth.signInWithPassword({
+          email,
+          password: pwCurrent.trim(),
+        });
+        if (reAuthError) {
+          setProfileError('Current password is incorrect.');
+          return;
+        }
+      }
+
       const meta: Record<string, string> = { full_name: editName.trim() || displayName };
       if (editEmoji) meta.avatar_emoji = editEmoji;
       const updates: Parameters<typeof supabase.auth.updateUser>[0] = { data: meta };
@@ -292,6 +309,7 @@ export default function SettingsPage() {
       if (editName.trim()) setDisplayName(editName.trim());
       if (editEmoji) setAvatarEmoji(editEmoji);
       if (pwNew.trim()) setPwSaved(true);
+      setPwCurrent('');
       setPwNew('');
       setProfileModalOpen(false);
     } catch {
@@ -351,13 +369,14 @@ export default function SettingsPage() {
           aria-modal="true"
           aria-labelledby="profile-edit-title"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 id="profile-edit-title" className="text-lg font-semibold text-white">Edit Profile</h2>
+          <div className="flex w-full max-w-sm flex-col rounded-2xl border border-white/10 bg-card shadow-xl" style={{ maxHeight: '90dvh' }}>
+            {/* sticky header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
+              <h2 id="profile-edit-title" className="text-base font-semibold text-white">Edit Profile</h2>
               <button
                 type="button"
-                onClick={() => { setProfileModalOpen(false); setProfileError(null); setPwNew(''); }}
-                className="rounded-full p-1 text-subtext transition hover:bg-white/10 hover:text-white"
+                onClick={() => { setProfileModalOpen(false); setProfileError(null); setPwCurrent(''); setPwNew(''); }}
+                className="rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -365,77 +384,95 @@ export default function SettingsPage() {
               </button>
             </div>
 
-            {/* Current avatar preview */}
-            <div className="mb-4 flex justify-center">
-              {editEmoji ?? avatarEmoji ? (
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/5 text-4xl">
-                  {editEmoji ?? avatarEmoji}
-                </div>
-              ) : (
-                <div
-                  className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white"
-                  style={{ background: getAvatarGradient(displayName || 'U') }}
-                >
-                  {displayName[0]?.toUpperCase() ?? 'U'}
-                </div>
-              )}
+            {/* scrollable body */}
+            <div className="overflow-y-auto px-6 py-5">
+              {/* Current avatar preview */}
+              <div className="mb-4 flex justify-center">
+                {editEmoji ?? avatarEmoji ? (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/5 text-4xl">
+                    {editEmoji ?? avatarEmoji}
+                  </div>
+                ) : (
+                  <div
+                    className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white"
+                    style={{ background: getAvatarGradient(displayName || 'U') }}
+                  >
+                    {displayName[0]?.toUpperCase() ?? 'U'}
+                  </div>
+                )}
+              </div>
+
+              {/* Emoji picker */}
+              <p className="mb-2 text-xs font-medium text-subtext">Choose avatar</p>
+              <div className="mb-5 grid grid-cols-8 gap-1.5">
+                {EMOJI_AVATARS.map((e) => (
+                  <button
+                    key={e}
+                    type="button"
+                    onClick={() => setEditEmoji(e)}
+                    className={`rounded-lg py-1 text-xl transition ${
+                      (editEmoji ?? avatarEmoji) === e
+                        ? 'bg-accent/20 ring-1 ring-accent'
+                        : 'hover:bg-white/5'
+                    }`}
+                  >
+                    {e}
+                  </button>
+                ))}
+              </div>
+
+              {/* Display name */}
+              <label className="mb-1 block text-xs font-medium text-subtext" htmlFor="edit-name">
+                Display name
+              </label>
+              <input
+                id="edit-name"
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder={displayName}
+                className="mb-5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+              />
+
+              {/* Password change */}
+              <p className="mb-2 text-xs font-medium text-subtext">Change password <span className="text-subtext/40">(optional)</span></p>
+              <label className="mb-1 block text-[11px] text-subtext/60" htmlFor="edit-pw-current">
+                Current password
+              </label>
+              <input
+                id="edit-pw-current"
+                type="password"
+                value={pwCurrent}
+                onChange={(e) => setPwCurrent(e.target.value)}
+                placeholder="••••••••"
+                className="mb-3 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+              />
+              <label className="mb-1 block text-[11px] text-subtext/60" htmlFor="edit-pw-new">
+                New password
+              </label>
+              <input
+                id="edit-pw-new"
+                type="password"
+                value={pwNew}
+                onChange={(e) => setPwNew(e.target.value)}
+                placeholder="••••••••"
+                className="mb-2 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+              />
+
+              {profileError ? <p className="mt-2 text-sm text-red-400">{profileError}</p> : null}
             </div>
 
-            {/* Emoji picker */}
-            <p className="mb-2 text-xs font-medium text-subtext">Choose avatar</p>
-            <div className="mb-5 grid grid-cols-8 gap-1.5">
-              {EMOJI_AVATARS.map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => setEditEmoji(e)}
-                  className={`rounded-lg py-1 text-xl transition ${
-                    (editEmoji ?? avatarEmoji) === e
-                      ? 'bg-accent/20 ring-1 ring-accent'
-                      : 'hover:bg-white/5'
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
+            {/* sticky footer with save button */}
+            <div className="shrink-0 border-t border-white/5 px-6 py-4">
+              <button
+                type="button"
+                disabled={profileSaving}
+                onClick={() => void saveProfile()}
+                className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+              >
+                {profileSaving ? 'Saving…' : 'Save changes'}
+              </button>
             </div>
-
-            {/* Display name */}
-            <label className="mb-1 block text-xs font-medium text-subtext" htmlFor="edit-name">
-              Display name
-            </label>
-            <input
-              id="edit-name"
-              type="text"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              placeholder={displayName}
-              className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
-            />
-
-            {/* New password */}
-            <label className="mb-1 block text-xs font-medium text-subtext" htmlFor="edit-pw">
-              New password <span className="text-subtext/40">(leave blank to keep current)</span>
-            </label>
-            <input
-              id="edit-pw"
-              type="password"
-              value={pwNew}
-              onChange={(e) => setPwNew(e.target.value)}
-              placeholder="••••••••"
-              className="mb-5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
-            />
-
-            {profileError ? <p className="mb-3 text-sm text-red-400">{profileError}</p> : null}
-
-            <button
-              type="button"
-              disabled={profileSaving}
-              onClick={() => void saveProfile()}
-              className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
-            >
-              {profileSaving ? 'Saving…' : 'Save changes'}
-            </button>
           </div>
         </div>
       ) : null}
@@ -448,13 +485,24 @@ export default function SettingsPage() {
           aria-labelledby="cancel-sub-title"
         >
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
-            <h2 id="cancel-sub-title" className="text-lg font-semibold text-white">
-              Are you sure?
-            </h2>
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="cancel-sub-title" className="text-lg font-semibold text-white">
+                Cancel subscription?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCancelModalOpen(false)}
+                className="shrink-0 rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
             <p className="mt-2 text-sm text-subtext">
-              You keep access until {nextBillingLabel ?? 'the end of your current billing period'}. No
-              refunds.
+              You keep access until {nextBillingLabel ?? 'the end of your current billing period'}. No refunds.
             </p>
+            {cancelError ? <p className="mt-3 text-sm text-red-400">{cancelError}</p> : null}
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
               <button
                 type="button"
@@ -469,7 +517,7 @@ export default function SettingsPage() {
                 onClick={() => void confirmCancel()}
                 className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-500/20 disabled:opacity-50"
               >
-                {cancelLoading ? 'Cancelling…' : 'Yes Cancel'}
+                {cancelLoading ? 'Cancelling…' : 'Yes, Cancel'}
               </button>
             </div>
           </div>
@@ -621,66 +669,53 @@ export default function SettingsPage() {
             {cancelSuccess ? (
               <p className="mt-4 text-sm text-emerald-400/95">{cancelSuccess}</p>
             ) : null}
-            {cancelError ? <p className="mt-4 text-sm text-red-400">{cancelError}</p> : null}
 
+            {/* Buttons: Renew (when cancelling) or Upgrade (active paid / free) */}
             {subLoaded ? (
-              effectivePlan !== 'free' || hasStripeSubscription ? (
+              cancelAtPeriodEnd ? (
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                  {cancelAtPeriodEnd ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled
-                        className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
-                      >
-                        Cancellation pending
-                      </button>
-                      <button
-                        type="button"
-                        disabled={resumeLoading}
-                        onClick={() => void resumeSubscription()}
-                        className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
-                      >
-                        {resumeLoading ? 'Working…' : 'Renew subscription'}
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={cancelLoading}
-                      onClick={() => {
-                        setCancelModalOpen(true);
-                        setCancelError(null);
-                        setCancelSuccess(null);
-                      }}
-                      className="w-full rounded-2xl border-2 border-red-500/50 bg-red-500/10 py-4 text-base font-bold text-red-100 transition hover:bg-red-500/20 disabled:opacity-50"
-                    >
-                      Cancel anytime — tap to cancel
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-subtext"
+                  >
+                    Cancellation pending
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resumeLoading}
+                    onClick={() => void resumeSubscription()}
+                    className="w-full rounded-xl bg-accent py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {resumeLoading ? 'Working…' : 'Renew subscription'}
+                  </button>
                 </div>
               ) : (
                 <Link
                   href="/upgrade"
                   className="mt-5 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
                 >
-                  Upgrade plan
+                  {effectivePlan === 'free' ? 'Upgrade plan' : 'Upgrade / Change plan'}
                 </Link>
               )
             ) : null}
 
-            <p className="mt-3 text-center text-xs text-subtext/70">
-              {effectivePlan !== 'free' || hasStripeSubscription ? (
+            {/* Bottom links row */}
+            <div className="mt-4 flex items-center justify-center gap-3 text-[11px] text-subtext/50">
+              <Link href="/upgrade" className="transition hover:text-subtext">View options</Link>
+              {hasStripeSubscription && !cancelAtPeriodEnd ? (
                 <>
-                  Change plan?{' '}
-                  <Link href="/upgrade" className="text-accent hover:underline">
-                    View options
-                  </Link>
+                  <span className="text-subtext/20">·</span>
+                  <button
+                    type="button"
+                    onClick={() => { setCancelModalOpen(true); setCancelError(null); setCancelSuccess(null); }}
+                    className="transition hover:text-red-400"
+                  >
+                    Cancel anytime
+                  </button>
                 </>
-              ) : (
-                'No refunds. Access is kept for the period already paid.'
-              )}
-            </p>
+              ) : null}
+            </div>
           </div>
         </div>
 
