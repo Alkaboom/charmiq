@@ -280,6 +280,28 @@ export default function SettingsPage() {
           </Link>
         </div>
 
+        {/* Cancellation — email only */}
+        <div className="mt-8 rounded-2xl border border-white/10 bg-card p-5">
+          <h2 className="text-sm font-semibold text-white">Cancel subscription</h2>
+          <p className="mt-3 text-sm leading-relaxed text-subtext">
+            To cancel your subscription, email us at:{' '}
+            <a href="mailto:charmiq@googlegroups.com" className="text-accent hover:underline">
+              charmiq@googlegroups.com
+            </a>{' '}
+            with the subject line: <span className="text-white/90">Cancel Subscription</span>
+            <br />
+            <br />
+            We will process your cancellation within 2 working days. You keep access until your current
+            period ends.
+          </p>
+          <a
+            href={`mailto:charmiq@googlegroups.com?subject=${encodeURIComponent('Cancel Subscription')}&body=${encodeURIComponent(`Hi, I would like to cancel my CharmIQ subscription. My account email is: ${email}`)}`}
+            className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-background py-3 text-sm font-semibold text-white transition hover:bg-white/5"
+          >
+            Send cancellation email
+          </a>
+        </div>
+
         {/* Updates */}
         <div className="mt-8">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-subtext">Updates</h2>

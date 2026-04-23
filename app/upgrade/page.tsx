@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
@@ -28,6 +29,8 @@ function UpgradeContent() {
   const [selected, setSelected] = useState<Plan | null>(preselect && ['trial', 'starter', 'pro', 'elite'].includes(preselect) ? preselect : null);
   const [loading, setLoading] = useState<Plan | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [sessionUser, setSessionUser] = useState<User | null>(null);
+  const [backDialogOpen, setBackDialogOpen] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -38,7 +41,10 @@ function UpgradeContent() {
   }, [searchParams]);
 
   useEffect(() => {
-    void supabase.auth.getUser().then(() => setAuthReady(true));
+    void supabase.auth.getUser().then(({ data: { user } }) => {
+      setSessionUser(user);
+      setAuthReady(true);
+    });
   }, [supabase.auth]);
 
   const checkout = useCallback(
@@ -71,12 +77,69 @@ function UpgradeContent() {
     [router, supabase.auth],
   );
 
+  const handleBackClick = useCallback(() => {
+    if (!sessionUser) {
+      router.push('/');
+      return;
+    }
+    setBackDialogOpen(true);
+  }, [router, sessionUser]);
+
+  const signOutAndGoHome = useCallback(async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setBackDialogOpen(false);
+    router.replace('/');
+    router.refresh();
+  }, [router, supabase.auth]);
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-24 pt-16">
+      {backDialogOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="upgrade-back-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
+            <h2 id="upgrade-back-title" className="text-lg font-semibold text-white">
+              Sign out?
+            </h2>
+            <p className="mt-2 text-sm text-subtext">
+              You haven&apos;t subscribed yet. Sign out to return to the home page, or stay here to choose a plan.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setBackDialogOpen(false)}
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+              >
+                Stay
+              </button>
+              <button
+                type="button"
+                onClick={() => void signOutAndGoHome()}
+                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
+              >
+                Sign out & go home
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="mx-auto w-full max-w-md">
-        <Link href="/dashboard" className="text-sm text-subtext hover:text-white">
+        <button
+          type="button"
+          onClick={handleBackClick}
+          className="text-sm text-subtext hover:text-white"
+        >
           ← Back
-        </Link>
+        </button>
 
         <div className="mt-10 text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/[0.06] px-4 py-1.5 text-xs font-semibold text-accent">
@@ -114,7 +177,7 @@ function UpgradeContent() {
                   </div>
                 </div>
                 <p className="mb-5 text-sm text-subtext">
-                  Then £5.99/week. Card required. Cancel anytime before day 4.
+                  Then £5.99/week. Card required. Cancel via email anytime before day 4.
                 </p>
                 <ul className="mb-5 space-y-2">
                   {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
@@ -150,7 +213,7 @@ function UpgradeContent() {
             <div className="mb-4 mt-1 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-white">Starter Pack</h2>
-                <span className="text-xs font-semibold text-accent">Weekly · Cancel anytime</span>
+                <span className="text-xs font-semibold text-accent">Weekly · Cancel via email anytime</span>
               </div>
               <div className="flex shrink-0 items-baseline gap-2 text-right">
                 <span className="text-2xl font-extrabold text-white">$5.99</span>
@@ -159,7 +222,7 @@ function UpgradeContent() {
               </div>
             </div>
             <ul className="mb-5 space-y-2">
-              {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
+              {['60 prompts per week', '4 avatars included', '3 character profiles', 'Cancel via email anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -185,7 +248,7 @@ function UpgradeContent() {
               </div>
             </div>
             <ul className="mb-5 space-y-2">
-              {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
+              {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel via email anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
@@ -215,7 +278,7 @@ function UpgradeContent() {
             </div>
             <p className="mb-4 text-xs font-semibold text-accent">Save $34 vs weekly plan</p>
             <ul className="mb-5 space-y-2">
-              {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
+              {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel via email anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-white">
                   <IconCheck />{f}
                 </li>
@@ -233,7 +296,7 @@ function UpgradeContent() {
         </div>
 
         <p className="mt-6 text-center text-[10px] leading-relaxed text-subtext/50">
-          Secure payments via Stripe. Cancel anytime.
+          Secure payments via Stripe. Cancel via email anytime.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[9px] text-subtext/55">
           <button

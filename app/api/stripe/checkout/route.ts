@@ -87,6 +87,7 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
+        allow_promotion_codes: true,
         line_items: [{ price: priceStarter, quantity: 1 }],
         subscription_data: {
           trial_period_days: 3,
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
+        allow_promotion_codes: true,
         line_items: [{ price: priceStarter, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,
@@ -139,6 +141,7 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
+        allow_promotion_codes: true,
         line_items: [{ price: pricePro, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,
@@ -159,6 +162,7 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
+        allow_promotion_codes: true,
         line_items: [{ price: priceElite, quantity: 1 }],
         customer_email: userEmail,
         client_reference_id: userId,

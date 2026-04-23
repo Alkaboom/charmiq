@@ -57,7 +57,7 @@ export default function TermsPage() {
             {[
               'You must be 16+ to use CharmIQ',
               "Don't use it to harass anyone",
-              'Paid plans auto-renew — cancel anytime in Settings',
+              'Paid plans auto-renew — cancel by email to charmiq@googlegroups.com',
               'AI suggestions are for inspiration — use your judgement',
               'Questions? charmiq@googlegroups.com',
             ].map((item) => (
@@ -93,7 +93,8 @@ export default function TermsPage() {
               Keep your login details safe and don't share them. Make sure your account info is
               accurate, and let us know if you think someone else has gotten into your account. If
               we ever need to close your account — which we'd only do for serious violations — we'll
-              aim to let you know. You can also leave anytime from Settings.
+              aim to let you know. You can also stop using the service or request cancellation by
+              email as described in these terms.
             </p>
           </Section>
 
@@ -111,17 +112,15 @@ export default function TermsPage() {
                 you're authorising us (via Stripe) to charge the card you provide.
               </li>
               <li>
-                <span className="text-white">Auto-renewing plans</span> (Weekly Unlimited, Monthly
-                Unlimited) renew automatically at the price shown until you cancel. Cancel anytime
-                from the billing portal — your access runs until the end of the period you already
-                paid for.
+                <span className="text-white">Auto-renewal.</span> Paid plans (including weekly and
+                monthly) renew at the price shown until cancelled.
               </li>
               <li>
-                <span className="text-white">Cancellations and refunds.</span> Because CharmIQ is a
-                digital service that starts working the moment you subscribe, we're not able to
-                offer refunds once a billing period has started. That said, cancellation is always
-                easy — just go to Settings and your access continues until the end of your current
-                period with no further charges.
+                <span className="text-white">Cancellations and refunds.</span> To cancel your
+                subscription, email charmiq@googlegroups.com with the subject &apos;Cancel
+                Subscription&apos;. Cancellations are processed within 2 working days. You retain
+                access until the end of your current billing period. There are strictly no refunds
+                under any circumstances. All sales are final.
               </li>
             </ul>
           </Section>
