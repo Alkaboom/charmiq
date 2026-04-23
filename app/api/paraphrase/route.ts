@@ -212,42 +212,42 @@ export async function POST(request: Request) {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
-  const systemPrompt = avatarId === 'freak'
-    ? buildFreakPrompt(intensity, variationSeed)
-    : buildStandardPrompt(avatarId, intensity, variationSeed);
+    const systemPrompt = avatarId === 'freak'
+      ? buildFreakPrompt(intensity, variationSeed)
+      : buildStandardPrompt(avatarId, intensity, variationSeed);
 
-  const temperature = avatarId === 'freak' ? 0.95 : avatarId === 'smooth' ? 0.78 : 0.85;
+    const temperature = avatarId === 'freak' ? 0.95 : avatarId === 'smooth' ? 0.78 : 0.85;
 
-  const res = await fetch(OPENROUTER_CHAT_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online',
-      'X-Title': 'CharmIQ',
-    },
-    body: JSON.stringify({
-      model: 'x-ai/grok-4.1-fast',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: text },
-      ],
-      max_tokens: 450,
-      temperature,
-    }),
-  });
+    const res = await fetch(OPENROUTER_CHAT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online',
+        'X-Title': 'CharmIQ',
+      },
+      body: JSON.stringify({
+        model: 'x-ai/grok-4.1-fast',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: text },
+        ],
+        max_tokens: 450,
+        temperature,
+      }),
+    });
 
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('[paraphrase] AI error', err);
-    return NextResponse.json({ error: 'AI request failed' }, { status: 502 });
-  }
+    if (!res.ok) {
+      const err = await res.text();
+      console.error('[paraphrase] AI error', err);
+      return NextResponse.json({ error: 'AI request failed' }, { status: 502 });
+    }
 
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-  // Track usage (fire-and-forget — don't block response)
-  void incrementResponseUsage(user.id, user.email).catch(() => {});
+    // Track usage (fire-and-forget — don't block response)
+    void incrementResponseUsage(user.id, user.email).catch(() => {});
 
     const results = raw
       .split('\n')

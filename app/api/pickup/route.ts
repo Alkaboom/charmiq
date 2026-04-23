@@ -161,60 +161,60 @@ export async function POST(request: Request) {
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
-  const systemPrompt = buildPrompt(
-    body.contentType ?? 'photo',
-    body.detailOverride,
-    body.variationSeed ?? 0,
-  );
+    const systemPrompt = buildPrompt(
+      body.contentType ?? 'photo',
+      body.detailOverride,
+      body.variationSeed ?? 0,
+    );
 
-  const imageParts = images.map((img) => ({
-    type: 'image_url' as const,
-    image_url: { url: `data:${img.mediaType};base64,${img.base64}` },
-  }));
+    const imageParts = images.map((img) => ({
+      type: 'image_url' as const,
+      image_url: { url: `data:${img.mediaType};base64,${img.base64}` },
+    }));
 
-  const res = await fetch(OPENROUTER_CHAT_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online',
-      'X-Title': 'CharmIQ',
-    },
-    body: JSON.stringify({
-      model: 'x-ai/grok-4.1-fast',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: imageParts },
-      ],
-      max_tokens: 350,
-      temperature: 0.95,
-    }),
-  });
+    const res = await fetch(OPENROUTER_CHAT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online',
+        'X-Title': 'CharmIQ',
+      },
+      body: JSON.stringify({
+        model: 'x-ai/grok-4.1-fast',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: imageParts },
+        ],
+        max_tokens: 350,
+        temperature: 0.95,
+      }),
+    });
 
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('[pickup] AI error', err);
-    return NextResponse.json({ error: 'AI request failed' }, { status: 502 });
-  }
+    if (!res.ok) {
+      const err = await res.text();
+      console.error('[pickup] AI error', err);
+      return NextResponse.json({ error: 'AI request failed' }, { status: 502 });
+    }
 
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-  // Track usage (fire-and-forget — don't block response)
-  void incrementResponseUsage(user.id, user.email).catch(() => {});
+    // Track usage (fire-and-forget — don't block response)
+    void incrementResponseUsage(user.id, user.email).catch(() => {});
 
-  const parsed = parseABCJson(raw);
-  if (parsed) {
-    return NextResponse.json({ lines: [parsed.a, parsed.b, parsed.c] });
-  }
+    const parsed = parseABCJson(raw);
+    if (parsed) {
+      return NextResponse.json({ lines: [parsed.a, parsed.b, parsed.c] });
+    }
 
-  // Fallback: parse A: B: C: labeled lines
-  const lines: string[] = [];
-  for (const label of ['A', 'B', 'C']) {
-    const match = raw.match(new RegExp(`${label}:\\s*([\\s\\S]+?)(?=\\n[A-C]:|$)`));
-    if (match) lines.push(match[1].trim().replace(/\n[\s\S]*/, '').trim());
-  }
-  if (lines.length === 3) return NextResponse.json({ lines });
+    // Fallback: parse A: B: C: labeled lines
+    const lines: string[] = [];
+    for (const label of ['A', 'B', 'C']) {
+      const match = raw.match(new RegExp(`${label}:\\s*([\\s\\S]+?)(?=\\n[A-C]:|$)`));
+      if (match) lines.push(match[1].trim().replace(/\n[\s\S]*/, '').trim());
+    }
+    if (lines.length === 3) return NextResponse.json({ lines });
 
     // Last resort: split by newline
     const fallback = raw
