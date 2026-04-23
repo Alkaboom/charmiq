@@ -5,7 +5,7 @@ import type { PlanTier } from '@/constants/plans';
 import { isAdminEmail } from '@/lib/auth-admin';
 import { createClient } from '@/lib/supabase/server';
 
-const FREE_DAILY_CAP = 20;
+const FREE_DAILY_CAP = 0;
 const TRIAL_WINDOW_TOTAL = 20;
 const STARTER_WEEKLY_CAP = 60;
 const WEEKLY_PRO_CAP = 300;

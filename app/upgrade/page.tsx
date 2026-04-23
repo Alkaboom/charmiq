@@ -7,30 +7,9 @@ import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
-import { hasSubscriptionHistoryForFullAppAccess } from '@/lib/paid-subscription-core';
 
 type Plan = 'trial' | 'starter' | 'pro' | 'elite';
 
-/** Dev / owner: full app access; bypass upgrade “sign out to leave” flow. */
-function isDevOrAdminSession(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const e = email.trim().toLowerCase();
-  const fromEnv = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase();
-  if (fromEnv && e === fromEnv) return true;
-  return e === 'redacted@example.invalid';
-}
-
-/** Cancel link visibility from Supabase only (not Stripe GET). */
-function shouldShowCancelFromSubscriptionRow(
-  row: { status: string | null; plan: string | null } | null,
-): boolean {
-  if (!row) return false;
-  const s = (row.status ?? '').toLowerCase();
-  const p = (row.plan ?? 'free').toLowerCase();
-  if (s === 'active' || s === 'trialing' || s === 'cancelling' || s === 'canceling') return true;
-  if (p && p !== 'free') return true;
-  return false;
-}
 
 function IconCheck() {
   return (
@@ -52,7 +31,6 @@ function UpgradeContent() {
   const [loading, setLoading] = useState<Plan | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [sessionUser, setSessionUser] = useState<User | null>(null);
-  const [backDialogOpen, setBackDialogOpen] = useState(false);
   const [showTrial, setShowTrial] = useState(true);
   const [navGateReady, setNavGateReady] = useState(false);
   const [subRow, setSubRow] = useState<{
@@ -160,17 +138,8 @@ function UpgradeContent() {
       router.push('/');
       return;
     }
-    if (isDevOrAdminSession(sessionUser.email)) {
-      router.push('/dashboard');
-      return;
-    }
-    if (!navGateReady) return;
-    if (hasSubscriptionHistoryForFullAppAccess(subRow)) {
-      router.push('/dashboard');
-      return;
-    }
-    setBackDialogOpen(true);
-  }, [router, sessionUser, navGateReady, subRow]);
+    router.push('/dashboard');
+  }, [router, sessionUser]);
 
   const confirmUpgradeCancel = useCallback(async () => {
     setCancelLoading(true);
@@ -235,52 +204,9 @@ function UpgradeContent() {
     }
   }, [supabase]);
 
-  const signOutAndGoHome = useCallback(async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    setBackDialogOpen(false);
-    router.replace('/');
-    router.refresh();
-  }, [router, supabase.auth]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-24 pt-16">
-      {backDialogOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="upgrade-back-title"
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
-            <h2 id="upgrade-back-title" className="text-lg font-semibold text-white">
-              Sign out?
-            </h2>
-            <p className="mt-2 text-sm text-subtext">
-              You haven&apos;t subscribed yet. Sign out to return to the home page, or stay here to choose a plan.
-            </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setBackDialogOpen(false)}
-                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-              >
-                Stay
-              </button>
-              <button
-                type="button"
-                onClick={() => void signOutAndGoHome()}
-                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
-              >
-                Sign out & go home
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {cancelModalOpen ? (
         <div
