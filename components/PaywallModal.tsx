@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type Props = {
   open: boolean;
@@ -8,45 +8,40 @@ type Props = {
 };
 
 export function PaywallModal({ open, onClose }: Props) {
+  const router = useRouter();
+
   if (!open) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <button type="button" className="absolute inset-0 bg-black/70" aria-label="Close" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#0a0f0a] p-8">
-        <h2 className="text-xl font-bold text-white">Upgrade to Premium</h2>
-        <p className="mt-2 text-sm text-subtext">You have used today&apos;s included generations.</p>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-white/10 bg-card p-4">
-            <p className="text-xs font-semibold text-subtext">Starter</p>
-            <p className="mt-1 text-2xl font-bold text-white">$0</p>
-            <ul className="mt-4 space-y-2 text-xs text-subtext">
-              <li>5 responses/day</li>
-              <li>2 profiles</li>
-              <li>3 avatars</li>
-            </ul>
-          </div>
-          {/* Premium card */}
-          <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
-            <p className="text-xs font-semibold text-accent">Premium</p>
-            <p className="mt-1 text-2xl font-bold text-white">$9.99<span className="text-xs font-normal text-subtext">/mo</span></p>
-            <ul className="mt-4 space-y-2 text-xs text-subtext">
-              <li className="text-white">Unlimited responses</li>
-              <li className="text-white">Unlimited profiles</li>
-              <li className="text-white">All avatars</li>
-            </ul>
-          </div>
+    <div 
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" 
+      role="dialog" 
+      aria-modal="true"
+      aria-labelledby="paywall-title"
+    >
+      <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
+        <h2 id="paywall-title" className="text-lg font-semibold text-white">
+          You&apos;re out of prompts
+        </h2>
+        <p className="mt-2 text-sm text-subtext">
+          Upgrade your plan to keep generating.
+        </p>
+        <div className="mt-6 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => router.push('/upgrade')}
+            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
+          >
+            View Plans
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+          >
+            Maybe Later
+          </button>
         </div>
-
-        <Link
-          href="/upgrade"
-          className="mt-6 block w-full rounded-xl bg-accent py-3 text-center text-sm font-bold text-black transition hover:shadow-glow"
-        >
-          Subscribe
-        </Link>
-        <button type="button" onClick={onClose} className="mt-3 w-full text-center text-xs text-subtext hover:text-white">
-          Restore purchases
-        </button>
       </div>
     </div>
   );

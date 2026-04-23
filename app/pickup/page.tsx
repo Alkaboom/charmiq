@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { PaywallModal } from '@/components/PaywallModal';
+import { PromptCounter } from '@/components/PromptCounter';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import type { UsageCheckResult } from '@/lib/usage';
 
@@ -26,6 +28,7 @@ export default function PickupPage() {
   const [contentType, setContentType] = useState<ContentType>('photo');
   const [variationSeed, setVariationSeed] = useState(0);
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
+  const [paywall, setPaywall] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const refreshUsage = useCallback(async () => {
@@ -87,9 +90,14 @@ export default function PickupPage() {
           variationSeed: seed,
         }),
       });
-      const data = (await res.json()) as { lines?: string[]; error?: string };
+      const data = (await res.json()) as { lines?: string[]; error?: string; code?: string };
+      if (res.status === 402 || data.code === 'PAYWALL') {
+        setPaywall(true);
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Failed');
       setLines(data.lines ?? []);
+      void refreshUsage();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -129,13 +137,7 @@ export default function PickupPage() {
             <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>
           </div>
         </div>
-          {eu && !eu.unlimited && eu.dailyLimit != null ? (
-            <div className="shrink-0 rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs text-subtext">
-              <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
-            </div>
-          ) : eu?.unlimited ? (
-            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">Unlimited</div>
-          ) : null}
+          <PromptCounter usage={eu} />
         </div>
 
         {/* Content type selector */}
@@ -249,6 +251,7 @@ export default function PickupPage() {
           </div>
         )}
       </div>
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
     </div>
   );
 }

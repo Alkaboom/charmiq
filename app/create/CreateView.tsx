@@ -47,6 +47,7 @@ export default function CreateView() {
   const [step1Error, setStep1Error] = useState<string | null>(null);
   const [chatLog, setChatLog] = useState('');
   const [trainingMode, setTrainingMode] = useState<'screenshots' | 'chatlog'>('screenshots');
+  const [limitError, setLimitError] = useState<{ plan: string; limit: number } | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -199,8 +200,15 @@ export default function CreateView() {
       toast.error(`Network: ${msg}`);
       return;
     }
-    const parsed = await parseFetchJson<{ id: string }>(res);
+    const parsed = await parseFetchJson<{ id: string; code?: string; plan?: string; limit?: number }>(res);
     if (!parsed.ok) {
+      if (parsed.error?.code === 'LIMIT') {
+        setLimitError({ 
+          plan: parsed.error.plan ?? 'your', 
+          limit: parsed.error.limit ?? 0 
+        });
+        return;
+      }
       const msg = formatApiErrorForToast(parsed.error);
       setStep1Error(msg);
       toast.error(msg);
@@ -520,6 +528,41 @@ export default function CreateView() {
         </div>
 
       </div>
+
+      {/* Character Limit Modal */}
+      {limitError ? (
+        <div 
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" 
+          role="dialog" 
+          aria-modal="true"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
+            <h2 className="text-lg font-semibold text-white">
+              Character limit reached
+            </h2>
+            <p className="mt-2 text-sm text-subtext">
+              You&apos;ve reached your character limit on the{' '}
+              <span className="font-semibold text-white capitalize">{limitError.plan}</span> plan.
+              Upgrade to add more characters.
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <Link
+                href="/upgrade"
+                className="rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-black transition hover:brightness-110"
+              >
+                Upgrade Plan
+              </Link>
+              <button
+                type="button"
+                onClick={() => setLimitError(null)}
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

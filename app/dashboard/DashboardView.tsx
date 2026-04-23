@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { CharacterCard } from '@/components/CharacterCard';
 import { DeleteCharacterDialog } from '@/components/DeleteCharacterDialog';
 import { useDevPreview } from '@/components/DevPreviewProvider';
+import { PromptCounter } from '@/components/PromptCounter';
 import { TrainingStatus, type TrainingCharacter } from '@/components/TrainingStatus';
 import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
@@ -220,15 +221,7 @@ export default function DashboardView() {
             <p className="mt-0.5 text-sm text-subtext">Welcome back</p>
           </div>
           <div className="flex items-center gap-3">
-            {eu && !eu.unlimited && eu.dailyLimit != null ? (
-              <div className="rounded-full border border-white/10 bg-card px-3 py-1.5 text-xs text-subtext">
-                <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
-              </div>
-            ) : eu?.unlimited ? (
-              <div className="rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs text-violet">
-                Unlimited
-              </div>
-            ) : null}
+            <PromptCounter usage={eu} />
             <Link href="/settings" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-subtext hover:text-white">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />

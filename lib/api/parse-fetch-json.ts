@@ -10,6 +10,10 @@ export type ApiErrorBody = {
   supabaseCode?: string;
   /** Server-side pipeline stage (e.g. storage vs mistral). */
   stage?: string;
+  /** Character limit fields */
+  plan?: string;
+  limit?: number;
+  count?: number;
 };
 
 export type ParseResult<T> =
@@ -54,6 +58,9 @@ export async function parseFetchJson<T>(res: Response): Promise<ParseResult<T>> 
         hint: typeof obj.hint === 'string' ? obj.hint : undefined,
         supabaseCode: typeof obj.supabaseCode === 'string' ? obj.supabaseCode : undefined,
         stage: typeof obj.stage === 'string' ? obj.stage : undefined,
+        plan: typeof obj.plan === 'string' ? obj.plan : undefined,
+        limit: typeof obj.limit === 'number' ? obj.limit : undefined,
+        count: typeof obj.count === 'number' ? obj.count : undefined,
       },
     };
   }

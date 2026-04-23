@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+import { PaywallModal } from '@/components/PaywallModal';
+import { PromptCounter } from '@/components/PromptCounter';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import type { UsageCheckResult } from '@/lib/usage';
 
@@ -32,6 +34,7 @@ export default function ParaphrasePage() {
   const [copied, setCopied] = useState<number | null>(null);
   const [variationSeed, setVariationSeed] = useState(0);
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
+  const [paywall, setPaywall] = useState(false);
 
   const refreshUsage = useCallback(async () => {
     try {
@@ -57,7 +60,11 @@ export default function ParaphrasePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, avatarId, intensity, variationSeed: seed }),
       });
-      const data = (await res.json()) as { results?: string[]; error?: string };
+      const data = (await res.json()) as { results?: string[]; error?: string; code?: string };
+      if (res.status === 402 || data.code === 'PAYWALL') {
+        setPaywall(true);
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
       setResults(data.results ?? []);
       void refreshUsage();
@@ -104,13 +111,7 @@ export default function ParaphrasePage() {
               <p className="text-xs text-subtext">Get 3 better versions instantly</p>
             </div>
           </div>
-          {eu && !eu.unlimited && eu.dailyLimit != null ? (
-            <div className="shrink-0 rounded-full border border-white/10 bg-card px-2.5 py-1 text-[10px] text-subtext">
-              <span className="text-white">{eu.usedToday}</span>/{eu.dailyLimit}
-            </div>
-          ) : eu?.unlimited ? (
-            <div className="shrink-0 rounded-full border border-violet/30 bg-violet/10 px-2.5 py-1 text-[10px] text-violet">Unlimited</div>
-          ) : null}
+          <PromptCounter usage={eu} />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -230,6 +231,7 @@ export default function ParaphrasePage() {
           </div>
         )}
       </div>
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
     </div>
   );
 }

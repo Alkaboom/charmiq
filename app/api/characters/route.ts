@@ -52,10 +52,16 @@ export async function POST(request: Request) {
 
   try {
     // ADMIN ACCOUNT - bypass all limits
-    const { allowed } = await canCreateCharacter(user.id, user.email);
+    const { allowed, plan, count, limit } = await canCreateCharacter(user.id, user.email);
     if (!allowed) {
       return NextResponse.json(
-        { error: 'Character limit reached for your plan', code: 'LIMIT' },
+        { 
+          error: 'Character limit reached for your plan', 
+          code: 'LIMIT',
+          plan,
+          count,
+          limit
+        },
         { status: 403 }
       );
     }

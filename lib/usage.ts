@@ -407,17 +407,19 @@ export async function countCharactersForUser(userId: string): Promise<number> {
 export async function canCreateCharacter(
   userId: string,
   userEmail?: string | null
-): Promise<{ allowed: boolean; plan: PlanTier }> {
+): Promise<{ allowed: boolean; plan: PlanTier; count: number; limit: number }> {
   // ADMIN ACCOUNT - bypass all limits
   if (isAdminEmail(userEmail)) {
-    return { allowed: true, plan: 'elite' };
+    return { allowed: true, plan: 'elite', count: 0, limit: Infinity };
   }
 
   const plan = await getSubscriptionPlan(userId, userEmail);
   const max = LIMITS[plan].maxCharacters;
-  if (!Number.isFinite(max)) {
-    return { allowed: true, plan };
-  }
   const n = await countCharactersForUser(userId);
-  return { allowed: n < max, plan };
+  
+  if (!Number.isFinite(max)) {
+    return { allowed: true, plan, count: n, limit: Infinity };
+  }
+  
+  return { allowed: n < max, plan, count: n, limit: max };
 }
