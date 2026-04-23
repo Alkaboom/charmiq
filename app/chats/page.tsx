@@ -254,87 +254,88 @@ export default function ChatsPage() {
         ) : filtered.length === 0 ? (
           <EmptyState hasAny={threads.length > 0} />
         ) : (
-          <ul className="divide-y divide-white/[0.04]">
-            {filtered.map((t) => (
-              <li key={t.id} className="flex items-center gap-1">
-                <Link
-                  href={t.isTrained ? `/chat/${t.id}` : `/create?id=${t.id}`}
-                  className="flex flex-1 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.03]"
-                >
-                  {/* Avatar */}
-                  <div className="relative shrink-0">
-                    <div
-                      className="flex h-14 w-14 items-center justify-center rounded-full text-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
-                      style={{ background: platformGradient(t.platform) }}
+          <>
+            <ul className="divide-y divide-white/[0.04]">
+              {filtered.map((t) => (
+                <li key={t.id} className="flex items-center gap-1">
+                  <Link
+                    href={t.isTrained ? `/chat/${t.id}` : `/create?id=${t.id}`}
+                    className="flex flex-1 items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.03]"
+                  >
+                    {/* Avatar */}
+                    <div className="relative shrink-0">
+                      <div
+                        className="flex h-14 w-14 items-center justify-center rounded-full text-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.04)]"
+                        style={{ background: platformGradient(t.platform) }}
+                      >
+                        {t.emoji}
+                      </div>
+                      {t.unread ? (
+                        <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-accent" />
+                      ) : null}
+                    </div>
+
+                    {/* Body */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className={`truncate text-[15px] ${t.unread ? 'font-bold text-white' : 'font-semibold text-white'}`}>
+                          {t.name}
+                        </p>
+                        <span className={`shrink-0 text-[11px] ${t.unread ? 'font-semibold text-violet' : 'text-subtext'}`}>
+                          {formatTimeAgo(t.lastAt)}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-2">
+                        <p className={`truncate text-[13px] ${t.unread ? 'text-white/85' : 'text-subtext'}`}>
+                          {t.lastPreview}
+                        </p>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-subtext/60">{t.platform}</p>
+                    </div>
+                  </Link>
+
+                  {/* Delete button */}
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); setDeleteId(t.id); }}
+                    aria-label="Delete chat"
+                    className="group mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtext/40 transition hover:text-red-500"
+                  >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            {deleteId ? (
+              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+                <div className="animate-slide-up w-full max-w-xs rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
+                  <h3 className="text-base font-semibold text-white">Delete this chat?</h3>
+                  <p className="mt-1.5 text-sm text-subtext">This will remove all messages. This can&apos;t be undone.</p>
+                  <div className="mt-5 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(null)}
+                      disabled={deleting}
+                      className="flex-1 rounded-xl border border-white/10 py-2.5 text-sm font-medium text-subtext transition hover:border-white/20 disabled:opacity-50"
                     >
-                      {t.emoji}
-                    </div>
-                    {t.unread ? (
-                      <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-accent" />
-                    ) : null}
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void deleteChat(deleteId)}
+                      disabled={deleting}
+                      className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-bold text-white transition hover:bg-red-600 disabled:opacity-50"
+                    >
+                      {deleting ? 'Deleting…' : 'Delete'}
+                    </button>
                   </div>
-
-                  {/* Body */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className={`truncate text-[15px] ${t.unread ? 'font-bold text-white' : 'font-semibold text-white'}`}>
-                        {t.name}
-                      </p>
-                      <span className={`shrink-0 text-[11px] ${t.unread ? 'font-semibold text-violet' : 'text-subtext'}`}>
-                        {formatTimeAgo(t.lastAt)}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-2">
-                      <p className={`truncate text-[13px] ${t.unread ? 'text-white/85' : 'text-subtext'}`}>
-                        {t.lastPreview}
-                      </p>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-subtext/60">{t.platform}</p>
-                  </div>
-                </Link>
-
-                {/* Delete button */}
-                <button
-                  type="button"
-                  onClick={(e) => { e.preventDefault(); setDeleteId(t.id); }}
-                  aria-label="Delete chat"
-                  className="group mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-subtext/40 transition hover:text-red-500"
-                >
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          {/* Delete confirmation modal */}
-          {deleteId ? (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-              <div className="animate-slide-up w-full max-w-xs rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
-                <h3 className="text-base font-semibold text-white">Delete this chat?</h3>
-                <p className="mt-1.5 text-sm text-subtext">This will remove all messages. This can&apos;t be undone.</p>
-                <div className="mt-5 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteId(null)}
-                    disabled={deleting}
-                    className="flex-1 rounded-xl border border-white/10 py-2.5 text-sm font-medium text-subtext transition hover:border-white/20 disabled:opacity-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void deleteChat(deleteId)}
-                    disabled={deleting}
-                    className="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-bold text-white transition hover:bg-red-600 disabled:opacity-50"
-                  >
-                    {deleting ? 'Deleting…' : 'Delete'}
-                  </button>
                 </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </>
         )}
       </div>
 
