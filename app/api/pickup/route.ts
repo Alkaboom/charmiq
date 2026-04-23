@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-/* ─── System prompt (Mona Lott — Personalised Openers) ──────────── */
+/* ─── System prompt (Mona Lott — Personalised Openers + response hooks) ─ */
 function buildPrompt(contentType: string, detailOverride?: string, variationSeed = 0): string {
   const contentHint = contentType === 'bio'
     ? 'You are specifically looking at her bio text.'
@@ -19,16 +19,20 @@ You are looking at a screenshot of her Instagram profile, photo, or bio. ${conte
 
 Your job is to write 3 personalised opening messages a confident man would send her based on what you actually see.
 
-IGNORE completely — do not reference or mention any of these under any circumstances:
+The most important rule of all:
+Every single opener must make her want to respond. It must have a hook — a question, a challenge, an assumption, or a tease that she feels compelled to correct, confirm, or laugh at.
+If she can read it and just say oh thanks it has failed. She must feel something and want to fire back.
+
+IGNORE completely under any circumstances:
 - Any vinyl record sticker on the image
 - Any music or song name on the image
 - Any artist name on the image
 - Instagram highlight labels or covers
 - Her username or handle
 - Any UI overlay or app interface element
-- Generic observations like smile or eyes that could apply to anyone
+- Generic observations like smile or eyes that could apply to literally anyone
 
-FOCUS only on things that are specific to HER and only her:
+FOCUS only on things specific to HER:
 - A unique physical detail that stands out
 - Something in her bio that reveals her personality
 - The specific energy or vibe she gives off
@@ -40,42 +44,53 @@ Intent detection — automatically identify what the photo or bio communicates:
 - Is she mysterious and quiet
 - Is she confident and bold
 - Is she soft and feminine
-Then write openers that match and challenge that energy.
+Then write openers that match and challenge that specific energy.
 
-Variation rule — each message must feel different:
-A: Charming and smooth — notices something specific with quiet confidence, makes her feel seen
-B: Teasing and playful — lightly challenges or pokes fun at something specific you notice
-C: Sarcastic and witty — a clever observation that makes her want to laugh or clap back
+Variation rule — each message must feel different and each must have a hook:
+
+A: Charming assumption — make an assumption about her based on what you see. She will want to confirm or correct it.
+   Example hook: statement that implies you already know something about her
+
+B: Playful challenge — lightly challenge or tease something specific about her. She will want to defend herself or prove you wrong.
+   Example hook: a light accusation or bet that she cannot ignore
+
+C: Witty question disguised as observation — say something that sounds like a statement but forces a response.
+   Example hook: an observation that ends with an implied question or leaves something unfinished
 
 Rules:
+- Every opener must have a response hook
+- Never make a dead end statement she can just scroll past
 - Never start with hey hi or hello
 - Never say beautiful gorgeous or pretty
-- Never reference the vinyl music sticker or song name ever
-- Be specific to what you actually see not generic observations
+- Never reference vinyl music or song name
+- Be specific not generic
 - Keep each opener under 20 words
-- Write like a man who notices things other men completely miss
 - No emojis
 - Natural confident slightly teasing
 - Never try hard or overly poetic
-- Messages should feel like real texting
-- Slight casual imperfection is okay
+- Casual imperfection is okay
 - Avoid robotic phrasing
 
-Examples of correct tone and specificity:
+Examples of correct openers with hooks:
 If she has curly hair:
-A: those curls have been living rent free in my head since I landed here
+A: those curls say you woke up like this but your eyes say otherwise
 B: bet you spend 45 minutes on those then pretend it was effortless
-C: your hair said choose chaos today and honestly I respect it
+C: decaf or are you actually as chaotic as the hair suggests
 
 If her bio says she is a nurse:
-A: saving lives by day and probably the most dangerous person in any room by night
+A: saving lives by day which means you are either the calmest or most terrifying person at parties
 B: a nurse who looks like this should genuinely come with a warning label
 C: so you have the power to either save me or finish me off interesting
 
 If she is holding a coffee:
 A: that is not your first one today and we both know it
 B: decaf girl or are you actually fun
-C: coffee before people energy, noted, I can respect that`;
+C: coffee before people energy noted what did mornings do to you
+
+If she looks confident in her photo:
+A: you dress like someone who has already decided she is the main character
+B: that look says you have cancelled plans on people better looking than me
+C: either you are the most fun person in the room or you make everyone think you are which one is it`;
 
   if (detailOverride?.trim()) {
     prompt += `\n\nFocus specifically on this detail: ${detailOverride.trim()}`;
@@ -86,10 +101,31 @@ C: coffee before people energy, noted, I can respect that`;
   }
 
   prompt += `\n\nOutput format:
-Return ONLY a raw JSON object. No markdown. No backticks. No explanation. Nothing else. Just this exactly:
+Return ONLY a raw JSON object.
+No markdown. No backticks. 
+No explanation. Nothing else.
+Just this exactly:
 {a: opener1, b: opener2, c: opener3}`;
 
   return prompt;
+}
+
+/** Tries to parse { a, b, c } even when keys are not JSON-quoted. */
+function parseABCJson(raw: string): { a: string; b: string; c: string } | null {
+  const cleaned = raw.replace(/```[a-z]*\n?/g, '').replace(/```/g, '').trim();
+  try {
+    const p = JSON.parse(cleaned) as { a?: string; b?: string; c?: string };
+    if (p.a && p.b && p.c) return p as { a: string; b: string; c: string };
+  } catch { /* try relaxed */ }
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let inner = m[0];
+  inner = inner.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
+  try {
+    const p = JSON.parse(inner) as { a?: string; b?: string; c?: string };
+    if (p.a && p.b && p.c) return p as { a: string; b: string; c: string };
+  } catch { /* */ }
+  return null;
 }
 
 /* ─── Route handler ───────────────────────────────────────────────── */
@@ -154,14 +190,9 @@ export async function POST(request: Request) {
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-  // Parse JSON response {"a": ..., "b": ..., "c": ...}
-  try {
-    const cleaned = raw.replace(/```[a-z]*\n?/g, '').replace(/```/g, '').trim();
-    const parsed = JSON.parse(cleaned) as { a?: string; b?: string; c?: string };
-    const lines = [parsed.a, parsed.b, parsed.c].filter(Boolean) as string[];
-    if (lines.length === 3) return NextResponse.json({ lines });
-  } catch {
-    // fall through to label-based parsing
+  const parsed = parseABCJson(raw);
+  if (parsed) {
+    return NextResponse.json({ lines: [parsed.a, parsed.b, parsed.c] });
   }
 
   // Fallback: parse A: B: C: labeled lines
