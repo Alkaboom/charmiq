@@ -53,6 +53,9 @@ export async function POST(request: Request) {
   if ((planId === 'trial' || planId === 'starter') && !priceStarter) {
     return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
   }
+  if (planId === 'trial' && !process.env.STRIPE_PRICE_TRIAL_ONETIME) {
+    return NextResponse.json({ error: 'STRIPE_PRICE_TRIAL_ONETIME is not configured.' }, { status: 500 });
+  }
   if (planId === 'pro' && !pricePro) {
     return NextResponse.json({ error: 'STRIPE_PRICE_PRO is not configured.' }, { status: 500 });
   }
@@ -92,6 +95,10 @@ export async function POST(request: Request) {
             price: priceStarter,
             quantity: 1,
           },
+          {
+            price: process.env.STRIPE_PRICE_TRIAL_ONETIME,
+            quantity: 1,
+          },
         ],
         subscription_data: {
           trial_period_days: 3,
@@ -105,12 +112,6 @@ export async function POST(request: Request) {
             plan: 'starter',
           },
         },
-        add_invoice_items: [
-          {
-            price: process.env.STRIPE_PRICE_TRIAL_ONETIME,
-            quantity: 1,
-          },
-        ],
         payment_method_collection: 'always',
         customer_email: userEmail,
         success_url: successUrl,
@@ -119,7 +120,7 @@ export async function POST(request: Request) {
           userId: userId,
           plan: 'trial',
         },
-      } as any);
+      });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
