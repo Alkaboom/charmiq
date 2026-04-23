@@ -72,16 +72,31 @@ function IconReply() {
     </svg>
   );
 }
+function IconPencil() {
+  return (
+    <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+    </svg>
+  );
+}
+function IconFlame() {
+  return (
+    <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925-3.477 5.999 5.999 0 00-1.636-1.114M12 18a3.75 3.75 0 01-3.75-3.75 4.5 4.5 0 011.313-3.172" />
+    </svg>
+  );
+}
 function IconCheck() {
   return (
-    <svg className="h-4 w-4 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <svg className="h-4 w-4 shrink-0 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
     </svg>
   );
 }
 function IconStar() {
   return (
-    <svg className="h-4 w-4 text-accent" fill="currentColor" viewBox="0 0 20 20">
+    <svg className="h-4 w-4 text-violet" fill="currentColor" viewBox="0 0 20 20">
       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
     </svg>
   );
@@ -137,7 +152,7 @@ export default function LandingPage() {
 
         {/* ── NAV ──────────────────────────────────────────────────────── */}
         <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b border-white/[0.06]" style={{ background: 'rgba(10,10,15,0.85)' }}>
-          <span className="text-xl font-bold tracking-tight" style={{ color: '#00FF7F' }}>
+          <span className="text-xl font-bold tracking-tight" style={{ color: '#7C3AED' }}>
             CharmIQ
           </span>
           <div className="hidden md:flex items-center gap-8 text-sm" style={{ color: '#888888' }}>
@@ -147,7 +162,7 @@ export default function LandingPage() {
             <Link
               href="/login"
               className="rounded-full px-5 py-2 text-sm font-semibold transition-all hover:brightness-110"
-              style={{ background: '#00FF7F', color: '#000000' }}
+              style={{ background: '#7C3AED', color: '#000000' }}
             >
               Get Started
             </Link>
@@ -156,7 +171,7 @@ export default function LandingPage() {
           <Link
             href="/login"
             className="md:hidden rounded-full px-4 py-2 text-xs font-semibold"
-            style={{ background: '#00FF7F', color: '#000000' }}
+            style={{ background: '#7C3AED', color: '#000000' }}
           >
             Get Started
           </Link>
@@ -165,19 +180,19 @@ export default function LandingPage() {
         {/* ── HERO ─────────────────────────────────────────────────────── */}
         <section className="relative overflow-hidden flex flex-col items-center justify-center text-center pt-36 pb-28 px-6">
           {/* Glow blob */}
-          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] max-w-[100vw] rounded-full opacity-10 blur-[120px]" style={{ background: '#00FF7F' }} />
+          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[700px] max-w-[100vw] rounded-full opacity-10 blur-[120px]" style={{ background: '#7C3AED' }} />
 
           <FadeSection>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs mb-8" style={{ color: '#00FF7F', background: 'rgba(0,255,127,0.06)' }}>
-              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#00FF7F' }} />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs mb-8" style={{ color: '#7C3AED', background: 'rgba(124,58,237,0.06)' }}>
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#7C3AED' }} />
               AI Dating Coach · 10,000+ messages coached
             </div>
           </FadeSection>
 
           <FadeSection delay={80}>
-            <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.08] tracking-tight max-w-3xl">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.08] tracking-tight max-w-3xl uppercase">
               The AI That{' '}
-              <span style={{ color: '#00FF7F' }}>Texts</span>{' '}
+              <span style={{ color: '#7C3AED' }}>Texts</span>{' '}
               For You
             </h1>
           </FadeSection>
@@ -194,8 +209,8 @@ export default function LandingPage() {
             <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
               <Link
                 href="/login"
-                className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(0,255,127,0.35)]"
-                style={{ background: '#00FF7F', color: '#000000' }}
+                className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
+                style={{ background: '#7C3AED', color: '#000000' }}
               >
                 Start For Free
               </Link>
@@ -214,7 +229,7 @@ export default function LandingPage() {
             <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs" style={{ color: '#888888' }}>
               {['10,000+ messages coached', '4 AI personalities', 'Works on any platform'].map((t) => (
                 <span key={t} className="flex items-center gap-2">
-                  <span style={{ color: '#00FF7F' }}>✦</span>
+                  <span style={{ color: '#7C3AED' }}>✦</span>
                   {t}
                 </span>
               ))}
@@ -225,7 +240,7 @@ export default function LandingPage() {
           <FadeSection delay={400} className="mt-20 w-full max-w-sm">
             <div className="rounded-2xl border border-white/[0.08] p-5 text-left" style={{ background: '#111118' }}>
               <div className="flex items-center gap-2 mb-4">
-                <div className="h-2 w-2 rounded-full" style={{ background: '#00FF7F' }} />
+                <div className="h-2 w-2 rounded-full" style={{ background: '#7C3AED' }} />
                 <span className="text-xs" style={{ color: '#888888' }}>Sofia · Instagram</span>
               </div>
               {/* Her message */}
@@ -241,8 +256,8 @@ export default function LandingPage() {
                   { label: 'B', text: "hmm you really believe in your fighting abilities don't you?" },
                   { label: 'C', text: "don't tempt me, i'll have your pretty lil hips pinned against the wall like a painting before you know it" },
                 ].map(({ label, text }) => (
-                  <div key={label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 text-xs hover:border-[#00FF7F]/30 transition-colors cursor-pointer" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                    <span className="mt-px shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ background: 'rgba(0,255,127,0.12)', color: '#00FF7F' }}>{label}</span>
+                  <div key={label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] px-3 py-2.5 text-xs hover:border-[#7C3AED]/30 transition-colors cursor-pointer" style={{ background: 'rgba(255,255,255,0.03)' }}>
+                    <span className="mt-px shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ background: 'rgba(124,58,237,0.12)', color: '#7C3AED' }}>{label}</span>
                     <span style={{ color: '#CCCCCC' }}>{text}</span>
                   </div>
                 ))}
@@ -255,40 +270,67 @@ export default function LandingPage() {
         <section id="how-it-works" className="py-28 px-6">
           <div className="mx-auto max-w-5xl">
             <FadeSection className="text-center mb-16">
-              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Process</span>
-              <h2 className="mt-3 text-4xl font-bold">How CharmIQ Works</h2>
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Process</span>
+              <h2 className="mt-3 text-4xl font-bold uppercase">How CharmIQ Works</h2>
             </FadeSection>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  num: '01',
-                  icon: <IconUpload />,
-                  title: 'Upload Screenshots',
-                  desc: 'Add screenshots of your conversation so CharmIQ learns how she texts.',
-                  delay: 0,
-                },
-                {
-                  num: '02',
-                  icon: <IconPersona />,
-                  title: 'Pick Your Avatar',
-                  desc: 'Choose from Charmer, Romantic, Smooth or Freak.',
-                  delay: 100,
-                },
-                {
-                  num: '03',
-                  icon: <IconReply />,
-                  title: 'Get 3 Replies',
-                  desc: 'Instantly receive 3 tailored responses. Pick one, copy it, send it.',
-                  delay: 200,
-                },
-              ].map(({ num, icon, title, desc, delay }) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {(
+                [
+                  {
+                    num: '01',
+                    icon: <IconUpload />,
+                    title: 'UPLOAD SCREENSHOTS',
+                    desc: 'Add screenshots of your conversation so CharmIQ learns how she texts.',
+                    delay: 0,
+                  },
+                  {
+                    num: '02',
+                    icon: <IconPersona />,
+                    title: 'PICK YOUR AVATAR',
+                    desc: 'Choose from Charmer, Romantic, Smooth or Freak.',
+                    delay: 100,
+                  },
+                  {
+                    num: '03',
+                    icon: <IconReply />,
+                    title: 'GET 3 REPLIES',
+                    desc: 'Instantly receive 3 tailored responses. Pick one, copy it, send it.',
+                    delay: 200,
+                  },
+                  {
+                    num: '04',
+                    icon: <IconPencil />,
+                    title: 'RIZZ PARAPHRASER',
+                    desc: 'Type what you want to say. Pick your avatar. Get it rewritten in their style instantly. Sound like the most interesting guy in her inbox.',
+                    delay: 300,
+                    cta: { href: '/paraphrase', label: 'Try It Free' },
+                  },
+                  {
+                    num: '05',
+                    icon: <IconFlame />,
+                    title: 'AI PERSONALISED PICKUP LINES',
+                    desc: 'Upload her profile screenshot. Get 3 openers written just for her. Not generic lines — ones that actually make her respond.',
+                    delay: 400,
+                    cta: { href: '/pickup', label: 'Generate Lines' },
+                  },
+                ]
+              ).map(({ num, icon, title, desc, delay, cta }) => (
                 <FadeSection key={num} delay={delay}>
-                  <div className="relative rounded-2xl border border-white/[0.07] p-7 h-full transition-colors hover:border-[#00FF7F]/20" style={{ background: '#111118' }}>
-                    <span className="absolute top-6 right-6 text-3xl font-black" style={{ color: 'rgba(0,255,127,0.08)' }}>{num}</span>
-                    <div className="mb-4" style={{ color: '#00FF7F' }}>{icon}</div>
-                    <h3 className="text-lg font-bold mb-2">{title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: '#888888' }}>{desc}</p>
+                  <div className="relative flex h-full flex-col rounded-2xl border border-white/[0.07] p-7 transition-colors hover:border-[#7C3AED]/20" style={{ background: '#111118' }}>
+                    <span className="absolute top-6 right-6 text-3xl font-black" style={{ color: 'rgba(124,58,237,0.08)' }}>{num}</span>
+                    <div className="mb-4" style={{ color: '#7C3AED' }}>{icon}</div>
+                    <h3 className="text-lg font-bold mb-2 uppercase">{title}</h3>
+                    <p className={`text-sm leading-relaxed ${cta ? 'flex-1' : ''}`} style={{ color: '#888888' }}>{desc}</p>
+                    {cta && (
+                      <Link
+                        href={cta.href}
+                        className="mt-5 block w-full rounded-full py-2.5 text-center text-xs font-bold transition-all hover:brightness-110 hover:shadow-[0_0_20px_rgba(124,58,237,0.35)]"
+                        style={{ background: '#7C3AED', color: '#000000' }}
+                      >
+                        {cta.label}
+                      </Link>
+                    )}
                   </div>
                 </FadeSection>
               ))}
@@ -297,35 +339,35 @@ export default function LandingPage() {
         </section>
 
         {/* ── AVATARS ───────────────────────────────────────────────────── */}
-        <section id="avatars" className="py-28 px-6" style={{ background: 'rgba(0,255,127,0.02)' }}>
+        <section id="avatars" className="py-28 px-6" style={{ background: 'rgba(124,58,237,0.02)' }}>
           <div className="mx-auto max-w-5xl">
             <FadeSection className="text-center mb-16">
-              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Avatars</span>
-              <h2 className="mt-3 text-4xl font-bold">Choose Your Style</h2>
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Avatars</span>
+              <h2 className="mt-3 text-4xl font-bold uppercase">Choose Your Style</h2>
             </FadeSection>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
               {[
                 {
-                  name: 'Charmer',
+                  name: 'CHARMER',
                   desc: 'Witty, magnetic, makes her chase',
                   emoji: '😏',
                   delay: 0,
                 },
                 {
-                  name: 'Romantic',
+                  name: 'ROMANTIC',
                   desc: 'Deep, warm, makes her feel seen',
                   emoji: '🌹',
                   delay: 80,
                 },
                 {
-                  name: 'Smooth',
+                  name: 'SMOOTH',
                   desc: 'Composed, slow burn tension',
                   emoji: '🎯',
                   delay: 160,
                 },
                 {
-                  name: 'Freak',
+                  name: 'FREAK',
                   desc: 'Bold, direct, turns up the heat',
                   emoji: '🔥',
                   delay: 240,
@@ -333,11 +375,11 @@ export default function LandingPage() {
               ].map(({ name, desc, emoji, delay }) => (
                 <FadeSection key={name} delay={delay}>
                   <div
-                    className="group rounded-2xl border border-white/[0.07] p-6 text-center transition-all duration-300 hover:border-[#00FF7F]/40 hover:shadow-[0_0_30px_rgba(0,255,127,0.08)] cursor-default h-full"
+                    className="group rounded-2xl border border-white/[0.07] p-6 text-center transition-all duration-300 hover:border-[#7C3AED]/40 hover:shadow-[0_0_30px_rgba(124,58,237,0.08)] cursor-default h-full"
                     style={{ background: '#111118' }}
                   >
                     <div className="mb-4 text-4xl">{emoji}</div>
-                    <h3 className="font-bold text-base mb-2 group-hover:text-[#00FF7F] transition-colors">{name}</h3>
+                    <h3 className="font-bold text-base mb-2 uppercase group-hover:text-[#7C3AED] transition-colors">{name}</h3>
                     <p className="text-xs leading-relaxed" style={{ color: '#888888' }}>{desc}</p>
                   </div>
                 </FadeSection>
@@ -350,8 +392,8 @@ export default function LandingPage() {
         <section id="testimonials" className="py-28 px-6">
           <div className="mx-auto max-w-5xl">
             <FadeSection className="text-center mb-16">
-              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Testimonials</span>
-              <h2 className="mt-3 text-4xl font-bold">What Users Are Saying</h2>
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Testimonials</span>
+              <h2 className="mt-3 text-4xl font-bold uppercase">What Users Are Saying</h2>
             </FadeSection>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -384,7 +426,7 @@ export default function LandingPage() {
                       &ldquo;{text}&rdquo;
                     </p>
                     <div className="mt-6 flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'rgba(0,255,127,0.12)', color: '#00FF7F' }}>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'rgba(124,58,237,0.12)', color: '#7C3AED' }}>
                         {name[0]}
                       </div>
                       <div>
@@ -400,27 +442,27 @@ export default function LandingPage() {
         </section>
 
         {/* ── PRICING ───────────────────────────────────────────────────── */}
-        <section id="pricing" className="py-28 px-6" style={{ background: 'rgba(0,255,127,0.02)' }}>
+        <section id="pricing" className="py-28 px-6" style={{ background: 'rgba(124,58,237,0.02)' }}>
           <div className="mx-auto max-w-5xl">
             <FadeSection className="text-center mb-16">
-              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#00FF7F' }}>Pricing</span>
-              <h2 className="mt-3 text-4xl font-bold">Simple Pricing</h2>
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Pricing</span>
+              <h2 className="mt-3 text-4xl font-bold uppercase">Simple Pricing</h2>
               <p className="mt-3 text-sm" style={{ color: '#888888' }}>No hidden fees. Cancel anytime.</p>
             </FadeSection>
 
             {/* 99p Trial — full-width banner */}
             <FadeSection delay={0} className="mb-6">
-              <div className="relative overflow-hidden rounded-2xl p-[1px]" style={{ background: 'linear-gradient(135deg, #00FF7F, rgba(0,255,127,0.3))' }}>
-                <div className="rounded-2xl px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6" style={{ background: '#0e1a0e' }}>
-                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at left, #00FF7F, transparent 60%)' }} />
+              <div className="relative overflow-hidden rounded-2xl p-[1px]" style={{ background: 'linear-gradient(135deg, #7C3AED, rgba(124,58,237,0.3))' }}>
+                <div className="rounded-2xl px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6" style={{ background: '#1a1025' }}>
+                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at left, #7C3AED, transparent 60%)' }} />
                   <div className="relative">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest animate-pulse" style={{ background: '#00FF7F', color: '#000' }}>
+                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest animate-pulse" style={{ background: '#7C3AED', color: '#000' }}>
                         Limited Offer
                       </span>
-                      <span className="text-xs font-semibold" style={{ color: '#00FF7F' }}>3 Days Only</span>
+                      <span className="text-xs font-semibold" style={{ color: '#7C3AED' }}>3 Days Only</span>
                     </div>
-                    <h3 className="text-2xl font-extrabold text-white">Try For $0.99</h3>
+                    <h3 className="text-2xl font-extrabold text-white uppercase">Try For $0.99</h3>
                     <p className="mt-1 text-sm" style={{ color: '#aaaaaa' }}>
                       20 prompts/day · 2 avatars · Auto-renews unless cancelled
                     </p>
@@ -432,8 +474,8 @@ export default function LandingPage() {
                     </div>
                     <Link
                       href="/upgrade"
-                      className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(0,255,127,0.4)] whitespace-nowrap"
-                      style={{ background: '#00FF7F', color: '#000000' }}
+                      className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] whitespace-nowrap"
+                      style={{ background: '#7C3AED', color: '#000000' }}
                     >
                       Start Trial — $0.99
                     </Link>
@@ -448,16 +490,16 @@ export default function LandingPage() {
               {/* Starter Pack */}
               <FadeSection delay={80}>
                 <div className="relative rounded-2xl border border-white/[0.07] p-8 h-full flex flex-col" style={{ background: '#111118' }}>
-                  <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'rgba(0,255,127,0.15)', color: '#00FF7F', border: '1px solid rgba(0,255,127,0.3)' }}>
+                  <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'rgba(124,58,237,0.15)', color: '#7C3AED', border: '1px solid rgba(124,58,237,0.3)' }}>
                     Save 40%
                   </span>
                   <div className="mb-6 mt-1">
-                    <h3 className="text-lg font-bold mb-2">Starter Pack</h3>
+                    <h3 className="text-lg font-bold mb-2 uppercase">Starter Pack</h3>
                     <div className="flex items-baseline gap-1">
                       <span className="text-4xl font-extrabold text-white">$5.99</span>
                       <span className="text-sm" style={{ color: '#888' }}>/week</span>
                     </div>
-                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>$9.99 → $5.99 · Cancel anytime</span>
+                    <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>$9.99 → $5.99 · Cancel anytime</span>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
                     {['60 prompts per week', '3 avatars included', '3 character profiles', 'Cancel anytime'].map((f) => (
@@ -479,7 +521,7 @@ export default function LandingPage() {
               <FadeSection delay={160}>
                 <div className="rounded-2xl border border-white/[0.07] p-8 h-full flex flex-col" style={{ background: '#111118' }}>
                   <div className="mb-6">
-                    <h3 className="text-lg font-bold mb-2">Weekly Unlimited</h3>
+                    <h3 className="text-lg font-bold mb-2 uppercase">Weekly Unlimited</h3>
                     <div className="flex items-baseline gap-1">
                       <span className="text-4xl font-extrabold text-white">$15.99</span>
                       <span className="text-sm" style={{ color: '#888' }}>/week</span>
@@ -503,20 +545,20 @@ export default function LandingPage() {
 
               {/* Monthly Unlimited — Best Value */}
               <FadeSection delay={240}>
-                <div className="relative rounded-2xl p-[1px] h-full" style={{ background: 'linear-gradient(135deg, #00FF7F 0%, rgba(0,255,127,0.2) 100%)' }}>
+                <div className="relative rounded-2xl p-[1px] h-full" style={{ background: 'linear-gradient(135deg, #7C3AED 0%, rgba(124,58,237,0.2) 100%)' }}>
                   <div className="rounded-2xl p-8 h-full flex flex-col" style={{ background: '#111118' }}>
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest whitespace-nowrap" style={{ background: '#00FF7F', color: '#000000' }}>
+                      <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest whitespace-nowrap" style={{ background: '#7C3AED', color: '#000000' }}>
                         Best Value
                       </span>
                     </div>
                     <div className="mb-6 mt-2">
-                      <h3 className="text-lg font-bold mb-2">Monthly Unlimited</h3>
+                      <h3 className="text-lg font-bold mb-2 uppercase">Monthly Unlimited</h3>
                       <div className="flex items-baseline gap-1">
                         <span className="text-4xl font-extrabold text-white">$29.99</span>
                         <span className="text-sm" style={{ color: '#888' }}>/month</span>
                       </div>
-                      <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#00FF7F' }}>Save $34 vs weekly plan</span>
+                      <span className="mt-1 inline-block text-xs font-semibold" style={{ color: '#7C3AED' }}>Save $34 vs weekly plan</span>
                     </div>
                     <ul className="space-y-3 flex-1 mb-8">
                       {['Unlimited prompts', 'All 4 avatars', 'Cancel anytime'].map((f) => (
@@ -527,8 +569,8 @@ export default function LandingPage() {
                     </ul>
                     <Link
                       href="/upgrade"
-                      className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(0,255,127,0.3)]"
-                      style={{ background: '#00FF7F', color: '#000000' }}
+                      className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
+                      style={{ background: '#7C3AED', color: '#000000' }}
                     >
                       Get Monthly
                     </Link>
@@ -543,21 +585,21 @@ export default function LandingPage() {
         <section className="py-28 px-6">
           <div className="mx-auto max-w-3xl">
             <FadeSection>
-              <div className="relative overflow-hidden rounded-3xl border border-[#00FF7F]/20 p-12 text-center" style={{ background: '#111118' }}>
+              <div className="relative overflow-hidden rounded-3xl border border-[#7C3AED]/20 p-12 text-center" style={{ background: '#111118' }}>
                 {/* Glow */}
-                <div className="pointer-events-none absolute inset-0 opacity-20 blur-[80px]" style={{ background: 'radial-gradient(ellipse at center, #00FF7F 0%, transparent 70%)' }} />
+                <div className="pointer-events-none absolute inset-0 opacity-20 blur-[80px]" style={{ background: 'radial-gradient(ellipse at center, #7C3AED 0%, transparent 70%)' }} />
                 <div className="relative">
-                  <h2 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+                  <h2 className="text-4xl md:text-5xl font-extrabold leading-tight mb-4 uppercase">
                     Stop overthinking.<br />
-                    <span style={{ color: '#00FF7F' }}>Start charming.</span>
+                    <span style={{ color: '#7C3AED' }}>Start charming.</span>
                   </h2>
                   <p className="mb-10 text-base" style={{ color: '#888888' }}>
                     Join thousands of men using CharmIQ to have better conversations.
                   </p>
                   <Link
                     href="/login"
-                    className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(0,255,127,0.4)]"
-                    style={{ background: '#00FF7F', color: '#000000' }}
+                    className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
+                    style={{ background: '#7C3AED', color: '#000000' }}
                   >
                     Get Started Free
                   </Link>
@@ -573,7 +615,7 @@ export default function LandingPage() {
         {/* ── FOOTER ────────────────────────────────────────────────────── */}
         <footer className="border-t border-white/[0.06] px-6 py-10">
           <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-6">
-            <span className="text-lg font-bold" style={{ color: '#00FF7F' }}>CharmIQ</span>
+            <span className="text-lg font-bold" style={{ color: '#7C3AED' }}>CharmIQ</span>
             <div className="flex items-center gap-6 text-sm" style={{ color: '#888888' }}>
               <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
               <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
