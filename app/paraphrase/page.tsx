@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -48,9 +49,11 @@ export default function ParaphrasePage() {
   }, [refreshUsage]);
 
   const eu = overrideUsage(usage);
+  const atLimit = Boolean(eu && !eu.unlimited && eu.allowed === false);
 
   async function generate(seed = 0) {
     if (!text.trim()) { toast.error('Paste a message first.'); return; }
+    if (atLimit) { setPaywall(true); return; }
     setLoading(true);
     setResults([]);
     setCopied(null);
@@ -63,6 +66,7 @@ export default function ParaphrasePage() {
       const data = (await res.json()) as { results?: string[]; error?: string; code?: string };
       if (res.status === 402 || data.code === 'PAYWALL') {
         setPaywall(true);
+        void refreshUsage();
         return;
       }
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
@@ -113,6 +117,21 @@ export default function ParaphrasePage() {
           </div>
           <PromptCounter usage={eu} />
         </div>
+
+        {/* Out-of-credits banner */}
+        {atLimit ? (
+          <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-white">You&apos;ve run out of responses today</p>
+                <p className="mt-0.5 text-xs text-subtext">Upgrade to keep rewriting messages.</p>
+              </div>
+              <Link href="/upgrade" className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400">
+                Upgrade Now
+              </Link>
+            </div>
+          </div>
+        ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Text input */}
@@ -192,10 +211,10 @@ export default function ParaphrasePage() {
           {/* Submit */}
           <button
             type="submit"
-            disabled={loading || !text.trim()}
+            disabled={loading || !text.trim() || atLimit}
             className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
           >
-            {loading ? 'Rewriting…' : 'Rewrite Message ✨'}
+            {atLimit ? 'Out of prompts — Upgrade' : loading ? 'Rewriting…' : 'Rewrite Message ✨'}
           </button>
         </form>
 
@@ -223,7 +242,7 @@ export default function ParaphrasePage() {
             <button
               type="button"
               onClick={tryAgain}
-              disabled={loading}
+              disabled={loading || atLimit}
               className="mt-1 w-full rounded-xl border border-white/[0.08] bg-card py-3 text-sm font-semibold text-subtext transition hover:border-violet/30 hover:text-white disabled:opacity-50"
             >
               {loading ? 'Rewriting…' : 'Try Again →'}

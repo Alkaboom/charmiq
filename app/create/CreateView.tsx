@@ -14,6 +14,7 @@ import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-js
 import { charEmojiStorageKey, DEFAULT_CHAR_EMOJI } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import { isMissingColumnError } from '@/lib/supabase/schema-errors';
+import type { UsageCheckResult } from '@/lib/usage';
 
 const MIN = 1;
 const MAX = 20;
@@ -48,6 +49,7 @@ export default function CreateView() {
   const [chatLog, setChatLog] = useState('');
   const [trainingMode, setTrainingMode] = useState<'screenshots' | 'chatlog'>('screenshots');
   const [limitError, setLimitError] = useState<{ plan: string; limit: number } | null>(null);
+  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -55,6 +57,25 @@ export default function CreateView() {
       setUserId(user?.id ?? null);
     })();
   }, [supabase]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch('/api/usage');
+        if (res.ok) setUsage((await res.json()) as UsageCheckResult);
+      } catch { /* */ }
+    })();
+  }, []);
+
+  // Block free users (characterLimit === 0) from creating profiles.
+  const blockedFromCreating = Boolean(
+    usage &&
+      !usage.isAdmin &&
+      usage.characterLimit !== null &&
+      usage.characterLimit !== undefined &&
+      usage.characterLimit <= 0
+  );
+  const planLabel = usage?.plan ? String(usage.plan) : 'free';
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
@@ -171,6 +192,12 @@ export default function CreateView() {
   );
 
   async function submitStep1() {
+    // Block free users up-front — don't let them waste effort on the form.
+    if (blockedFromCreating) {
+      setLimitError({ plan: planLabel, limit: 0 });
+      return;
+    }
+
     // JS-only validation — never relies on native browser form validation
     let valid = true;
     setNameError(null);
@@ -303,6 +330,21 @@ export default function CreateView() {
         <div key="create-form-step1" className={step === 1 ? 'mt-8 space-y-5' : 'hidden'}>
           <h1 className="text-2xl font-bold text-white">Create Profile</h1>
 
+          {/* Out-of-plan banner for free users */}
+          {blockedFromCreating ? (
+            <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-white">Subscription required</p>
+                  <p className="mt-0.5 text-xs text-subtext">Free accounts can&apos;t create profiles. Upgrade to start training.</p>
+                </div>
+                <Link href="/upgrade" className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400">
+                  Upgrade Now
+                </Link>
+              </div>
+            </div>
+          ) : null}
+
           {/* Name + Emoji */}
           <div>
             <label className="text-xs font-medium text-subtext">Name</label>
@@ -428,9 +470,10 @@ export default function CreateView() {
           <button
             type="button"
             onClick={() => void submitStep1()}
-            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow"
+            disabled={blockedFromCreating}
+            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
           >
-            Continue
+            {blockedFromCreating ? 'Upgrade required' : 'Continue'}
           </button>
         </div>
 
@@ -538,12 +581,18 @@ export default function CreateView() {
         >
           <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
             <h2 className="text-lg font-semibold text-white">
-              Character limit reached
+              {limitError.limit === 0 ? 'Subscription required' : 'Character limit reached'}
             </h2>
             <p className="mt-2 text-sm text-subtext">
-              You&apos;ve reached your character limit on the{' '}
-              <span className="font-semibold text-white capitalize">{limitError.plan}</span> plan.
-              Upgrade to add more characters.
+              {limitError.limit === 0 ? (
+                <>Free accounts can&apos;t create profiles. Upgrade to a paid plan to start building.</>
+              ) : (
+                <>
+                  You&apos;ve reached your character limit on the{' '}
+                  <span className="font-semibold text-white capitalize">{limitError.plan}</span> plan.
+                  Upgrade to add more characters.
+                </>
+              )}
             </p>
             <div className="mt-6 flex flex-col gap-2">
               <Link
