@@ -145,11 +145,11 @@ function WelcomeInner() {
             disabled={starting}
             className="mt-5 flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#F5B5FF] via-[#D7BDFF] to-[#B8C0FF] py-4 text-sm font-bold text-black shadow-[0_10px_40px_rgba(200,170,255,0.35)] transition active:scale-[0.99] disabled:opacity-60"
           >
-            {starting ? 'Opening checkout…' : 'Unlock Free Trial'}
+            {starting ? 'Opening checkout…' : 'Start now'}
           </button>
 
           <p className="mt-4 text-center text-[12px] text-subtext">
-            3-day risk-free trial then $5.99/week
+            3-day trial, then $5.99/week
           </p>
         </div>
       </div>

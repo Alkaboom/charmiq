@@ -100,7 +100,7 @@ export default function TermsPage() {
           <Section title="4. Subscriptions and payments">
             <ul className="ml-5 list-disc space-y-2">
               <li>
-                <span className="text-white">Free tier:</span> 3 responses per day at no cost.
+                <span className="text-white">Starter tier:</span> 3 responses per day at no cost.
               </li>
               <li>
                 <span className="text-white">Paid plans</span> give you higher or unlimited usage.

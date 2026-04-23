@@ -228,7 +228,7 @@ export default function SubscribePage() {
             All subscriptions can be cancelled in one click — no calls, no forms. After cancelling,
             you keep access until the end of the period you&rsquo;ve already paid for, and we
             don&rsquo;t bill you again. <span className="text-white">All purchases are final and we
-            do not issue refunds</span>, but cancellation is always free and instant.
+            do not issue refunds</span>, but cancellation is always instant, at no extra charge.
           </p>
           <button
             type="button"

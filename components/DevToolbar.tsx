@@ -5,7 +5,7 @@ import type { PlanTier } from '@/constants/plans';
 import { useDevPreview } from './DevPreviewProvider';
 
 const TIERS: { plan: PlanTier; label: string }[] = [
-  { plan: 'free', label: 'Free' },
+  { plan: 'free', label: 'Starter' },
   { plan: 'pro', label: 'Pro' },
   { plan: 'elite', label: 'Elite' },
 ];
@@ -53,7 +53,7 @@ export function DevBanner() {
 
   if (!isDevMode || !previewPlan) return null;
 
-  const planName = previewPlan === 'elite' ? 'Elite' : previewPlan === 'pro' ? 'Pro' : 'Free';
+  const planName = previewPlan === 'elite' ? 'Elite' : previewPlan === 'pro' ? 'Pro' : 'Starter';
 
   return (
     <div className="sticky top-0 z-[90] flex items-center justify-center bg-amber-500/10 px-4 py-1.5 backdrop-blur-sm">

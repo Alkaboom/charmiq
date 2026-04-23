@@ -156,7 +156,7 @@ export default function UpgradePage() {
               </div>
             </div>
             <ul className="space-y-2 mb-5">
-              {['300 prompts per week', 'All 4 avatars + latest model updates', 'Cancel anytime'].map((f) => (
+              {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>

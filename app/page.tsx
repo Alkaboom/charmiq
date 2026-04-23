@@ -20,7 +20,12 @@ function useFadeIn() {
           obs.disconnect();
         }
       },
-      { threshold: 0.12 },
+      {
+        /* Trigger a bit before the block fully enters, so motion reads while scrolling */
+        root: null,
+        rootMargin: '0px 0px 8% 0px',
+        threshold: 0.06,
+      },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -138,12 +143,14 @@ export default function LandingPage() {
       <style>{`
         .fade-in-section {
           opacity: 0;
-          transform: translateY(28px);
-          transition: opacity 0.65s ease, transform 0.65s ease;
+          transform: translate3d(0, 52px, 0);
+          will-change: transform, opacity;
+          transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .fade-in-visible {
           opacity: 1;
-          transform: translateY(0);
+          transform: translate3d(0, 0, 0);
+          will-change: auto;
         }
         html { scroll-behavior: smooth; }
       `}</style>
@@ -203,7 +210,7 @@ export default function LandingPage() {
           </FadeSection>
 
           <FadeSection delay={240}>
-            <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/login"
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
@@ -211,13 +218,6 @@ export default function LandingPage() {
               >
                 Start now
               </Link>
-              <a
-                href="#how-it-works"
-                className="rounded-full border border-white/15 px-8 py-4 text-sm font-semibold transition-all hover:border-white/30 hover:bg-white/5"
-                style={{ color: '#FFFFFF' }}
-              >
-                Try now
-              </a>
             </div>
           </FadeSection>
 
@@ -304,7 +304,7 @@ export default function LandingPage() {
                     title: 'RIZZ PARAPHRASER',
                     desc: 'Stop sounding boring. Type what you want to say, pick your avatar, and get it rewritten so it actually lands.',
                     delay: 300,
-                    cta: { href: '/paraphrase', label: 'Try It Free' },
+                    cta: { href: '/paraphrase', label: 'Try now' },
                   },
                   {
                     num: '05',
@@ -528,7 +528,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <ul className="space-y-3 flex-1 mb-8">
-                    {['300 prompts per week', 'All 4 avatars + latest model updates', 'Cancel anytime'].map((f) => (
+                    {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
                       <li key={f} className="flex items-center gap-2.5 text-sm" style={{ color: '#CCCCCC' }}>
                         <IconCheck />{f}
                       </li>
@@ -601,7 +601,7 @@ export default function LandingPage() {
                     className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
                     style={{ background: '#7C3AED', color: '#000000' }}
                   >
-                    Get Started Free
+                    Start now
                   </Link>
                 </div>
               </div>

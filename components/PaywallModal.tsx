@@ -14,12 +14,11 @@ export function PaywallModal({ open, onClose }: Props) {
       <button type="button" className="absolute inset-0 bg-black/70" aria-label="Close" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#0a0f0a] p-8">
         <h2 className="text-xl font-bold text-white">Upgrade to Premium</h2>
-        <p className="mt-2 text-sm text-subtext">You have used all free generations for today.</p>
+        <p className="mt-2 text-sm text-subtext">You have used today&apos;s included generations.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          {/* Free card */}
           <div className="rounded-2xl border border-white/10 bg-card p-4">
-            <p className="text-xs font-semibold text-subtext">Free</p>
+            <p className="text-xs font-semibold text-subtext">Starter</p>
             <p className="mt-1 text-2xl font-bold text-white">$0</p>
             <ul className="mt-4 space-y-2 text-xs text-subtext">
               <li>5 responses/day</li>

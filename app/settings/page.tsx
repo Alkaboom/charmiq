@@ -15,7 +15,7 @@ const ADMIN_EMAIL = 'redacted@example.invalid';
 function planLabel(plan: PlanTier) {
   if (plan === 'elite') return 'Elite';
   if (plan === 'pro') return 'Pro';
-  return 'Free';
+  return 'Starter';
 }
 
 function planBadgeClasses(plan: PlanTier) {
