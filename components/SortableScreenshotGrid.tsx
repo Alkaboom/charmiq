@@ -28,6 +28,8 @@ export type ScreenshotItem = { path: string; preview: string };
 type Props = {
   items: ScreenshotItem[];
   onReorder: (items: ScreenshotItem[]) => void;
+  /** Optional: remove a screenshot (DB + storage handled by parent). */
+  onRemove?: (index: number) => void;
 };
 
 function DragHandleIcon() {
@@ -53,10 +55,12 @@ function SortableThumbnail({
   item,
   index,
   onImageClick,
+  onRemove,
 }: {
   item: ScreenshotItem;
   index: number;
   onImageClick: (index: number) => void;
+  onRemove?: (index: number) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.path,
@@ -92,6 +96,22 @@ function SortableThumbnail({
           />
         </button>
       ) : null}
+      {onRemove ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onRemove(index);
+          }}
+          className="absolute right-1 top-1 z-[4] flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white shadow-md transition hover:border-red-400/60 hover:bg-red-500/30 hover:text-red-200"
+          aria-label={`Remove screenshot ${index + 1}`}
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      ) : null}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex justify-center bg-gradient-to-b from-black/60 to-transparent p-1.5">
         <button
           type="button"
@@ -107,7 +127,7 @@ function SortableThumbnail({
   );
 }
 
-export function SortableScreenshotGrid({ items, onReorder }: Props) {
+export function SortableScreenshotGrid({ items, onReorder, onRemove }: Props) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const sensors = useSensors(
@@ -162,13 +182,14 @@ export function SortableScreenshotGrid({ items, onReorder }: Props) {
                 item={item}
                 index={index}
                 onImageClick={setLightboxIndex}
+                onRemove={onRemove}
               />
             ))}
           </div>
         </SortableContext>
       </DndContext>
       <p className="mt-4 text-center text-xs text-subtext">
-        Tap an image to zoom · Drag the handle to arrange in conversation order — oldest first
+        Tap an image to zoom · Use × to remove a shot · Drag the handle to arrange in conversation order — oldest first
       </p>
     </div>
   );

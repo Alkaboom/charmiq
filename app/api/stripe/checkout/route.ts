@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import type Stripe from 'stripe';
+import Stripe from 'stripe';
+import type { Stripe as StripeType } from 'stripe';
 
 import { createClient } from '@/lib/supabase/server';
-import { getStripe, type CheckoutPlanId, STRIPE_PRICE } from '@/lib/stripe';
+import { type CheckoutPlanId, STRIPE_PRICE } from '@/lib/stripe';
 
 export const runtime = 'nodejs';
 
@@ -18,6 +19,18 @@ function appUrl(request: Request): string {
 }
 
 export async function POST(request: Request) {
+  type Body = { plan?: string; userId?: string; userEmail?: string };
+  let plan: string | undefined;
+  let body: Body;
+  try {
+    body = (await request.json()) as Body;
+    plan = body.plan;
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  }
+
+  console.log('Checkout route hit, plan:', plan);
+
   const supabase = createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
@@ -25,18 +38,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'You must be logged in to subscribe.' }, { status: 401 });
   }
 
-  const body = (await request.json()) as {
-    plan?: string;
-    userId?: string;
-    userEmail?: string;
-  };
-
   if (body.userId && body.userId !== user.id) {
     return NextResponse.json({ error: 'Session mismatch.' }, { status: 403 });
   }
 
-  const plan = body.plan as CheckoutPlanId;
-  if (!plan || !VALID.includes(plan)) {
+  const planId = plan as CheckoutPlanId;
+  if (!plan || !VALID.includes(planId)) {
     return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
   }
 
@@ -45,16 +52,16 @@ export async function POST(request: Request) {
   const pricePro = STRIPE_PRICE.pro;
   const priceElite = STRIPE_PRICE.elite;
 
-  if (plan === 'trial' && !priceTrial) {
+  if (planId === 'trial' && !priceTrial) {
     return NextResponse.json({ error: 'STRIPE_PRICE_TRIAL is not configured.' }, { status: 500 });
   }
-  if (plan === 'starter' && !priceStarter) {
+  if (planId === 'starter' && !priceStarter) {
     return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
   }
-  if (plan === 'pro' && !pricePro) {
+  if (planId === 'pro' && !pricePro) {
     return NextResponse.json({ error: 'STRIPE_PRICE_PRO is not configured.' }, { status: 500 });
   }
-  if (plan === 'elite' && !priceElite) {
+  if (planId === 'elite' && !priceElite) {
     return NextResponse.json({ error: 'STRIPE_PRICE_ELITE is not configured.' }, { status: 500 });
   }
 
@@ -64,15 +71,24 @@ export async function POST(request: Request) {
   const userEmail = user.email;
   const userId = user.id;
 
-  const stripe = getStripe();
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    console.error('[Stripe checkout] STRIPE_SECRET_KEY is not set');
+    return NextResponse.json(
+      { error: 'Payment system is not configured. STRIPE_SECRET_KEY is missing.' },
+      { status: 500 }
+    );
+  }
 
-  const meta = (p: string): Stripe.MetadataParam => ({
+  const stripe = new Stripe(key, { typescript: true });
+
+  const meta = (p: string): StripeType.MetadataParam => ({
     user_id: userId,
     plan: p,
   });
 
   try {
-    if (plan === 'trial' && priceStarter && priceTrial) {
+    if (planId === 'trial' && priceStarter && priceTrial) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
@@ -104,7 +120,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: session.url });
     }
 
-    if (plan === 'starter' && priceStarter) {
+    if (planId === 'starter' && priceStarter) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
@@ -124,7 +140,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: session.url });
     }
 
-    if (plan === 'pro' && pricePro) {
+    if (planId === 'pro' && pricePro) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
@@ -144,7 +160,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: session.url });
     }
 
-    if (plan === 'elite' && priceElite) {
+    if (planId === 'elite' && priceElite) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],

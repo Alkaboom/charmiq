@@ -138,6 +138,37 @@ export default function CreateView() {
     [persistSortOrder]
   );
 
+  const removeFileAt = useCallback(
+    async (index: number) => {
+      if (!characterId) return;
+      const item = files[index];
+      if (!item) return;
+      const { data: { user }, error: authErr } = await supabase.auth.getUser();
+      if (authErr || !user) {
+        toast.error('You must be signed in.');
+        return;
+      }
+      const { error: dbErr } = await supabase
+        .from('training_screenshots')
+        .delete()
+        .eq('character_id', characterId)
+        .eq('image_url', item.path);
+      if (dbErr) {
+        toast.error(dbErr.message);
+        return;
+      }
+      const { error: stErr } = await supabase.storage.from('training').remove([item.path]);
+      if (stErr) {
+        toast.error(stErr.message);
+        return;
+      }
+      const next = files.filter((_, i) => i !== index);
+      setFiles(next);
+      void persistSortOrder(next);
+    },
+    [characterId, files, supabase, persistSortOrder]
+  );
+
   async function submitStep1() {
     // JS-only validation — never relies on native browser form validation
     let valid = true;
@@ -448,7 +479,7 @@ export default function CreateView() {
             <p className="text-sm text-subtext">Upload {MIN}–{MAX} screenshots of past chats.</p>
             {!userId ? <p className="mt-2 text-xs text-amber-200/90">Loading session...</p> : null}
             <UploadZone min={MIN} max={MAX} count={files.length} onFilesAdded={addFiles} disabled={!userId || !characterId} />
-            <SortableScreenshotGrid items={files} onReorder={handleReorder} />
+            <SortableScreenshotGrid items={files} onReorder={handleReorder} onRemove={removeFileAt} />
           </div>
 
           {/* Chat log mode — always in DOM, shown/hidden via class */}
