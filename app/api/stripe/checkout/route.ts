@@ -87,8 +87,12 @@ export async function POST(request: Request) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
-        allow_promotion_codes: true,
-        line_items: [{ price: priceStarter, quantity: 1 }],
+        line_items: [
+          {
+            price: priceStarter,
+            quantity: 1,
+          },
+        ],
         subscription_data: {
           trial_period_days: 3,
           trial_settings: {
@@ -101,6 +105,12 @@ export async function POST(request: Request) {
             plan: 'starter',
           },
         },
+        add_invoice_items: [
+          {
+            price: process.env.STRIPE_PRICE_TRIAL_ONETIME,
+            quantity: 1,
+          },
+        ],
         payment_method_collection: 'always',
         customer_email: userEmail,
         success_url: successUrl,
