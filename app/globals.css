@@ -81,3 +81,49 @@ body {
 .animate-slide-up {
   animation: slide-up 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Tension slider */
+.tension-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #7C3AED 0%,
+    #7C3AED calc((var(--val, 1) - 1) / 2 * 100%),
+    rgba(255,255,255,0.08) calc((var(--val, 1) - 1) / 2 * 100%),
+    rgba(255,255,255,0.08) 100%
+  );
+  outline: none;
+}
+.tension-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #7C3AED;
+  box-shadow: 0 0 10px rgba(124,58,237,0.5);
+  cursor: pointer;
+  border: 2px solid #1a1025;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.tension-slider::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+  box-shadow: 0 0 16px rgba(124,58,237,0.7);
+}
+.tension-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #7C3AED;
+  box-shadow: 0 0 10px rgba(124,58,237,0.5);
+  cursor: pointer;
+  border: 2px solid #1a1025;
+}
+.tension-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.08);
+}

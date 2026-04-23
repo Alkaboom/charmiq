@@ -128,29 +128,35 @@ export default function ParaphrasePage() {
             </div>
           </div>
 
-          {/* Tension Level */}
+          {/* Tension Level slider */}
           <div>
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-subtext">
-              Tension Level
-            </label>
-            <div className="flex gap-2">
-              {TENSION_LEVELS.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => setIntensity(t.value)}
-                  className={`flex-1 rounded-xl border px-2 py-2.5 text-center transition ${
-                    intensity === t.value
-                      ? 'border-violet bg-[#1a1025]'
-                      : 'border-white/[0.08] bg-card hover:border-violet/30'
-                  }`}
-                >
-                  <p className={`text-xs font-semibold ${intensity === t.value ? 'text-violet' : 'text-white'}`}>
+            <div className="mb-3 flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-subtext">
+                Tension Level
+              </label>
+              <span className="text-xs font-semibold text-violet">
+                {TENSION_LEVELS[intensity - 1].label}
+                <span className="ml-1 font-normal text-subtext">— {TENSION_LEVELS[intensity - 1].desc}</span>
+              </span>
+            </div>
+            <div className="relative px-1">
+              <input
+                type="range"
+                min={1}
+                max={3}
+                step={1}
+                value={intensity}
+                onChange={(e) => setIntensity(Number(e.target.value) as TensionLevel)}
+                className="tension-slider w-full cursor-pointer appearance-none"
+                style={{ '--val': intensity } as React.CSSProperties}
+              />
+              <div className="mt-2 flex justify-between px-0.5">
+                {TENSION_LEVELS.map((t) => (
+                  <span key={t.value} className={`text-[10px] ${intensity === t.value ? 'text-violet font-semibold' : 'text-subtext'}`}>
                     {t.label}
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-subtext">{t.desc}</p>
-                </button>
-              ))}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 

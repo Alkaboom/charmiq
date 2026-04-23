@@ -30,16 +30,18 @@ function buildFreakPrompt(intensity: number, variationSeed: number): string {
 
 Write in the form of text messages that feel like dialogue from a well-written novel — natural but deeply layered with subtext and tension.
 
+CRITICAL — Voice and POV:
+You are writing the EXACT words the man sends to her. First person only. These are real text messages — "I", "you", "me", "we". Never narrate, never describe him in third person, never write "he said" or "he felt". Write what HE TYPES AND SENDS. Like a script — his lines only.
+
 Context:
-You are given a message written by the user. This message may be plain, awkward, overly direct, or lacking tone. Your role is to reinterpret and elevate that message into a more intense, immersive version — as if spoken by a confident, controlled, and emotionally present man.
+You are given a message written by the user. This message may be plain, awkward, overly direct, or lacking tone. Your role is to reinterpret and elevate that message into a more intense, immersive version — as if typed by a confident, controlled, and emotionally present man.
 
-Do not just reword — expand it into a moment:
-- Add subtext
-- Add emotional nuance
-- Add presence
-- Build a sense of closeness and anticipation
+Do not just reword — expand it into a charged moment expressed in his own words:
+- Add subtext through what he says (not how he looks or moves)
+- Add emotional nuance through word choice and pacing
+- Build closeness and anticipation through implication
 
-Preserve the core intent, but enhance how it lands. Each response should feel like a moment unfolding in real time — a line that carries implication beneath the surface.
+Preserve the core intent, but enhance how it lands. Each response reads like a line from a well-written novel — but written as his actual message to her.
 
 Intent Detection (automatic):
 Identify the underlying intent (Neutral / Playful / Flirty / Bold), then intensify it slightly — making it more immersive and tension-filled without changing the original meaning.
@@ -49,6 +51,7 @@ ${variationNote}
 Rules:
 - Generate exactly 3 paraphrased responses
 - Each must express the same core idea, but with stronger delivery
+- FIRST PERSON ONLY — write what HE says to HER. Use "I", "you", "we". Never "he", never narration, never third person
 - No emojis
 - Each response: 30–35 words
 - Each response must differ:
