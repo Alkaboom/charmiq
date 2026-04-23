@@ -46,15 +46,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
   }
 
-  const priceTrial = STRIPE_PRICE.trial;
   const priceStarter = STRIPE_PRICE.starter;
   const pricePro = STRIPE_PRICE.pro;
   const priceElite = STRIPE_PRICE.elite;
 
-  if (planId === 'trial' && !priceTrial) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_TRIAL is not configured.' }, { status: 500 });
-  }
-  if (planId === 'starter' && !priceStarter) {
+  if ((planId === 'trial' || planId === 'starter') && !priceStarter) {
     return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
   }
   if (planId === 'pro' && !pricePro) {
@@ -87,23 +83,31 @@ export async function POST(request: Request) {
   });
 
   try {
-    if (planId === 'trial' && priceTrial) {
-      /* Simple recurring 99p subscription using STRIPE_PRICE_TRIAL.
-         Set this price up in Stripe Dashboard as: recurring, £0.99, billing every 3 days.
-         No add_invoice_items or trial_period_days needed — Stripe handles the cadence. */
+    if (planId === 'trial' && priceStarter) {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         payment_method_types: ['card'],
-        line_items: [{ price: priceTrial, quantity: 1 }],
+        line_items: [{ price: priceStarter, quantity: 1 }],
+        subscription_data: {
+          trial_period_days: 3,
+          trial_settings: {
+            end_behavior: {
+              missing_payment_method: 'cancel',
+            },
+          },
+          metadata: {
+            userId: userId,
+            plan: 'starter',
+          },
+        },
         payment_method_collection: 'always',
         customer_email: userEmail,
-        client_reference_id: userId,
-        subscription_data: {
-          metadata: { user_id: userId, plan: 'trial' },
-        },
         success_url: successUrl,
         cancel_url: cancelUrl,
-        metadata: meta('trial'),
+        metadata: {
+          userId: userId,
+          plan: 'trial',
+        },
       });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });

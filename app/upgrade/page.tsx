@@ -88,12 +88,12 @@ function UpgradeContent() {
             <span className="text-accent">Don&apos;t leave her waiting.</span>
           </h1>
           <p className="mt-3 text-sm text-subtext">
-            Try CharmIQ for just $0.99 — 3 days full access.
+            £0.00 for 3 days, then £5.99/week. Card required. Cancel before day 4 to pay nothing.
           </p>
         </div>
 
         <div className="mt-10 space-y-4">
-          {/* 99p Trial */}
+          {/* 3-day free trial */}
           <div
             className={`relative overflow-hidden rounded-2xl p-[1px] transition-shadow ${selected === 'trial' ? 'ring-2 ring-violet/60' : ''}`}
             style={{ background: 'linear-gradient(135deg, #00FF7F, rgba(0,255,127,0.25))' }}
@@ -106,15 +106,18 @@ function UpgradeContent() {
                     <span className="mb-1 inline-flex animate-pulse items-center rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
                       Limited — 3 Days Only
                     </span>
-                    <h2 className="text-xl font-extrabold text-white">Try For $0.99</h2>
+                    <h2 className="text-xl font-extrabold text-white">3-Day Free Trial</h2>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-3xl font-extrabold text-white">$0.99</div>
+                    <div className="text-3xl font-extrabold text-white">£0.00</div>
                     <div className="text-xs text-subtext">for 3 days</div>
                   </div>
                 </div>
+                <p className="mb-5 text-sm text-subtext">
+                  Then £5.99/week. Card required. Cancel anytime before day 4.
+                </p>
                 <ul className="mb-5 space-y-2">
-                  {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews unless cancelled'].map((f) => (
+                  {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
                     <li key={f} className="flex items-center gap-2.5 text-sm text-white/80">
                       <IconCheck />{f}
                     </li>
@@ -126,9 +129,9 @@ function UpgradeContent() {
                   onClick={() => void checkout('trial')}
                   className="w-full rounded-full bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
                 >
-                  {loading === 'trial' ? 'Redirecting...' : 'Start 3-Day Trial — $0.99'}
+                  {loading === 'trial' ? 'Redirecting...' : 'Start Free Trial'}
                 </button>
-                <p className="mt-2.5 text-center text-xs text-subtext/60">Cancel before 3 days to avoid renewal</p>
+                <p className="mt-2.5 text-center text-xs text-subtext/60">Cancel before day 4 to pay nothing</p>
               </div>
             </div>
           </div>
