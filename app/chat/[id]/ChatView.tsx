@@ -9,6 +9,7 @@ import { QuickAvatarDock } from '@/components/QuickAvatarDock';
 import { ConversationHistory, type HistoryMessage } from '@/components/ConversationHistory';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import { PaywallModal } from '@/components/PaywallModal';
+import { PromptCounter } from '@/components/PromptCounter';
 import { ResponseCard } from '@/components/ResponseCard';
 import type { AvatarId } from '@/constants/avatars';
 import { isAvatarId } from '@/constants/avatars';
@@ -431,23 +432,7 @@ export default function ChatView() {
             <p className="text-sm font-semibold text-white">{character.name}</p>
             <p className="text-[10px] text-subtext">{character.platform}</p>
           </div>
-          {eu ? (
-            isUnlimited ? (
-              <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-accent">Unlimited</span>
-            ) : atLimit ? (
-              <Link href="/upgrade" className="rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-semibold text-red-400 transition hover:bg-red-500/25">
-                0 left — Upgrade
-              </Link>
-            ) : (
-              <span className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                remaining <= 1 ? 'bg-red-500/10 text-red-400'
-                : remaining <= 2 ? 'bg-amber-500/10 text-amber-400'
-                : 'bg-white/5 text-subtext'
-              }`}>
-                {remaining} of {eu.dailyLimit} left
-              </span>
-            )
-          ) : null}
+          <PromptCounter usage={eu} />
         </div>
       </header>
 
