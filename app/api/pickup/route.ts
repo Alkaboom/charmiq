@@ -131,34 +131,35 @@ function parseABCJson(raw: string): { a: string; b: string; c: string } | null {
 
 /* ─── Route handler ───────────────────────────────────────────────── */
 export async function POST(request: Request) {
-  const supabase = createClient();
-  const { data: { user }, error: authErr } = await supabase.auth.getUser();
-  if (authErr || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  try {
+    const supabase = createClient();
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
-  const body = (await request.json()) as {
-    images?: { base64: string; mediaType: string }[];
-    contentType?: string;
-    detailOverride?: string;
-    variationSeed?: number;
-  };
+    const body = (await request.json()) as {
+      images?: { base64: string; mediaType: string }[];
+      contentType?: string;
+      detailOverride?: string;
+      variationSeed?: number;
+    };
 
-  const images = body.images ?? [];
-  if (images.length === 0) {
-    return NextResponse.json({ error: 'At least one image is required' }, { status: 400 });
-  }
+    const images = body.images ?? [];
+    if (images.length === 0) {
+      return NextResponse.json({ error: 'At least one image is required' }, { status: 400 });
+    }
 
-  const usage = await checkDailyResponseUsage(user.id, user.email);
-  if (!usage.allowed) {
-    return NextResponse.json(
-      { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
-      { status: 402 },
-    );
-  }
+    const usage = await checkDailyResponseUsage(user.id, user.email);
+    if (!usage.allowed) {
+      return NextResponse.json(
+        { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
+        { status: 402 },
+      );
+    }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
   const systemPrompt = buildPrompt(
     body.contentType ?? 'photo',
@@ -215,11 +216,16 @@ export async function POST(request: Request) {
   }
   if (lines.length === 3) return NextResponse.json({ lines });
 
-  // Last resort: split by newline
-  const fallback = raw
-    .split('\n')
-    .map((l) => l.replace(/^[ABC]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
-    .filter(Boolean)
-    .slice(0, 3);
-  return NextResponse.json({ lines: fallback });
+    // Last resort: split by newline
+    const fallback = raw
+      .split('\n')
+      .map((l) => l.replace(/^[ABC]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    return NextResponse.json({ lines: fallback });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Something went wrong';
+    console.error('[pickup] Error:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

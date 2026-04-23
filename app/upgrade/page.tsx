@@ -134,12 +134,8 @@ function UpgradeContent() {
   );
 
   const handleBackClick = useCallback(() => {
-    if (!sessionUser) {
-      router.push('/');
-      return;
-    }
     router.push('/dashboard');
-  }, [router, sessionUser]);
+  }, [router]);
 
   const confirmUpgradeCancel = useCallback(async () => {
     setCancelLoading(true);

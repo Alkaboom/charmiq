@@ -6,31 +6,32 @@ import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 export async function POST(request: Request) {
-  const supabase = createClient();
-  const { data: { user }, error: authErr } = await supabase.auth.getUser();
-  if (authErr || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  try {
+    const supabase = createClient();
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
-  const body = (await request.json()) as {
-    images?: { base64: string; mediaType: string }[];
-  };
+    const body = (await request.json()) as {
+      images?: { base64: string; mediaType: string }[];
+    };
 
-  const images = body.images ?? [];
-  if (images.length === 0) {
-    return NextResponse.json({ error: 'At least one screenshot is required' }, { status: 400 });
-  }
+    const images = body.images ?? [];
+    if (images.length === 0) {
+      return NextResponse.json({ error: 'At least one screenshot is required' }, { status: 400 });
+    }
 
-  const usage = await checkDailyResponseUsage(user.id, user.email);
-  if (!usage.allowed) {
-    return NextResponse.json(
-      { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
-      { status: 402 },
-    );
-  }
+    const usage = await checkDailyResponseUsage(user.id, user.email);
+    if (!usage.allowed) {
+      return NextResponse.json(
+        { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
+        { status: 402 },
+      );
+    }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
   const imageParts = images.map((img) => ({
     type: 'image_url' as const,
@@ -75,11 +76,16 @@ export async function POST(request: Request) {
 
   void incrementResponseUsage(user.id, user.email).catch(() => {});
 
-  const lines = raw
-    .split('\n')
-    .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
-    .filter(Boolean)
-    .slice(0, 3);
+    const lines = raw
+      .split('\n')
+      .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
+      .filter(Boolean)
+      .slice(0, 3);
 
-  return NextResponse.json({ lines });
+    return NextResponse.json({ lines });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Something went wrong';
+    console.error('[icebreaker] Error:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }

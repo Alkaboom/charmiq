@@ -180,36 +180,37 @@ Output: return exactly 3 messages, numbered 1, 2, 3. One per line. No explanatio
    Route handler
 ═══════════════════════════════════════════════════════════════════ */
 export async function POST(request: Request) {
-  const supabase = createClient();
-  const { data: { user }, error: authErr } = await supabase.auth.getUser();
-  if (authErr || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  try {
+    const supabase = createClient();
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
-  const body = (await request.json()) as {
-    text?: string;
-    avatarId?: string;
-    intensity?: number;
-    variationSeed?: number;
-  };
+    const body = (await request.json()) as {
+      text?: string;
+      avatarId?: string;
+      intensity?: number;
+      variationSeed?: number;
+    };
 
-  const text = String(body.text ?? '').trim();
-  const avatarId = String(body.avatarId ?? 'charmer').toLowerCase();
-  const intensity = Math.min(3, Math.max(1, body.intensity ?? 2));
-  const variationSeed = body.variationSeed ?? 0;
+    const text = String(body.text ?? '').trim();
+    const avatarId = String(body.avatarId ?? 'charmer').toLowerCase();
+    const intensity = Math.min(3, Math.max(1, body.intensity ?? 2));
+    const variationSeed = body.variationSeed ?? 0;
 
-  if (!text) return NextResponse.json({ error: 'text is required' }, { status: 400 });
+    if (!text) return NextResponse.json({ error: 'text is required' }, { status: 400 });
 
-  const usage = await checkDailyResponseUsage(user.id, user.email);
-  if (!usage.allowed) {
-    return NextResponse.json(
-      { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
-      { status: 402 },
-    );
-  }
+    const usage = await checkDailyResponseUsage(user.id, user.email);
+    if (!usage.allowed) {
+      return NextResponse.json(
+        { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
+        { status: 402 },
+      );
+    }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) return NextResponse.json({ error: 'AI not configured' }, { status: 500 });
 
   const systemPrompt = avatarId === 'freak'
     ? buildFreakPrompt(intensity, variationSeed)
@@ -248,11 +249,16 @@ export async function POST(request: Request) {
   // Track usage (fire-and-forget — don't block response)
   void incrementResponseUsage(user.id, user.email).catch(() => {});
 
-  const results = raw
-    .split('\n')
-    .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
-    .filter(Boolean)
-    .slice(0, 3);
+    const results = raw
+      .split('\n')
+      .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
+      .filter(Boolean)
+      .slice(0, 3);
 
-  return NextResponse.json({ results });
+    return NextResponse.json({ results });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Something went wrong';
+    console.error('[paraphrase] Error:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }
