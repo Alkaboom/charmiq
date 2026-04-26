@@ -79,10 +79,17 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const body = (await request.json()) as { selected_avatar?: string };
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
 
-  if (body.selected_avatar !== undefined) {
-    if (!isAvatarId(body.selected_avatar)) {
+  const parsedBody = body as { selected_avatar?: string };
+
+  if (parsedBody.selected_avatar !== undefined) {
+    if (!isAvatarId(parsedBody.selected_avatar)) {
       return NextResponse.json({ error: 'Invalid avatar' }, { status: 400 });
     }
   }
@@ -90,7 +97,7 @@ export async function PATCH(request: Request, { params }: Params) {
   const { data, error } = await supabase
     .from('characters')
     .update({
-      ...(body.selected_avatar !== undefined ? { selected_avatar: body.selected_avatar } : {}),
+      ...(parsedBody.selected_avatar !== undefined ? { selected_avatar: parsedBody.selected_avatar } : {}),
     })
     .eq('id', params.id)
     .eq('user_id', user.id)

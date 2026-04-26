@@ -28,8 +28,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
-  console.log('Checkout route hit, plan:', plan);
-
   const supabase = createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
@@ -87,7 +85,6 @@ export async function POST(request: Request) {
 
   // ── TRIAL ────────────────────────────────────────────────────────────────
   if (planId === 'trial') {
-    console.log('Checkout plan: trial', { userId, userEmail });
     try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -137,7 +134,6 @@ export async function POST(request: Request) {
 
   // ── STARTER ──────────────────────────────────────────────────────────────
   if (planId === 'starter') {
-    console.log('Checkout plan: starter', { userId, userEmail });
     try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -167,7 +163,6 @@ export async function POST(request: Request) {
 
   // ── PRO ──────────────────────────────────────────────────────────────────
   if (planId === 'pro') {
-    console.log('Checkout plan: pro', { userId, userEmail });
     try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
@@ -197,7 +192,6 @@ export async function POST(request: Request) {
 
   // ── ELITE ─────────────────────────────────────────────────────────────────
   if (planId === 'elite') {
-    console.log('Checkout plan: elite', { userId, userEmail });
     try {
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',

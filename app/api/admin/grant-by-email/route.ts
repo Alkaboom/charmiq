@@ -63,13 +63,34 @@ export async function POST(req: Request) {
   const admin = createAdminClient();
 
   try {
-    // Find user by email
-    const { data: users, error: listErr } = await admin.auth.admin.listUsers();
-    if (listErr) {
-      return NextResponse.json({ error: listErr.message }, { status: 500 });
+    // Find user by email - iterate through all pages
+    let user = null;
+    let page = 1;
+    const perPage = 1000;
+    
+    while (!user) {
+      const { data: users, error: listErr } = await admin.auth.admin.listUsers({
+        page,
+        perPage,
+      });
+      
+      if (listErr) {
+        return NextResponse.json({ error: listErr.message }, { status: 500 });
+      }
+      
+      if (!users || users.users.length === 0) {
+        break;
+      }
+      
+      user = users.users.find((u) => u.email?.toLowerCase() === email);
+      if (!user && users.users.length < perPage) {
+        // Last page reached, user not found
+        break;
+      }
+      
+      page++;
     }
 
-    const user = users?.users.find((u) => u.email?.toLowerCase() === email);
     if (!user) {
       return NextResponse.json({ error: `User with email ${email} not found` }, { status: 404 });
     }

@@ -15,8 +15,15 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const body = (await request.json()) as { chosen_response?: string };
-  const chosen = String(body.chosen_response ?? '').trim();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  const parsedBody = body as { chosen_response?: string };
+  const chosen = String(parsedBody.chosen_response ?? '').trim();
   if (!chosen) {
     return NextResponse.json({ error: 'chosen_response is required' }, { status: 400 });
   }

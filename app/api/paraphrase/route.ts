@@ -246,8 +246,12 @@ export async function POST(request: Request) {
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const raw = data.choices?.[0]?.message?.content?.trim() ?? '';
 
-    // Track usage (fire-and-forget — don't block response)
-    void incrementResponseUsage(user.id, user.email).catch(() => {});
+    // Track usage - properly await and log errors
+    try {
+      await incrementResponseUsage(user.id, user.email);
+    } catch (usageErr) {
+      console.error('[paraphrase] Failed to increment usage:', usageErr);
+    }
 
     const results = raw
       .split('\n')

@@ -83,7 +83,6 @@ function UpgradeContent() {
           .maybeSingle();
         const status = (row as { status?: string | null } | null)?.status ?? null;
         const plan = (row as { plan?: string | null } | null)?.plan ?? null;
-        console.log('Sub status:', status, 'Plan:', plan);
         setSubRow(
           row
             ? {
@@ -182,7 +181,6 @@ function UpgradeContent() {
           if (row) {
             const st = (row as { status?: string | null }).status ?? null;
             const pl = (row as { plan?: string | null }).plan ?? null;
-            console.log('Sub status:', st, 'Plan:', pl);
             setSubRow({
               status: st,
               plan: pl,

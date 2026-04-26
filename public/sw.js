@@ -19,10 +19,10 @@ self.addEventListener('install', (event) => {
     caches.open(STATIC_CACHE).then((cache) =>
       cache.addAll([
         '/',
-        '/welcome',
+        '/dashboard',
         '/manifest.webmanifest',
-        '/icon-192.png',
-        '/icon-512.png',
+        '/icons/icon-192.png',
+        '/icons/icon-512.png',
       ]).catch(() => undefined)
     )
   );

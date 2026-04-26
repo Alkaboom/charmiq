@@ -32,7 +32,11 @@ const EMOJI_GRID = [
   '💀','🎃','👻','🤖','👾','🎮','🎲','🎰',
 ];
 
-export default function CreateView() {
+type CreateViewProps = {
+  existingCharacterId?: string;
+};
+
+export default function CreateView({ existingCharacterId }: CreateViewProps) {
   const router = useRouter();
   const supabase = createClient();
 
@@ -41,7 +45,7 @@ export default function CreateView() {
   const [platform, setPlatform] = useState<string>(PLATFORMS[0]);
   const [context, setContext] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [characterId, setCharacterId] = useState<string | null>(null);
+  const [characterId, setCharacterId] = useState<string | null>(existingCharacterId ?? null);
   const [files, setFiles] = useState<ScreenshotItem[]>([]);
   const [training, setTraining] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -57,6 +61,39 @@ export default function CreateView() {
       setUserId(user?.id ?? null);
     })();
   }, [supabase]);
+
+  // Load existing character if existingCharacterId is provided
+  useEffect(() => {
+    if (!existingCharacterId) return;
+    void (async () => {
+      const { data: char, error } = await supabase
+        .from('characters')
+        .select('*')
+        .eq('id', existingCharacterId)
+        .maybeSingle();
+      
+      if (error || !char) {
+        console.error('Failed to load character:', error);
+        return;
+      }
+      
+      // Populate form with existing character data
+      setName(char.name || '');
+      setPlatform(char.platform || PLATFORMS[0]);
+      setContext(char.context || '');
+      setTags((char.tags as string[]) || []);
+      setCharacterId(char.id);
+      
+      // If character is not trained, start at step 2 (upload screenshots)
+      if (!char.is_trained) {
+        setStep(2);
+      }
+      
+      // Load existing emoji from localStorage if available
+      const storedEmoji = localStorage.getItem(charEmojiStorageKey(char.id));
+      if (storedEmoji) setSelectedEmoji(storedEmoji);
+    })();
+  }, [existingCharacterId, supabase]);
 
   useEffect(() => {
     void (async () => {

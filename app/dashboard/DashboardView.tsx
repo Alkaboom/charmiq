@@ -49,7 +49,6 @@ function latestByCharacter(messages: MessageRow[]): Map<string, MessageRow> {
 }
 
 export default function DashboardView() {
-  console.log('[Dashboard] component mounted');
   const router = useRouter();
   const supabase = createClient();
   const { overrideUsage, overridePlan } = useDevPreview();
@@ -65,10 +64,8 @@ export default function DashboardView() {
   const activeProfiles = useMemo(() => chars.filter((c) => c.is_trained), [chars]);
 
   const load = useCallback(async () => {
-    console.log('[Dashboard] load() called');
     try {
       const { data: { user }, error: authErr } = await supabase.auth.getUser();
-      console.log('[Dashboard] auth result:', { userId: user?.id, authErr });
 
       if (authErr || !user) {
         router.replace('/login');
@@ -89,14 +86,11 @@ export default function DashboardView() {
       }
 
       // Characters — select only columns that exist in every DB deployment
-      console.log('[Dashboard] fetching characters…');
       const { data: characters, error: cErr } = await supabase
         .from('characters')
         .select('id, name, platform, tags, selected_avatar, created_at, is_trained, user_id')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
-
-      console.log('[Dashboard] characters result:', { count: characters?.length, cErr });
 
       if (cErr) {
         console.error('[Dashboard] characters query error:', cErr);
@@ -133,7 +127,6 @@ export default function DashboardView() {
 
       setChars(enriched);
       setLatest(latestByCharacter((messages ?? []) as MessageRow[]));
-      console.log('[Dashboard] load() complete, chars:', enriched.length);
     } catch (err) {
       console.error('[Dashboard] load() unhandled error:', err);
     } finally {

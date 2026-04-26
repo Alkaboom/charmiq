@@ -10,8 +10,6 @@ import type { PlanTier } from '@/constants/plans';
 import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
 
-const ADMIN_EMAIL = 'redacted@example.invalid';
-
 function planLabel(plan: PlanTier) {
   if (plan === 'elite') return 'Elite';
   if (plan === 'pro') return 'Pro';
@@ -158,7 +156,6 @@ export default function SettingsPage() {
     setDisplayName(
       user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email?.split('@')[0] ?? 'User'
     );
-    setIsAdmin(user.email?.toLowerCase() === ADMIN_EMAIL);
     const emoji = user.user_metadata?.avatar_emoji as string | undefined;
     if (emoji) setAvatarEmoji(emoji);
 
@@ -167,6 +164,8 @@ export default function SettingsPage() {
       const u = (await uRes.json()) as UsageCheckResult;
       setUsage(u);
       setPlan(u.plan ?? 'free');
+      // Use server-provided isAdmin flag instead of client-side email check
+      setIsAdmin(u.isAdmin ?? false);
     }
   }, [router, supabase]);
 

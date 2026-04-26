@@ -8,6 +8,7 @@
     "scheme": "charmiq",
     "userInterfaceStyle": "dark",
     "extra": {
+      "_comment": "Note: supabaseUrl and supabaseAnonKey are public client-side keys (same as NEXT_PUBLIC_* env vars). These are safe to commit. The anon key has RLS protection. To use env vars, migrate to app.config.js instead of app.json.",
       "supabaseUrl": "https://msxvenhxgrfciajmacfq.supabase.co",
       "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1zeHZlbmh4Z3JmY2lham1hY2ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyODY4ODEsImV4cCI6MjA5MDg2Mjg4MX0.Bj4vqSSax-7X2MfboLi7Jqmff2UmCgsUY0WUuHEuMc8"
     },

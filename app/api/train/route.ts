@@ -28,12 +28,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized', stage: 'auth' }, { status: 401 });
     }
 
-    // Block training (heavy AI call) for free / no-subscription users.
+    // Block training (heavy AI call) when user is out of prompts
     const usage = await checkDailyResponseUsage(user.id, user.email);
-    if (!usage.allowed && usage.plan === 'free') {
+    if (!usage.allowed) {
       return NextResponse.json(
         {
-          error: 'Subscribe to train your character.',
+          error: usage.plan === 'free' 
+            ? 'Subscribe to train your character.' 
+            : 'Out of prompts. Upgrade or wait for daily reset.',
           code: 'PAYWALL',
           stage: 'paywall',
           usage,

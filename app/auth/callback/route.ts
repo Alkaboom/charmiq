@@ -35,16 +35,10 @@ export async function GET(request: Request) {
         return NextResponse.redirect(`${origin}/login`);
       }
 
-      const hasPaid = await userHasActivePaidAccess(supabase, user.id, user.email);
-      if (hasPaid) {
-        const dest = next.startsWith('/') ? next : '/dashboard';
-        return NextResponse.redirect(`${origin}${dest}`);
-      }
-
-      if (next.startsWith('/upgrade')) {
-        return NextResponse.redirect(`${origin}${next}`);
-      }
-      return NextResponse.redirect(`${origin}/upgrade`);
+      // Always redirect to the requested page or dashboard
+      // Never force users to /upgrade — let them browse freely
+      const dest = next.startsWith('/') ? next : '/dashboard';
+      return NextResponse.redirect(`${origin}${dest}`);
     }
   }
 

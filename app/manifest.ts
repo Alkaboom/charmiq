@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       'Upload your screenshots. Pick your style. Get 3 perfect replies instantly.',
 
-    /* Installed-app entry point — a dedicated welcome/paywall experience. */
-    start_url: '/welcome?source=pwa',
+    /* Installed-app entry point — dashboard for logged in users, landing for new users */
+    start_url: '/dashboard?source=pwa',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

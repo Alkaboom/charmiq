@@ -226,8 +226,7 @@ export type UsageCheckResult = {
 };
 
 export async function checkDailyResponseUsage(userId: string, userEmail?: string | null): Promise<UsageCheckResult> {
-  const ADMIN_EMAILS = ['redacted@example.invalid'];
-  if (isAdminEmail(userEmail) || (userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase().trim()))) {
+  if (isAdminEmail(userEmail)) {
     return {
       plan: 'elite',
       usedToday: 0,
@@ -410,8 +409,7 @@ export async function canCreateCharacter(
   userEmail?: string | null
 ): Promise<{ allowed: boolean; plan: PlanTier; count: number; limit: number }> {
   // ADMIN ACCOUNT - bypass all limits
-  const ADMIN_EMAILS = ['redacted@example.invalid'];
-  if (isAdminEmail(userEmail) || (userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase().trim()))) {
+  if (isAdminEmail(userEmail)) {
     return { allowed: true, plan: 'elite', count: 0, limit: Infinity };
   }
 

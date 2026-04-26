@@ -67,6 +67,12 @@ export async function GET() {
     admin.from('messages').select('user_id, created_at').in('user_id', userIds.length ? userIds : ['00000000-0000-0000-0000-000000000000']).order('created_at', { ascending: false }).limit(5000),
   ]);
 
+  // Check for query errors and log them
+  if (subsRes.error) console.error('[Admin Users] Subscriptions query error:', subsRes.error);
+  if (charsRes.error) console.error('[Admin Users] Characters query error:', charsRes.error);
+  if (usageRes.error) console.error('[Admin Users] Usage query error:', usageRes.error);
+  if (lastMsgRes.error) console.error('[Admin Users] Messages query error:', lastMsgRes.error);
+
   const subsByUser = new Map<string, SubRow>();
   for (const s of (subsRes.data ?? []) as SubRow[]) subsByUser.set(s.user_id, s);
 

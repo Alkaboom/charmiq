@@ -92,7 +92,7 @@ export async function POST(request: Request) {
           if (sub.status === 'trialing') status = 'trialing';
         }
 
-        await admin.from('subscriptions').upsert(
+        const { error: upsertError } = await admin.from('subscriptions').upsert(
           {
             user_id: userId,
             plan,
@@ -105,6 +105,11 @@ export async function POST(request: Request) {
           },
           { onConflict: 'user_id' },
         );
+
+        if (upsertError) {
+          console.error(`[Webhook] Failed to upsert subscription for user ${userId}:`, upsertError);
+          throw new Error(`Database upsert failed: ${upsertError.message}`);
+        }
 
         console.log(`[Webhook] checkout completed for user ${userId} plan=${plan} product_plan=${product_plan}`);
         break;
@@ -131,7 +136,7 @@ export async function POST(request: Request) {
 
         const st = subscription.status;
         if (st === 'past_due' || st === 'unpaid') {
-          await admin
+          const { error: updateError } = await admin
             .from('subscriptions')
             .update({
               plan: 'starter',
@@ -139,6 +144,11 @@ export async function POST(request: Request) {
               updated_at: now,
             })
             .eq('user_id', userId);
+          
+          if (updateError) {
+            console.error(`[Webhook] Failed to update subscription status for user ${userId}:`, updateError);
+            throw new Error(`Database update failed: ${updateError.message}`);
+          }
           console.log(`[Webhook] User ${userId} downgraded to starter (${st})`);
           break;
         }
@@ -161,7 +171,7 @@ export async function POST(request: Request) {
         let statusOut = 'active';
         if (st === 'trialing') statusOut = 'trialing';
 
-        await admin
+        const { error: updateError2 } = await admin
           .from('subscriptions')
           .update({
             plan,
@@ -172,6 +182,11 @@ export async function POST(request: Request) {
             updated_at: now,
           })
           .eq('user_id', userId);
+
+        if (updateError2) {
+          console.error(`[Webhook] Failed to update subscription for user ${userId}:`, updateError2);
+          throw new Error(`Database update failed: ${updateError2.message}`);
+        }
 
         console.log(`[Webhook] subscription.updated user ${userId} -> ${plan} (${st})`);
         break;
@@ -192,7 +207,7 @@ export async function POST(request: Request) {
         }
         if (!userId) break;
 
-        await admin
+        const { error: deleteError } = await admin
           .from('subscriptions')
           .update({
             plan: 'starter',
@@ -202,6 +217,11 @@ export async function POST(request: Request) {
           })
           .eq('user_id', userId);
 
+        if (deleteError) {
+          console.error(`[Webhook] Failed to update subscription on deletion for user ${userId}:`, deleteError);
+          throw new Error(`Database update failed: ${deleteError.message}`);
+        }
+
         console.log(`[Webhook] subscription.deleted user ${userId} -> starter / cancelled`);
         break;
       }
@@ -210,6 +230,21 @@ export async function POST(request: Request) {
         const invoice = event.data.object as Stripe.Invoice;
         const subId = typeof invoice.subscription === 'string' ? invoice.subscription : null;
         console.log(`[Webhook] invoice.paid sub=${subId} amount_paid=${invoice.amount_paid}`);
+        
+        // Invoice paid events are already handled by subscription.updated events
+        // This is kept for logging and future reconciliation purposes
+        // If we need to sync invoice status, we can query by stripe_subscription_id
+        if (subId) {
+          const { data: sub } = await admin
+            .from('subscriptions')
+            .select('user_id')
+            .eq('stripe_subscription_id', subId)
+            .maybeSingle();
+          
+          if (sub?.user_id) {
+            console.log(`[Webhook] invoice.paid confirmed for user ${sub.user_id}`);
+          }
+        }
         break;
       }
 
