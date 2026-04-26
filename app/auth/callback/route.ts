@@ -35,19 +35,12 @@ export async function GET(request: Request) {
 
       const { data: subRow } = await supabase
         .from('subscriptions')
-        .select('plan')
+        .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      const isNewUser = !subRow;
 
-      if (isNewUser) {
-        return NextResponse.redirect(`${origin}/upgrade?plan=trial&new=true`);
-      }
-
-      // Always redirect to the requested page or dashboard
-      // Never force users to /upgrade — let them browse freely
-      const dest = next.startsWith('/') ? next : '/dashboard';
-      return NextResponse.redirect(`${origin}${dest}`);
+      const redirectTo = !subRow ? '/upgrade?plan=trial' : '/dashboard';
+      return NextResponse.redirect(new URL(redirectTo, request.url));
     }
   }
 
