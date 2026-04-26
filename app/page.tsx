@@ -195,7 +195,7 @@ export default function LandingPage() {
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
             <Link href="/login" className="hover:text-white transition-colors">Login</Link>
             <Link
-              href="/login"
+              href="/onboarding"
               className="rounded-full px-5 py-2 text-sm font-semibold transition-all hover:brightness-110"
               style={{ background: '#7C3AED', color: '#000000' }}
             >
@@ -204,7 +204,7 @@ export default function LandingPage() {
           </div>
           {/* Mobile CTA */}
           <Link
-            href="/login"
+            href="/onboarding"
             className="md:hidden rounded-full px-4 py-2 text-xs font-semibold"
             style={{ background: '#7C3AED', color: '#000000' }}
           >
@@ -243,7 +243,7 @@ export default function LandingPage() {
           <FadeSection delay={240}>
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/upgrade?plan=trial"
+                href="/onboarding"
                 className="rounded-full px-8 py-4 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_40px_rgba(124,58,237,0.35)]"
                 style={{ background: '#7C3AED', color: '#000000' }}
               >
@@ -371,7 +371,7 @@ export default function LandingPage() {
                     title: 'RIZZ PARAPHRASER',
                     desc: 'Stop sounding boring. Type what you want to say, pick your avatar, and get it rewritten so it actually lands.',
                     delay: 300,
-                    cta: { href: '/tools/paraphrase', label: 'Try now' },
+                    cta: { href: '/onboarding', label: 'Try now' },
                   },
                   {
                     num: '05',
@@ -380,7 +380,7 @@ export default function LandingPage() {
                     desc: 'Stop using generic lines. Upload her profile and get 3 openers written specifically for her that make her actually respond.',
                     delay: 400,
                     badge: 'NEW',
-                    cta: { href: '/tools/pickup', label: 'Generate Lines' },
+                    cta: { href: '/onboarding', label: 'Generate Lines' },
                   },
                 ]
               ).map(({ num, icon, title, desc, delay, cta, badge }) => (
@@ -549,7 +549,7 @@ export default function LandingPage() {
                       <span className="text-sm" style={{ color: '#888' }}>one-time</span>
                     </div>
                     <Link
-                      href="/upgrade?plan=trial"
+                      href="/onboarding"
                       className="rounded-full px-8 py-3 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] whitespace-nowrap"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
@@ -585,7 +585,7 @@ export default function LandingPage() {
                     ))}
                   </ul>
                   <Link
-                    href="/upgrade?plan=starter"
+                    href="/onboarding"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
                     Get Starter Pack
@@ -611,7 +611,7 @@ export default function LandingPage() {
                     ))}
                   </ul>
                   <Link
-                    href="/upgrade?plan=pro"
+                    href="/onboarding"
                     className="block w-full rounded-full border border-white/15 py-3 text-center text-sm font-semibold transition-all hover:bg-white/5"
                   >
                     Get Weekly Pro
@@ -644,7 +644,7 @@ export default function LandingPage() {
                       ))}
                     </ul>
                     <Link
-                      href="/upgrade?plan=elite"
+                      href="/onboarding"
                       className="block w-full rounded-full py-3 text-center text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(124,58,237,0.3)]"
                       style={{ background: '#7C3AED', color: '#000000' }}
                     >
@@ -737,7 +737,7 @@ export default function LandingPage() {
                     Join the guys who let CharmIQ do the hard part.
                   </p>
                   <Link
-                    href="/upgrade?plan=trial"
+                    href="/onboarding"
                     className="inline-block rounded-full px-10 py-4 text-base font-bold transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(124,58,237,0.4)]"
                     style={{ background: '#7C3AED', color: '#000000' }}
                   >
