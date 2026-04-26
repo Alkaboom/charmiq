@@ -45,6 +45,7 @@ export default function PickupPage() {
 
   const eu = overrideUsage(usage);
   const atLimit = Boolean(eu && !eu.unlimited && eu.allowed === false);
+  const isFreeUser = eu?.plan === 'free';
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
@@ -93,12 +94,23 @@ export default function PickupPage() {
           variationSeed: seed,
         }),
       });
-      const data = (await res.json()) as { lines?: string[]; error?: string; code?: string };
-      if (res.status === 402 || data.code === 'PAYWALL') {
+      
+      // Check for paywall FIRST — 402 means out of credits
+      if (res.status === 402) {
         setPaywall(true);
         void refreshUsage();
         return;
       }
+      
+      const data = (await res.json()) as { lines?: string[]; error?: string; code?: string };
+      
+      // Also check response code as fallback
+      if (data.code === 'PAYWALL') {
+        setPaywall(true);
+        void refreshUsage();
+        return;
+      }
+      
       if (!res.ok) throw new Error(data.error ?? 'Failed');
       setLines(data.lines ?? []);
       void refreshUsage();
@@ -270,7 +282,7 @@ export default function PickupPage() {
           </div>
         )}
       </div>
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
     </div>
   );
 }

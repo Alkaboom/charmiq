@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 type Props = {
   open: boolean;
   onClose: () => void;
+  isFreeUser?: boolean;
 };
 
-export function PaywallModal({ open, onClose }: Props) {
+export function PaywallModal({ open, onClose, isFreeUser }: Props) {
   const router = useRouter();
 
   if (!open) return null;
@@ -21,10 +22,12 @@ export function PaywallModal({ open, onClose }: Props) {
     >
       <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
         <h2 id="paywall-title" className="text-lg font-semibold text-white">
-          You&apos;re out of prompts
+          {isFreeUser ? "You don't have a subscription" : "You're out of prompts"}
         </h2>
         <p className="mt-2 text-sm text-subtext">
-          Upgrade your plan to keep generating.
+          {isFreeUser 
+            ? "Subscribe to start generating and unlock all features."
+            : "Upgrade your plan to keep generating."}
         </p>
         <div className="mt-6 flex flex-col gap-2">
           <button
@@ -32,7 +35,7 @@ export function PaywallModal({ open, onClose }: Props) {
             onClick={() => router.push('/upgrade')}
             className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110"
           >
-            View Plans
+            {isFreeUser ? "Subscribe Now" : "View Plans"}
           </button>
           <button
             type="button"

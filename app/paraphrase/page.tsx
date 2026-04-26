@@ -50,6 +50,7 @@ export default function ParaphrasePage() {
 
   const eu = overrideUsage(usage);
   const atLimit = Boolean(eu && !eu.unlimited && eu.allowed === false);
+  const isFreeUser = eu?.plan === 'free';
 
   async function generate(seed = 0) {
     if (!text.trim()) { toast.error('Paste a message first.'); return; }
@@ -63,12 +64,23 @@ export default function ParaphrasePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, avatarId, intensity, variationSeed: seed }),
       });
-      const data = (await res.json()) as { results?: string[]; error?: string; code?: string };
-      if (res.status === 402 || data.code === 'PAYWALL') {
+      
+      // Check for paywall FIRST — 402 means out of credits
+      if (res.status === 402) {
         setPaywall(true);
         void refreshUsage();
         return;
       }
+      
+      const data = (await res.json()) as { results?: string[]; error?: string; code?: string };
+      
+      // Also check response code as fallback
+      if (data.code === 'PAYWALL') {
+        setPaywall(true);
+        void refreshUsage();
+        return;
+      }
+      
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong');
       setResults(data.results ?? []);
       void refreshUsage();
@@ -250,7 +262,7 @@ export default function ParaphrasePage() {
           </div>
         )}
       </div>
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
     </div>
   );
 }
