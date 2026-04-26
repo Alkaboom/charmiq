@@ -2,6 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+import { userHasActivePaidAccess } from '@/lib/paid-subscription';
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
@@ -33,14 +35,10 @@ export async function GET(request: Request) {
         return NextResponse.redirect(`${origin}/login`);
       }
 
-      const { data: subRow } = await supabase
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      const redirectTo = !subRow ? '/upgrade?plan=trial' : '/dashboard';
-      return NextResponse.redirect(new URL(redirectTo, request.url));
+      // Always redirect to the requested page or dashboard
+      // Never force users to /upgrade — let them browse freely
+      const dest = next.startsWith('/') ? next : '/dashboard';
+      return NextResponse.redirect(`${origin}${dest}`);
     }
   }
 
