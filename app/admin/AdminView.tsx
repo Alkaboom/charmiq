@@ -300,18 +300,12 @@ function EditPlanModal({
   onSaved: () => void;
 }) {
   const [plan, setPlan] = useState(user.plan ?? 'free');
-  const [expiresAt, setExpiresAt] = useState(
-    user.expiresAt ? new Date(user.expiresAt).toISOString().slice(0, 10) : ''
-  );
   const [saving, setSaving] = useState(false);
 
   async function save() {
     setSaving(true);
     try {
-      const body = {
-        plan,
-        expiresAt: expiresAt ? new Date(expiresAt + 'T00:00:00Z').toISOString() : null,
-      };
+      const body = { plan };
       const res = await fetch(`/api/admin/users/${user.id}/grant`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -322,7 +316,7 @@ function EditPlanModal({
         const errMsg = data.error ?? 'Failed to update';
         throw new Error(errMsg);
       }
-      toast.success(`Updated ${user.email}`);
+      toast.success(`${user.email} gifted ${plan} plan for 30 days! 🎉`);
       onSaved();
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to update';
@@ -336,33 +330,23 @@ function EditPlanModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-md rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-white">Edit Plan</h2>
+        <h2 className="text-lg font-semibold text-white">Gift a Plan</h2>
         <p className="mt-1 text-xs text-subtext">{user.email}</p>
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">Plan</label>
+            <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">Select Plan</label>
             <select
               value={plan}
               onChange={(e) => setPlan(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
             >
-              <option value="free">Free (0 prompts)</option>
-              <option value="starter">Starter (60/week)</option>
-              <option value="pro">Pro (300/week)</option>
-              <option value="elite">Elite (unlimited)</option>
+              <option value="free">Free (no expiry)</option>
+              <option value="starter">Starter (30 days)</option>
+              <option value="pro">Pro (30 days)</option>
+              <option value="elite">Elite (30 days)</option>
             </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">Expires</label>
-            <input
-              type="date"
-              value={expiresAt}
-              onChange={(e) => setExpiresAt(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
-            />
-            <p className="mt-1 text-[10px] text-subtext">Leave blank for free plan; defaults to 30 days for paid plans.</p>
+            <p className="mt-2 text-[10px] text-subtext text-amber-300">✨ User will receive a notification when they sign in!</p>
           </div>
         </div>
 
@@ -372,7 +356,7 @@ function EditPlanModal({
             disabled={saving}
             className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? 'Gifting…' : 'Gift Plan'}
           </button>
           <button
             onClick={onClose}
