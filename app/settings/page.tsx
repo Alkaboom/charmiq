@@ -395,9 +395,11 @@ export default function SettingsPage() {
 
   const isUnlimited = effectivePlan === 'elite' || effectiveUsage?.unlimited === true;
   const responsesUsed = effectiveUsage?.usedToday ?? 0;
-  const responsesLimit = effectiveUsage?.dailyLimit ?? null;
+  // For free users (plan === 'free'), always show 0 limit
+  const responsesLimit = effectivePlan === 'free' ? 0 : (effectiveUsage?.dailyLimit ?? null);
   const charsUsed = effectiveUsage?.characterCount ?? 0;
-  const charsLimit = effectiveUsage?.characterLimit ?? null;
+  // For free users (plan === 'free'), always show 0 limit
+  const charsLimit = effectivePlan === 'free' ? 0 : (effectiveUsage?.characterLimit ?? null);
 
   const menuRows: { label: string; href: string; icon: string; tone?: 'admin' }[] = [
     {
