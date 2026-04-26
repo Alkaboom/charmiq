@@ -152,7 +152,7 @@ export default function LandingPage() {
     const code = params.get('code');
     if (code) {
       window.location.replace(
-        `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent('/upgrade')}`,
+        `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent('/dashboard')}`,
       );
       return;
     }
@@ -160,7 +160,7 @@ export default function LandingPage() {
     const supabase = createClient();
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
-        router.replace('/upgrade');
+        router.replace('/dashboard');
       }
     });
   }, [router]);
