@@ -44,8 +44,9 @@ export default function PickupPage() {
   }, [refreshUsage]);
 
   const eu = overrideUsage(usage);
-  const atLimit = Boolean(eu && !eu.unlimited && eu.allowed === false);
   const isFreeUser = eu?.plan === 'free';
+  // Free users should always see the "out of prompts" banner since they have 0 credits
+  const atLimit = isFreeUser || Boolean(eu && !eu.unlimited && eu.allowed === false);
 
   function handleFiles(files: FileList | null) {
     if (!files) return;

@@ -13,6 +13,13 @@ const PLAN_OPTIONS = [
   { value: 'elite', label: 'Elite ($29.99/mo)' },
 ] as const;
 
+const DURATION_OPTIONS = [
+  { value: '1week', label: '1 Week' },
+  { value: '2weeks', label: '2 Weeks' },
+  { value: '3weeks', label: '3 Weeks' },
+  { value: '1month', label: '1 Month' },
+] as const;
+
 type Filter = 'all' | 'paid' | 'free' | 'trial';
 
 function fmtDate(iso: string | null): string {
@@ -300,12 +307,13 @@ function EditPlanModal({
   onSaved: () => void;
 }) {
   const [plan, setPlan] = useState(user.plan ?? 'free');
+  const [duration, setDuration] = useState('1month');
   const [saving, setSaving] = useState(false);
 
   async function save() {
     setSaving(true);
     try {
-      const body = { plan };
+      const body = { plan, duration };
       const res = await fetch(`/api/admin/users/${user.id}/grant`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -316,7 +324,8 @@ function EditPlanModal({
         const errMsg = data.error ?? 'Failed to update';
         throw new Error(errMsg);
       }
-      toast.success(`${user.email} gifted ${plan} plan for 30 days! 🎉`);
+      const durationLabel = DURATION_OPTIONS.find(d => d.value === duration)?.label ?? duration;
+      toast.success(`${user.email} gifted ${plan} plan for ${durationLabel}! 🎉`);
       onSaved();
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to update';
@@ -342,12 +351,28 @@ function EditPlanModal({
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
             >
               <option value="free">Free (no expiry)</option>
-              <option value="starter">Starter (30 days)</option>
-              <option value="pro">Pro (30 days)</option>
-              <option value="elite">Elite (30 days)</option>
+              <option value="starter">Starter</option>
+              <option value="pro">Pro</option>
+              <option value="elite">Elite</option>
             </select>
-            <p className="mt-2 text-[10px] text-subtext text-amber-300">✨ User will receive a notification when they sign in!</p>
           </div>
+          
+          {plan !== 'free' && (
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">Duration</label>
+              <select
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
+              >
+                {DURATION_OPTIONS.map((d) => (
+                  <option key={d.value} value={d.value}>{d.label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          
+          <p className="text-[10px] text-amber-300">✨ User will receive a notification when they sign in!</p>
         </div>
 
         <div className="mt-6 flex gap-2">
