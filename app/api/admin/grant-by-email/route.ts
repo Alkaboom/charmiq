@@ -4,10 +4,12 @@ import { requireAdminApi } from '@/lib/admin-guard';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 const ALLOWED_PLANS = new Set(['free', 'starter', 'pro', 'elite']);
+const ALLOWED_DURATIONS = new Set(['1week', '2weeks', '3weeks', '1month']);
 
 type Body = {
   email: string;
   plan?: string;
+  duration?: string;
 };
 
 export async function POST(req: Request) {
@@ -31,11 +33,30 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'plan must be free|starter|pro|elite' }, { status: 400 });
   }
 
-  // Calculate expiry: 30 days for paid plans, null for free
+  const duration = String(body.duration ?? '1month').trim().toLowerCase();
+  if (!ALLOWED_DURATIONS.has(duration)) {
+    return NextResponse.json({ error: 'duration must be 1week|2weeks|3weeks|1month' }, { status: 400 });
+  }
+
+  // Calculate expiry based on duration
   let expiresAt: string | null = null;
   if (plan !== 'free') {
     const d = new Date();
-    d.setDate(d.getDate() + 30);
+    switch (duration) {
+      case '1week':
+        d.setDate(d.getDate() + 7);
+        break;
+      case '2weeks':
+        d.setDate(d.getDate() + 14);
+        break;
+      case '3weeks':
+        d.setDate(d.getDate() + 21);
+        break;
+      case '1month':
+      default:
+        d.setDate(d.getDate() + 30);
+        break;
+    }
     expiresAt = d.toISOString();
   }
 
@@ -53,38 +74,37 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `User with email ${email} not found` }, { status: 404 });
     }
 
-    // Simple upsert - let Supabase handle it without schema cache issues
-    const { error } = await admin
-      .from('subscriptions')
-      .upsert({
-        user_id: user.id,
-        plan,
-        expires_at: expiresAt,
-        updated_at: new Date().toISOString(),
-      }, {
-        onConflict: 'user_id',
-      });
+    // Use PostgreSQL function to bypass schema cache completely
+    const { data, error: rpcError } = await admin.rpc('grant_user_subscription', {
+      p_user_id: user.id,
+      p_plan: plan,
+      p_expires_at: expiresAt,
+    });
 
-    if (error) {
-      console.error('Upsert error:', error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (rpcError) {
+      console.error('RPC error:', rpcError);
+      return NextResponse.json({ error: `Failed to grant subscription: ${rpcError.message}` }, { status: 500 });
     }
 
+    console.log('Grant success:', data);
+
     // Create notification
+    const durationText = duration === '1week' ? '1 week' : duration === '2weeks' ? '2 weeks' : duration === '3weeks' ? '3 weeks' : '1 month';
     try {
       await admin.from('notifications').insert({
         user_id: user.id,
         type: 'gifted_plan',
-        title: `You've been gifted a ${plan === 'starter' ? 'week' : 'month'} of ${getPlanName(plan)}!`,
-        message: `Admin granted you ${plan} plan. Enjoy! 🎉`,
+        title: `You've been gifted ${durationText} of ${getPlanName(plan)}!`,
+        message: `Admin granted you ${plan} plan for ${durationText}. Enjoy! 🎉`,
         read: false,
         created_at: new Date().toISOString(),
       });
-    } catch {
-      // Notifications table might not exist yet
+    } catch (notifError) {
+      console.error('Notification insert error:', notifError);
+      // Don't fail the grant if notifications fail
     }
 
-    return NextResponse.json({ ok: true, email, userId: user.id, plan, expiresAt });
+    return NextResponse.json({ ok: true, email, userId: user.id, plan, expiresAt, duration });
   } catch (e) {
     console.error('Grant by email error:', e);
     return NextResponse.json(
