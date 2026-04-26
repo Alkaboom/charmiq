@@ -13,16 +13,6 @@ const PLAN_OPTIONS = [
   { value: 'elite', label: 'Elite ($29.99/mo)' },
 ] as const;
 
-const PRODUCT_OPTIONS = [
-  { value: '', label: 'auto' },
-  { value: 'trial', label: 'trial' },
-  { value: 'starter', label: 'starter' },
-  { value: 'weekly', label: 'weekly' },
-  { value: 'monthly', label: 'monthly' },
-  { value: 'pro', label: 'pro' },
-  { value: 'elite', label: 'elite' },
-] as const;
-
 type Filter = 'all' | 'paid' | 'free' | 'trial';
 
 function fmtDate(iso: string | null): string {
@@ -310,7 +300,6 @@ function EditPlanModal({
   onSaved: () => void;
 }) {
   const [plan, setPlan] = useState(user.plan ?? 'free');
-  const [productPlan, setProductPlan] = useState(user.productPlan ?? '');
   const [expiresAt, setExpiresAt] = useState(
     user.expiresAt ? new Date(user.expiresAt).toISOString().slice(0, 10) : ''
   );
@@ -321,7 +310,6 @@ function EditPlanModal({
     try {
       const body = {
         plan,
-        productPlan: productPlan || null,
         expiresAt: expiresAt ? new Date(expiresAt + 'T00:00:00Z').toISOString() : null,
       };
       const res = await fetch(`/api/admin/users/${user.id}/grant`, {
@@ -348,7 +336,7 @@ function EditPlanModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-md rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-white">Edit subscription</h2>
+        <h2 className="text-lg font-semibold text-white">Edit Plan</h2>
         <p className="mt-1 text-xs text-subtext">{user.email}</p>
 
         <div className="mt-5 space-y-4">
@@ -359,24 +347,11 @@ function EditPlanModal({
               onChange={(e) => setPlan(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
             >
-              {PLAN_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
+              <option value="free">Free (0 prompts)</option>
+              <option value="starter">Starter (60/week)</option>
+              <option value="pro">Pro (300/week)</option>
+              <option value="elite">Elite (unlimited)</option>
             </select>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-medium uppercase tracking-wider text-subtext">Product (optional)</label>
-            <select
-              value={productPlan}
-              onChange={(e) => setProductPlan(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
-            >
-              {PRODUCT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-            <p className="mt-1 text-[10px] text-subtext">Set to &quot;trial&quot; for trial windows; otherwise leave on auto.</p>
           </div>
 
           <div>
@@ -387,7 +362,7 @@ function EditPlanModal({
               onChange={(e) => setExpiresAt(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-white/10 bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-violet/40"
             />
-            <p className="mt-1 text-[10px] text-subtext">Leave blank for free; default 30 days when paid plan picked without date.</p>
+            <p className="mt-1 text-[10px] text-subtext">Leave blank for free plan; defaults to 30 days for paid plans.</p>
           </div>
         </div>
 

@@ -76,6 +76,23 @@ function UsageBar({
     );
   }
 
+  // If limit is 0 (free tier), show "0 / 0" explicitly
+  if (limit === 0) {
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-subtext">{label}</span>
+          <span className="text-xs font-medium text-white">
+            {used} <span className="text-subtext">/</span> {limit}
+          </span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
+          <div className="h-full rounded-full bg-red-500" style={{ width: '0%' }} />
+        </div>
+      </div>
+    );
+  }
+
   const max = limit ?? 1;
   const pct = max > 0 ? Math.min(used / max, 1) : 0;
 
@@ -84,7 +101,7 @@ function UsageBar({
       <div className="flex items-center justify-between">
         <span className="text-xs text-subtext">{label}</span>
         <span className="text-xs font-medium text-white">
-          {used} <span className="text-subtext">of</span> {max}
+          {used} <span className="text-subtext">/</span> {max}
         </span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
