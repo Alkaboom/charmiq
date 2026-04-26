@@ -19,7 +19,7 @@ function SignupForm() {
     if (redirect === 'upgrade' && plan) {
       return `/upgrade?plan=${encodeURIComponent(plan)}`;
     }
-    return '/dashboard';
+    return '/upgrade';
   }, [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
