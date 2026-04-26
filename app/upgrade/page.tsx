@@ -27,6 +27,7 @@ function UpgradeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const preselect = searchParams.get('plan') as Plan | null;
+  const isNewUserLanding = searchParams.get('new') === 'true';
   const [selected, setSelected] = useState<Plan | null>(preselect && ['trial', 'starter', 'pro', 'elite'].includes(preselect) ? preselect : null);
   const [loading, setLoading] = useState<Plan | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -47,10 +48,14 @@ function UpgradeContent() {
 
   useEffect(() => {
     const p = searchParams.get('plan') as Plan | null;
+    if (isNewUserLanding) {
+      setSelected('trial');
+      return;
+    }
     if (p && ['trial', 'starter', 'pro', 'elite'].includes(p)) {
       setSelected(p);
     }
-  }, [searchParams]);
+  }, [isNewUserLanding, searchParams]);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data: { user } }) => {
@@ -250,6 +255,13 @@ function UpgradeContent() {
       ) : null}
 
       <div className="mx-auto w-full max-w-md">
+        {isNewUserLanding ? (
+          <div className="mb-4 rounded-2xl border border-violet/30 bg-violet/10 px-4 py-3 text-sm text-violet-100">
+            <span className="font-semibold">Welcome to CharmIQ 🎉</span>{' '}
+            Start your 3-day trial for just $0.99
+          </div>
+        ) : null}
+
         <button
           type="button"
           onClick={handleBackClick}
