@@ -45,6 +45,7 @@ export async function POST(req: Request) {
   const admin = createAdminClient();
 
   try {
+    // Find user by email
     const { data: users, error: listErr } = await admin.auth.admin.listUsers();
     if (listErr) {
       return NextResponse.json({ error: listErr.message }, { status: 500 });
@@ -55,28 +56,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `User with email ${email} not found` }, { status: 404 });
     }
 
-    const { data: existing } = await admin
-      .from('subscriptions')
-      .select('id')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    // Use the RPC function to grant subscription
+    const { data, error } = await admin.rpc('upsert_user_subscription', {
+      p_user_id: user.id,
+      p_plan: plan,
+      p_expires_at: expiresAt,
+    });
 
-    if (existing) {
-      await admin
-        .from('subscriptions')
-        .update({ plan, expires_at: expiresAt, updated_at: new Date().toISOString() })
-        .eq('user_id', user.id);
-    } else {
-      await admin.from('subscriptions').insert({
-        user_id: user.id,
-        plan,
-        expires_at: expiresAt,
-        updated_at: new Date().toISOString(),
-      });
+    if (error) {
+      console.error('RPC error:', error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (data?.error) {
+      return NextResponse.json({ error: data.error }, { status: 400 });
     }
 
     return NextResponse.json({ ok: true, email, userId: user.id, plan, expiresAt });
   } catch (e) {
+    console.error('Grant by email error:', e);
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to grant subscription' },
       { status: 500 }

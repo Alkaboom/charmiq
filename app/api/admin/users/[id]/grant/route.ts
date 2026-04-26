@@ -44,33 +44,25 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const admin = createAdminClient();
 
   try {
-    // Check if subscription row exists
-    const { data: existing } = await admin
-      .from('subscriptions')
-      .select('id')
-      .eq('user_id', targetId)
-      .maybeSingle();
+    // Use the stored function to bypass schema cache issues entirely
+    const { data, error } = await admin.rpc('upsert_user_subscription', {
+      p_user_id: targetId,
+      p_plan: plan,
+      p_expires_at: expiresAt,
+    });
 
-    if (existing) {
-      // Update existing
-      const { error: updErr } = await admin
-        .from('subscriptions')
-        .update({ plan, expires_at: expiresAt, updated_at: new Date().toISOString() })
-        .eq('user_id', targetId);
-      if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
-    } else {
-      // Insert new
-      const { error: insErr } = await admin.from('subscriptions').insert({
-        user_id: targetId,
-        plan,
-        expires_at: expiresAt,
-        updated_at: new Date().toISOString(),
-      });
-      if (insErr) return NextResponse.json({ error: insErr.message }, { status: 500 });
+    if (error) {
+      console.error('RPC error:', error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    if (data?.error) {
+      return NextResponse.json({ error: data.error }, { status: 400 });
     }
 
     return NextResponse.json({ ok: true, plan, expiresAt });
   } catch (e) {
+    console.error('Grant error:', e);
     return NextResponse.json(
       { error: e instanceof Error ? e.message : 'Failed to update subscription' },
       { status: 500 }
