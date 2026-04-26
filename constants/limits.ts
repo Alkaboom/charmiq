@@ -5,7 +5,7 @@ export const LIMITS: Record<
   PlanTier,
   { maxCharacters: number; responsesPerDay: number }
 > = {
-  free: { maxCharacters: 0, responsesPerDay: 0 },
+  free: { maxCharacters: 3, responsesPerDay: 0 },
   /** Starter / Starter Pack week — aligned with product caps in lib/usage (rolling 7d for prompts) */
   starter: { maxCharacters: 3, responsesPerDay: 60 },
   pro: { maxCharacters: 12, responsesPerDay: 300 },

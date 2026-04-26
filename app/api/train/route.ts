@@ -11,6 +11,7 @@ import {
 import { errorMessageForClient, serializeErrorForLog } from '@/lib/server-errors';
 import { pathsToImageParts } from '@/lib/images';
 import { createClient } from '@/lib/supabase/server';
+import { checkDailyResponseUsage } from '@/lib/usage';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -25,6 +26,20 @@ export async function POST(request: Request) {
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized', stage: 'auth' }, { status: 401 });
+    }
+
+    // Block training (heavy AI call) for free / no-subscription users.
+    const usage = await checkDailyResponseUsage(user.id, user.email);
+    if (!usage.allowed && usage.plan === 'free') {
+      return NextResponse.json(
+        {
+          error: 'Subscribe to train your character.',
+          code: 'PAYWALL',
+          stage: 'paywall',
+          usage,
+        },
+        { status: 402 },
+      );
     }
 
     const body = (await request.json()) as {

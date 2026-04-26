@@ -18,6 +18,7 @@ const AUTH_PATH_PREFIXES = [
   '/subscribe',
   '/tools',
   '/profile',
+  '/admin',
 ];
 
 function pathRequiresAuth(pathname: string): boolean {

@@ -67,15 +67,16 @@ export default function CreateView() {
     })();
   }, []);
 
-  // Block free users (characterLimit === 0) from creating profiles.
-  const blockedFromCreating = Boolean(
-    usage &&
-      !usage.isAdmin &&
-      usage.characterLimit !== null &&
-      usage.characterLimit !== undefined &&
-      usage.characterLimit <= 0
+  // Free users can create profiles to explore the flow, but they hit the paywall
+  // when they actually run training (the first AI call). The block at this step
+  // is purely about per-plan character count.
+  const blockedFromCreating = false;
+  // Free users can't generate (responsesPerDay = 0) — block training.
+  const blockedFromTraining = Boolean(
+    usage && !usage.isAdmin && !usage.unlimited && usage.allowed === false
   );
   const planLabel = usage?.plan ? String(usage.plan) : 'free';
+  const [trainingPaywall, setTrainingPaywall] = useState(false);
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
@@ -192,12 +193,6 @@ export default function CreateView() {
   );
 
   async function submitStep1() {
-    // Block free users up-front — don't let them waste effort on the form.
-    if (blockedFromCreating) {
-      setLimitError({ plan: planLabel, limit: 0 });
-      return;
-    }
-
     // JS-only validation — never relies on native browser form validation
     let valid = true;
     setNameError(null);
@@ -250,6 +245,10 @@ export default function CreateView() {
 
   async function goTrain() {
     if (!characterId) return;
+    if (blockedFromTraining) {
+      setTrainingPaywall(true);
+      return;
+    }
     if (trainingMode === 'screenshots' && files.length < MIN) {
       toast.error(`Upload at least ${MIN} screenshots.`);
       return;
@@ -268,8 +267,15 @@ export default function CreateView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const parsed = await parseFetchJson<{ ok?: boolean }>(res);
-      if (!parsed.ok) throw new Error(formatApiErrorForToast(parsed.error));
+      const parsed = await parseFetchJson<{ ok?: boolean; code?: string }>(res);
+      if (!parsed.ok) {
+        if (parsed.error?.code === 'PAYWALL' || res.status === 402) {
+          setTrainingPaywall(true);
+          setStep(2);
+          return;
+        }
+        throw new Error(formatApiErrorForToast(parsed.error));
+      }
       toast.success(`${name} is ready.`);
       router.push(`/chat/${characterId}`);
     } catch (e) {
@@ -330,16 +336,16 @@ export default function CreateView() {
         <div key="create-form-step1" className={step === 1 ? 'mt-8 space-y-5' : 'hidden'}>
           <h1 className="text-2xl font-bold text-white">Create Profile</h1>
 
-          {/* Out-of-plan banner for free users */}
-          {blockedFromCreating ? (
-            <div className="rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+          {/* Heads-up banner for free users — training requires paid plan */}
+          {blockedFromTraining ? (
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-white">Subscription required</p>
-                  <p className="mt-0.5 text-xs text-subtext">Free accounts can&apos;t create profiles. Upgrade to start training.</p>
+                  <p className="text-sm font-semibold text-white">Subscription required to train</p>
+                  <p className="mt-0.5 text-xs text-subtext">You can build a profile now. Training and chatting unlocks with any paid plan.</p>
                 </div>
-                <Link href="/upgrade" className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400">
-                  Upgrade Now
+                <Link href="/upgrade" className="shrink-0 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-black shadow-lg transition hover:bg-amber-400">
+                  Upgrade
                 </Link>
               </div>
             </div>
@@ -470,10 +476,9 @@ export default function CreateView() {
           <button
             type="button"
             onClick={() => void submitStep1()}
-            disabled={blockedFromCreating}
-            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
+            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow"
           >
-            {blockedFromCreating ? 'Upgrade required' : 'Continue'}
+            Continue
           </button>
         </div>
 
@@ -556,11 +561,14 @@ export default function CreateView() {
 
           <button
             type="button"
-            disabled={trainingMode === 'screenshots' ? files.length < MIN : chatLog.trim().length < 100}
+            disabled={
+              blockedFromTraining ||
+              (trainingMode === 'screenshots' ? files.length < MIN : chatLog.trim().length < 100)
+            }
             onClick={() => void goTrain()}
             className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-40"
           >
-            Start Training
+            {blockedFromTraining ? 'Subscribe to Train' : 'Start Training'}
           </button>
         </div>
 
@@ -571,6 +579,37 @@ export default function CreateView() {
         </div>
 
       </div>
+
+      {/* Training Paywall Modal */}
+      {trainingPaywall ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
+            <h2 className="text-lg font-semibold text-white">Subscription required</h2>
+            <p className="mt-2 text-sm text-subtext">
+              Training your character uses our AI engine — that&apos;s a paid feature. Pick a plan to keep going.
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <Link
+                href="/upgrade"
+                className="rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-black transition hover:brightness-110"
+              >
+                View Plans
+              </Link>
+              <button
+                type="button"
+                onClick={() => setTrainingPaywall(false)}
+                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+              >
+                Maybe Later
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Character Limit Modal */}
       {limitError ? (
