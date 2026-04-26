@@ -9,7 +9,6 @@ const ALLOWED_PRODUCTS = new Set(['trial', 'starter', 'weekly', 'monthly', 'pro'
 type Body = {
   plan?: string;
   productPlan?: string | null;
-  /** ISO timestamp; default = +30 days from now when granting paid plan */
   expiresAt?: string | null;
 };
 
@@ -54,31 +53,42 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
   const admin = createAdminClient();
 
-  const { data: existing, error: selErr } = await admin
-    .from('subscriptions')
-    .select('id')
-    .eq('user_id', targetId)
-    .maybeSingle();
+  try {
+    // Use raw SQL to bypass Supabase schema cache issues
+    const { error } = await admin.rpc('set_user_subscription', {
+      p_user_id: targetId,
+      p_plan: plan,
+      p_product_plan: productPlan,
+      p_expires_at: expiresAt,
+    });
 
-  if (selErr) {
-    return NextResponse.json({ error: selErr.message }, { status: 500 });
+    if (error) {
+      // If RPC doesn't exist, fall back to direct insert/update
+      const { data: existing } = await admin
+        .from('subscriptions')
+        .select('id')
+        .eq('user_id', targetId)
+        .maybeSingle();
+
+      const payload = {
+        user_id: targetId,
+        plan,
+        product_plan: productPlan,
+        expires_at: expiresAt,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (existing) {
+        const { error: updErr } = await admin.from('subscriptions').update(payload).eq('user_id', targetId);
+        if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 });
+      } else {
+        const { error: insErr } = await admin.from('subscriptions').insert(payload);
+        if (insErr) return NextResponse.json({ error: insErr.message }, { status: 500 });
+      }
+    }
+
+    return NextResponse.json({ ok: true, plan, productPlan, expiresAt });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'Unknown error' }, { status: 500 });
   }
-
-  const payload = {
-    user_id: targetId,
-    plan,
-    product_plan: productPlan,
-    expires_at: expiresAt,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (existing) {
-    const { error } = await admin.from('subscriptions').update(payload).eq('user_id', targetId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  } else {
-    const { error } = await admin.from('subscriptions').insert(payload);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ ok: true, plan, productPlan, expiresAt });
 }

@@ -322,7 +322,7 @@ function EditPlanModal({
       const body = {
         plan,
         productPlan: productPlan || null,
-        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+        expiresAt: expiresAt ? new Date(expiresAt + 'T00:00:00Z').toISOString() : null,
       };
       const res = await fetch(`/api/admin/users/${user.id}/grant`, {
         method: 'POST',
@@ -330,11 +330,16 @@ function EditPlanModal({
         body: JSON.stringify(body),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Failed');
+      if (!res.ok) {
+        const errMsg = data.error ?? 'Failed to update';
+        throw new Error(errMsg);
+      }
       toast.success(`Updated ${user.email}`);
       onSaved();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to update');
+      const msg = e instanceof Error ? e.message : 'Failed to update';
+      console.error('Grant error:', msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
