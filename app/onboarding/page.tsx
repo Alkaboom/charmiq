@@ -313,24 +313,9 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex -space-x-2">
-                  {['J', 'M', 'T'].map((initial, index) => (
-                    <div
-                      key={initial}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0A0A0F] bg-[#7C3AED] text-xs font-black text-white"
-                      style={{ opacity: 1 - index * 0.12 }}
-                    >
-                      {initial}
-                    </div>
-                  ))}
-                </div>
-                <p className="flex-1 text-right text-sm font-bold text-white">
-                  Join 10,000+ guys already using CharmIQ
-                </p>
-              </div>
-            </div>
+            <p className="mt-6 text-center text-xs text-subtext/60">
+              The most advanced AI texting coach on the market
+            </p>
 
             <div className="mt-6">
               <Link
