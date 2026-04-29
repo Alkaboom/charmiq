@@ -92,7 +92,7 @@ const GRID_FEATURES = [
   },
   {
     title: 'Character Memory',
-    desc: 'Builds a full profile for each girl — her vibe, past messages, energy, and patterns — always remembered.',
+    desc: 'Builds a full profile for each girl: her vibe, past messages, energy, and patterns, always remembered.',
     icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="rgba(168,85,247,0.9)" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" /></svg>,
   },
   {
@@ -102,17 +102,17 @@ const GRID_FEATURES = [
   },
   {
     title: 'Mood Detection',
-    desc: 'Reads whether she\'s flirty, cold, distant, or interested — and adapts your tone in real time.',
+    desc: 'Reads whether she\'s flirty, cold, distant, or interested and adapts your tone in real time.',
     icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="rgba(168,85,247,0.9)" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
   },
   {
     title: 'Escalation Engine',
-    desc: 'Knows when to push into romantic tension, hold back, or ignite an intense moment — on demand.',
+    desc: 'Knows when to push into romantic tension, hold back, or ignite an intense moment, on demand.',
     icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="rgba(168,85,247,0.9)" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>,
   },
   {
     title: 'Works Everywhere',
-    desc: 'Instagram, WhatsApp, Tinder, Hinge, Snapchat, iMessage — any app, any conversation.',
+    desc: 'Instagram, WhatsApp, Tinder, Hinge, Snapchat, iMessage, any app, any conversation.',
     icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="rgba(168,85,247,0.9)" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 8.25h3m-3 3.75h3M6.75 18H17.25" /></svg>,
   },
 ];
@@ -155,9 +155,9 @@ const PLATFORMS = ['Instagram', 'WhatsApp', 'Tinder', 'Snapchat', 'Hinge', 'iMes
 const FAQ_ITEMS = [
   { q: 'How does CharmIQ work?', a: 'You upload screenshots of your conversation. CharmIQ reads the context, picks up her texting style, and generates 3 replies tailored to the situation. Pick one, copy it, send it.' },
   { q: 'Is my data private?', a: 'Yes. Screenshots are processed by AI to extract context and are not stored permanently. We never sell your data. Full details in our Privacy Policy.' },
-  { q: 'Can I cancel anytime?', a: 'Yes — cancel anytime in Settings. Your access continues until the end of your current billing period. No refunds — all sales are final.' },
+  { q: 'Can I cancel anytime?', a: 'Yes, cancel anytime in Settings. Your access continues until the end of your current billing period. No refunds, all sales are final.' },
   { q: "What's the difference between the avatars?", a: 'Charmer is witty and charismatic. Romantic is deep and warm. Smooth handles every test she throws. Freak is bold, direct, and limitless. Each produces completely different replies.' },
-  { q: 'Does it work on any platform?', a: 'Yes. Works for any text-based conversation — Instagram, WhatsApp, Tinder, Snapchat, iMessage, or anything else.' },
+  { q: 'Does it work on any platform?', a: 'Yes. Works for any text-based conversation: Instagram, WhatsApp, Tinder, Snapchat, iMessage, or anything else.' },
 ] as const;
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -182,7 +182,7 @@ export default function LandingPage() {
   }, [router]);
 
   /* shared style tokens */
-  const sub = 'rgba(255,255,255,0.52)';    /* lighter subtext */
+  const sub = 'rgba(255,255,255,0.68)';    /* lighter subtext */
   const card = '#0e0e10';
   const border = 'rgba(255,255,255,0.07)';
 
@@ -280,12 +280,12 @@ export default function LandingPage() {
 
         {/* ── PILL NAV ─────────────────────────────────────────────────────── */}
         <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', width: 'calc(100% - 32px)', maxWidth: 1100, zIndex: 50 }}>
-          <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 52, borderRadius: 999, background: 'rgba(10,10,12,0.68)', border: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(20px)', padding: '0 8px 0 20px' }}>
+          <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60, borderRadius: 999, background: 'rgba(0,0,0,0.92)', border: '1px solid rgba(120,120,128,0.18)', backdropFilter: 'blur(20px)', padding: '0 12px 0 24px' }}>
             <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <Image src="/charmiq-logo.png" alt="CharmIQ" width={26} height={26} className="rounded-lg" />
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>CharmIQ</span>
+              <Image src="/charmiq-logo.png" alt="CharmIQ" width={32} height={32} className="rounded-lg" />
+              <span style={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>CharmIQ</span>
             </Link>
-            <div className="hidden md:flex items-center gap-6" style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.48)' }}>
+            <div className="hidden md:flex items-center gap-7" style={{ fontSize: 14.5, color: 'rgba(255,255,255,0.68)' }}>
               {['#features', '#avatars', '#memory', '#pricing', '#faq'].map((h) => (
                 <a key={h} href={h} className="hover:text-white transition-colors capitalize">
                   {h.slice(1).replace('-', ' ')}
@@ -293,8 +293,8 @@ export default function LandingPage() {
               ))}
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/login" className="hidden md:block px-4 py-2 text-[13px] transition-colors hover:text-white" style={{ color: 'rgba(255,255,255,0.48)' }}>Login</Link>
-              <Link href="/onboarding" style={{ background: '#7C3AED', borderRadius: 999, padding: '0 20px', height: 36, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 600, color: '#fff' }} className="transition hover:brightness-110 whitespace-nowrap">
+              <Link href="/login" className="hidden md:block px-4 py-2 text-[14px] transition-colors hover:text-white" style={{ color: 'rgba(255,255,255,0.68)' }}>Login</Link>
+              <Link href="/onboarding" style={{ background: '#7C3AED', borderRadius: 999, padding: '0 22px', height: 40, display: 'flex', alignItems: 'center', fontSize: 14, fontWeight: 600, color: '#fff' }} className="transition hover:brightness-110 whitespace-nowrap">
                 Get Started
               </Link>
             </div>
@@ -306,7 +306,7 @@ export default function LandingPage() {
           <div className="ha1 mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold"
             style={{ borderColor: 'rgba(124,58,237,0.3)', background: 'rgba(124,58,237,0.08)', color: '#A855F7' }}>
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#A855F7]" />
-            AI-Powered Texting Coach for Men
+            Your unfair advantage in her DMs
           </div>
 
           {/* NO full stops */}
@@ -315,9 +315,8 @@ export default function LandingPage() {
             <span className="gradient-text">Start Charming</span>
           </h1>
 
-          <p className="ha3 mt-5 max-w-xl text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Upload her screenshots, pick your style, and get 3 perfect replies in seconds.
-            The AI texting coach built for men who want to stop overthinking and start winning.
+          <p className="ha3 mt-5 max-w-xl text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.65)' }}>
+            Ten other guys are DMing her. Make sure you're the interesting one.
           </p>
 
           <div className="ha4 mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -326,24 +325,75 @@ export default function LandingPage() {
               Start Trial →
             </Link>
             <a href="#features" className="rounded-full border px-7 py-3.5 text-[15px] font-semibold transition hover:bg-white/5 hover:border-white/30"
-              style={{ borderColor: 'rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.65)' }}>
+              style={{ borderColor: 'rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.7)' }}>
               See How It Works
             </a>
           </div>
 
           {/* Platform pills */}
           <div className="ha5 mt-12">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.3)' }}>Works on</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.35)' }}>Works on</p>
             <div className="flex flex-wrap justify-center gap-2">
               {PLATFORMS.map((p) => (
                 <span key={p} className="rounded-full border px-4 py-1.5 text-[13px]"
-                  style={{ borderColor: 'rgba(255,255,255,0.09)', color: 'rgba(255,255,255,0.45)', background: 'rgba(255,255,255,0.02)' }}>
+                  style={{ borderColor: 'rgba(255,255,255,0.09)', color: 'rgba(255,255,255,0.52)', background: 'rgba(255,255,255,0.02)' }}>
                   {p}
                 </span>
               ))}
             </div>
           </div>
+        </section>
 
+        {/* ── AVATARS ──────────────────────────────────────────────────────── */}
+        <section id="avatars" style={{ padding: '60px 24px 0 24px' }}>
+          <div className="mx-auto max-w-6xl">
+            <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Avatars</p></Fade>
+            <Fade delay={60} className="mb-12 text-center">
+              <h2 className="text-3xl font-bold sm:text-4xl">Choose Your Style</h2>
+              <p className="mt-3 text-sm" style={{ color: 'rgba(255,255,255,0.65)' }}>Four personalities. Completely different outcomes.</p>
+            </Fade>
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 items-stretch">
+              {[
+                { name: 'Charmer',  emoji: '😏', trait: 'Charismatic · Witty',   desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',         freak: false },
+                { name: 'Romantic', emoji: '🌹', trait: 'Warm · Adoring',         desc: 'Knows exactly how to love her right. Makes her feel seen, at home, adored and deeply special.',             freak: false },
+                { name: 'Smooth',   emoji: '🎯', trait: 'Confident · Composed',   desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',  freak: false },
+                { name: 'Freak',    emoji: '🔥', trait: 'Bold · Limitless',       desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',                     freak: true  },
+              ].map(({ name, emoji, trait, desc, freak }, i) => (
+                <Fade key={name} delay={i * 70} className="h-full">
+                  <Link
+                    href="/onboarding"
+                    className="av-card"
+                    style={{
+                      background: freak ? 'rgba(234,88,12,0.12)' : card,
+                      border: freak ? '1px solid rgba(249,115,22,0.35)' : `1px solid ${border}`,
+                      borderRadius: 14, padding: 24, textAlign: 'center',
+                      position: 'relative', height: '100%', display: 'flex',
+                      flexDirection: 'column', alignItems: 'center',
+                    }}
+                  >
+                    {freak && (
+                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: 'rgba(234,88,12,0.7)', padding: '2px 8px', borderRadius: 999 }}>18+</span>
+                    )}
+                    <div style={{
+                      width: 56, height: 56, borderRadius: 14,
+                      background: freak ? 'rgba(234,88,12,0.15)' : 'rgba(124,58,237,0.1)',
+                      border: freak ? '1px solid rgba(249,115,22,0.3)' : '1px solid rgba(124,58,237,0.18)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px',
+                    }}>
+                      {emoji}
+                    </div>
+                    <h3 className="mb-1 text-[15px] font-bold text-white">{name}</h3>
+                    <span style={{ display: 'inline-block', fontSize: 11, color: freak ? '#FB923C' : '#7C3AED', background: freak ? 'rgba(234,88,12,0.12)' : 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
+                    <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.65)' }}>{desc}</p>
+                  </Link>
+                </Fade>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── HERO CHAT MOCKUP ──────────────────────────────────────────────── */}
+        <section className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-24" style={{ paddingTop: 80 }}>
           {/* Chat mockup */}
           <Fade delay={200} className="mt-14 w-full max-w-sm">
             <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 20, padding: 20 }}>
@@ -380,61 +430,13 @@ export default function LandingPage() {
           </Fade>
         </section>
 
-        {/* ── AVATARS ──────────────────────────────────────────────────────── */}
-        <section id="avatars" style={{ padding: '80px 24px', borderTop: `1px solid ${border}` }}>
-          <div className="mx-auto max-w-6xl">
-            <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Avatars</p></Fade>
-            <Fade delay={60} className="mb-12 text-center">
-              <h2 className="text-3xl font-bold sm:text-4xl">Choose Your Style</h2>
-              <p className="mt-3 text-sm" style={{ color: sub }}>Four personalities. Completely different outcomes.</p>
-            </Fade>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 items-stretch">
-              {[
-                { name: 'Charmer',  emoji: '😏', trait: 'Charismatic · Witty',   desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',         freak: false },
-                { name: 'Romantic', emoji: '🌹', trait: 'Warm · Adoring',         desc: 'Knows exactly how to love her right — makes her feel seen, at home, adored, and deeply special.',             freak: false },
-                { name: 'Smooth',   emoji: '🎯', trait: 'Confident · Composed',   desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',  freak: false },
-                { name: 'Freak',    emoji: '🔥', trait: 'Bold · Limitless',       desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',                     freak: true  },
-              ].map(({ name, emoji, trait, desc, freak }, i) => (
-                <Fade key={name} delay={i * 70} className="h-full">
-                  <Link
-                    href="/onboarding"
-                    className="av-card"
-                    style={{
-                      background: freak ? 'rgba(234,88,12,0.12)' : card,
-                      border: freak ? '1px solid rgba(249,115,22,0.35)' : `1px solid ${border}`,
-                      borderRadius: 14, padding: 24, textAlign: 'center',
-                      position: 'relative', height: '100%', display: 'flex',
-                      flexDirection: 'column', alignItems: 'center',
-                    }}
-                  >
-                    {freak && (
-                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: 'rgba(234,88,12,0.7)', padding: '2px 8px', borderRadius: 999 }}>18+</span>
-                    )}
-                    <div style={{
-                      width: 56, height: 56, borderRadius: 14,
-                      background: freak ? 'rgba(234,88,12,0.15)' : 'rgba(124,58,237,0.1)',
-                      border: freak ? '1px solid rgba(249,115,22,0.3)' : '1px solid rgba(124,58,237,0.18)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px',
-                    }}>
-                      {emoji}
-                    </div>
-                    <h3 className="mb-1 text-[15px] font-bold text-white">{name}</h3>
-                    <span style={{ display: 'inline-block', fontSize: 11, color: freak ? '#FB923C' : '#7C3AED', background: freak ? 'rgba(234,88,12,0.12)' : 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
-                    <p className="text-sm leading-relaxed" style={{ color: sub }}>{desc}</p>
-                  </Link>
-                </Fade>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ── HOW IT WORKS ─────────────────────────────────────────────────── */}
         <section id="features" style={{ padding: '80px 24px', borderTop: `1px solid ${border}` }}>
           <div className="mx-auto max-w-6xl">
             <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>How It Works</p></Fade>
             <Fade delay={60} className="mb-12 text-center">
               <h2 className="text-3xl font-bold sm:text-4xl">Three steps to better texts</h2>
-              <p className="mt-3 text-sm" style={{ color: sub }}>Upload. Pick your style. Send better messages.</p>
+              <p className="mt-3 text-sm" style={{ color: 'rgba(255,255,255,0.68)' }}>Upload. Pick your style. Send better messages.</p>
             </Fade>
             <div className="grid gap-4 md:grid-cols-3">
               {[
@@ -494,7 +496,7 @@ export default function LandingPage() {
                 </h2>
                 <p className="text-base leading-relaxed mb-10" style={{ color: 'rgba(255,255,255,0.6)' }}>
                   Build a profile for every girl you&apos;re talking to. CharmIQ memorises her texting patterns,
-                  past messages, energy levels, and personality — so every time you open a conversation,
+                  past messages, energy levels, and personality so every time you open a conversation,
                   it picks up exactly where you left off.
                 </p>
 
@@ -503,13 +505,13 @@ export default function LandingPage() {
                     {
                       num: 1,
                       title: 'Build Her Profile',
-                      desc: 'Upload screenshots and CharmIQ instantly creates a persistent character — her name, platform, personality, texting style, and energy, all saved.',
+                      desc: 'Upload screenshots and CharmIQ instantly creates a persistent character: her name, platform, personality, texting style, and energy, all saved.',
                       tag: 'Profile Created',
                     },
                     {
                       num: 2,
-                      title: 'She Learns Her Patterns',
-                      desc: 'Every message you train it on deepens the profile. Her humour, her moods, her flirting style, the way she tests you — all tracked and remembered.',
+                      title: 'Learn Her Patterns',
+                      desc: 'Every message you train it on deepens the profile. Her humour, her moods, her flirting style, the way she tests you, all tracked and remembered.',
                       tag: 'Pattern Detected',
                     },
                     {
@@ -609,7 +611,7 @@ export default function LandingPage() {
             <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Why CharmIQ?</p></Fade>
             <Fade delay={60} className="mb-10 text-center">
               <h2 className="text-3xl font-bold sm:text-4xl">Powerful tools built for men</h2>
-              <p className="mt-3 text-sm" style={{ color: sub }}>Everything you need to text better, in one app.</p>
+              <p className="mt-3 text-sm" style={{ color: 'rgba(255,255,255,0.68)' }}>Everything you need to text better, in one app.</p>
             </Fade>
             <Fade delay={100}>
               <div className="fg">
@@ -788,7 +790,7 @@ export default function LandingPage() {
             <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>FAQ</p></Fade>
             <Fade delay={60} className="mb-10 text-center">
               <h2 className="text-3xl font-bold sm:text-4xl">Your Questions, Answered</h2>
-              <p className="mt-3 text-sm" style={{ color: sub }}>Everything you need to know about CharmIQ.</p>
+              <p className="mt-3 text-sm" style={{ color: 'rgba(255,255,255,0.68)' }}>Everything you need to know about CharmIQ.</p>
             </Fade>
             <div className="space-y-2">
               {FAQ_ITEMS.map((item, i) => {
@@ -825,7 +827,7 @@ export default function LandingPage() {
                 Ready to take control<br />
                 <span className="gradient-text">of your conversations?</span>
               </h2>
-              <p className="mt-4 text-base" style={{ color: sub }}>Join the guys who let CharmIQ do the hard part.</p>
+              <p className="mt-4 text-base" style={{ color: 'rgba(255,255,255,0.68)' }}>Join the guys who let CharmIQ do the hard part.</p>
               <Link href="/onboarding" className="mt-8 inline-block rounded-full px-9 py-3.5 text-base font-bold text-white transition hover:brightness-110"
                 style={{ background: '#7C3AED', boxShadow: '0 0 36px rgba(124,58,237,0.4)' }}>
                 Get Started Now →
@@ -845,7 +847,7 @@ export default function LandingPage() {
                   <Image src="/charmiq-logo.png" alt="CharmIQ" width={26} height={26} className="rounded-md" />
                   <span className="text-base font-bold text-white">CharmIQ</span>
                 </div>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed" style={{ color: sub }}>The AI texting coach for men. Secure, fast, and seamless.</p>
+                <p className="mt-3 max-w-xs text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.68)' }}>The AI texting coach for men. Secure, fast, and seamless.</p>
               </div>
               <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
                 <div>
