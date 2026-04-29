@@ -316,7 +316,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="ha3 mt-5 max-w-xl text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.65)' }}>
-            Ten other guys are DMing her. Make sure you're the interesting one.
+            Ten other guys are DMing her. Make sure you&apos;re the interesting one.
           </p>
 
           <div className="ha4 mt-8 flex flex-wrap items-center justify-center gap-3">
