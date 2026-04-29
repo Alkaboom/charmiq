@@ -164,12 +164,12 @@ export default function LandingPage() {
     <>
       <style>{`
         :root {
-          --bg: #050508;
+          --bg: #000000;
           --card: #0D0D14;
           --border: rgba(124,58,237,0.12);
           --accent: #7C3AED;
           --accent-light: #A855F7;
-          --text: #F8F8FF;
+          --text: #FFFFFF;
           --subtext: #71717A;
           --glow: rgba(124,58,237,0.25);
         }
@@ -202,7 +202,7 @@ export default function LandingPage() {
         }
 
         .gradient-text {
-          background: linear-gradient(135deg, #A855F7 0%, #7C3AED 50%, #6D28D9 100%);
+          background: linear-gradient(135deg, #C084FC, #A855F7, #9333EA);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -212,44 +212,11 @@ export default function LandingPage() {
       `}</style>
 
       <div style={{ 
-        background: 'var(--bg)',
-        color: 'var(--text)',
+        backgroundColor: '#000000',
+        color: '#FFFFFF',
         fontFamily: 'Inter, system-ui, sans-serif',
         position: 'relative',
-        backgroundImage: `
-          linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px)
-        `,
-        backgroundSize: '60px 60px',
-        maskImage: 'radial-gradient(ellipse at top, black 0%, transparent 70%)',
       }} className="min-h-screen overflow-x-hidden">
-
-        {/* AMBIENT BACKGROUND EFFECTS */}
-        <div style={{
-          position: 'fixed',
-          top: '-200px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '800px',
-          height: '800px',
-          background: 'radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }} />
-
-        <div style={{
-          position: 'fixed',
-          bottom: '-200px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '800px',
-          height: '800px',
-          background: 'radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%)',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }} />
 
         {/* NAV */}
         <nav style={{
@@ -257,8 +224,8 @@ export default function LandingPage() {
           top: 0,
           zIndex: 50,
           backdropFilter: 'blur(12px)',
-          background: 'rgba(5,5,8,0.85)',
-          borderBottom: '1px solid rgba(124,58,237,0.1)',
+          background: 'rgba(0,0,0,0.85)',
+          borderBottom: '1px solid rgba(255,255,255,0.1)',
         }} className="py-4 px-6 flex items-center justify-between">
           <span className="text-xl font-bold text-white">CharmIQ</span>
           <div className="hidden md:flex items-center gap-8 text-sm">
@@ -305,14 +272,14 @@ export default function LandingPage() {
               lineHeight: 1.0,
               letterSpacing: '-0.03em',
             }} className="max-w-5xl uppercase">
-              <span className="text-white">STOP OVERTHINKING.</span>
+              <span style={{ color: '#FFFFFF' }}>STOP OVERTHINKING.</span>
               <br />
               <span className="gradient-text">START CHARMING.</span>
             </h1>
           </FadeSection>
 
           <FadeSection delay={160}>
-            <p className="mt-6 text-lg text-white/50 max-w-lg mx-auto">
+            <p className="mt-6 text-lg max-w-lg mx-auto" style={{ color: '#A1A1AA' }}>
               The AI that texts for you.
             </p>
           </FadeSection>
