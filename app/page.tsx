@@ -246,6 +246,20 @@ export default function LandingPage() {
         @keyframes pulse-ring { 0%,100%{opacity:.5;}50%{opacity:1;} }
         .pulse-ring{animation:pulse-ring 2.8s ease-in-out infinite;}
 
+        /* ── Chat reply option hover ── */
+        .reply-opt {
+          transition: border-color 0.15s, background 0.15s, transform 0.12s;
+          cursor: pointer;
+        }
+        .reply-opt:hover {
+          border-color: rgba(124,58,237,0.5) !important;
+          background: rgba(124,58,237,0.06) !important;
+        }
+        .reply-opt:hover span:first-child {
+          background: rgba(124,58,237,0.28) !important;
+        }
+        .reply-opt:active { transform: scale(0.98); }
+
         /* ── Avatar card interactive ── */
         .av-card {
           display:block; text-decoration:none; color:inherit;
@@ -351,11 +365,15 @@ export default function LandingPage() {
                   { l: 'B', t: "you really believe in those fighting abilities huh" },
                   { l: 'C', t: "don't tempt me, your hips would be against the wall before you finished that sentence" },
                 ].map(({ l, t }) => (
-                  <div key={l} className="flex items-start gap-3 rounded-xl px-3 py-2.5 text-xs cursor-pointer"
-                    style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                  <Link
+                    key={l}
+                    href="/onboarding"
+                    className="reply-opt flex items-start gap-3 rounded-xl px-3 py-2.5 text-xs"
+                    style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', textDecoration: 'none' }}
+                  >
                     <span className="mt-px shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ background: 'rgba(124,58,237,0.15)', color: '#A855F7' }}>{l}</span>
                     <span style={{ color: 'rgba(255,255,255,0.72)' }}>{t}</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -370,23 +388,38 @@ export default function LandingPage() {
               <h2 className="text-3xl font-bold sm:text-4xl">Choose Your Style</h2>
               <p className="mt-3 text-sm" style={{ color: sub }}>Four personalities. Completely different outcomes.</p>
             </Fade>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 items-stretch">
               {[
-                { name: 'Charmer',  emoji: '😏', trait: 'Charismatic · Witty',    desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',              badge: null,  badgeColor: '' },
-                { name: 'Romantic', emoji: '🌹', trait: 'Warm · Adoring',          desc: 'Knows exactly how to love her right — makes her feel seen, at home, adored, and deeply special.',                  badge: null,  badgeColor: '' },
-                { name: 'Smooth',   emoji: '🎯', trait: 'Confident · Composed',    desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',       badge: null,  badgeColor: '' },
-                { name: 'Freak',    emoji: '🔥', trait: 'Bold · Limitless',        desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',                          badge: '18+', badgeColor: '#DC2626' },
-              ].map(({ name, emoji, trait, desc, badge, badgeColor }, i) => (
-                <Fade key={name} delay={i * 70}>
-                  <Link href="/onboarding" className="av-card" style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: 24, textAlign: 'center', position: 'relative' }}>
-                    {badge && (
-                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: badgeColor, padding: '2px 8px', borderRadius: 999 }}>{badge}</span>
+                { name: 'Charmer',  emoji: '😏', trait: 'Charismatic · Witty',   desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',         freak: false },
+                { name: 'Romantic', emoji: '🌹', trait: 'Warm · Adoring',         desc: 'Knows exactly how to love her right — makes her feel seen, at home, adored, and deeply special.',             freak: false },
+                { name: 'Smooth',   emoji: '🎯', trait: 'Confident · Composed',   desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',  freak: false },
+                { name: 'Freak',    emoji: '🔥', trait: 'Bold · Limitless',       desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',                     freak: true  },
+              ].map(({ name, emoji, trait, desc, freak }, i) => (
+                <Fade key={name} delay={i * 70} className="h-full">
+                  <Link
+                    href="/onboarding"
+                    className="av-card"
+                    style={{
+                      background: freak ? 'rgba(234,88,12,0.12)' : card,
+                      border: freak ? '1px solid rgba(249,115,22,0.35)' : `1px solid ${border}`,
+                      borderRadius: 14, padding: 24, textAlign: 'center',
+                      position: 'relative', height: '100%', display: 'flex',
+                      flexDirection: 'column', alignItems: 'center',
+                    }}
+                  >
+                    {freak && (
+                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: 'rgba(234,88,12,0.7)', padding: '2px 8px', borderRadius: 999 }}>18+</span>
                     )}
-                    <div style={{ width: 56, height: 56, borderRadius: 14, background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px' }}>
+                    <div style={{
+                      width: 56, height: 56, borderRadius: 14,
+                      background: freak ? 'rgba(234,88,12,0.15)' : 'rgba(124,58,237,0.1)',
+                      border: freak ? '1px solid rgba(249,115,22,0.3)' : '1px solid rgba(124,58,237,0.18)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px',
+                    }}>
                       {emoji}
                     </div>
                     <h3 className="mb-1 text-[15px] font-bold text-white">{name}</h3>
-                    <span style={{ display: 'inline-block', fontSize: 11, color: '#7C3AED', background: 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
+                    <span style={{ display: 'inline-block', fontSize: 11, color: freak ? '#FB923C' : '#7C3AED', background: freak ? 'rgba(234,88,12,0.12)' : 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
                     <p className="text-sm leading-relaxed" style={{ color: sub }}>{desc}</p>
                   </Link>
                 </Fade>
