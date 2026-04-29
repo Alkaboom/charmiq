@@ -645,7 +645,7 @@ export default function ChatView() {
                 className={`w-full resize-none rounded-xl border px-4 py-2.5 text-sm outline-none transition ${
                   atLimit
                     ? isLightSurface
-                      ? 'border-black/10 bg-black/[0.03] text-subtext/40 placeholder:text-subtext/30'
+                      ? 'border-neutral-400/25 bg-neutral-400/[0.08] text-subtext/40 placeholder:text-subtext/30'
                       : 'border-white/5 bg-white/[0.02] text-subtext/40 placeholder:text-subtext/30'
                     : isLightSurface
                       ? 'border-black/15 text-foreground focus:border-[color:var(--theme-accent)]'

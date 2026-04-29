@@ -65,13 +65,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <ViewToggle />
         </aside>
-        <main className="ml-16 flex-1 view-transition">{children}</main>
+        <main className="ml-16 flex-1 bg-background view-transition">{children}</main>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-[390px] pb-20 view-transition">
+    <div className="mx-auto min-h-screen max-w-[390px] bg-background pb-20 view-transition">
       <div className="fixed right-4 top-4 z-50">
         <ViewToggle />
       </div>

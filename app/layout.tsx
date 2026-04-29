@@ -10,6 +10,7 @@ import { DevBanner, DevToolbar } from '@/components/DevToolbar';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
+import { ThemeBootstrap } from '@/components/ThemeBootstrap';
 import { ThemeProvider } from '@/lib/theme-context';
 
 const dmSans = DM_Sans({
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="min-h-screen bg-background font-sans antialiased"
         style={{ backgroundColor: 'var(--app-bg)', color: 'var(--theme-text)' }}
       >
+        <ThemeBootstrap />
         <StandaloneViewport />
         <ServiceWorkerRegister />
         <DevPreviewProvider>
