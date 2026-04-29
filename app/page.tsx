@@ -245,13 +245,28 @@ export default function LandingPage() {
 
         @keyframes pulse-ring { 0%,100%{opacity:.5;}50%{opacity:1;} }
         .pulse-ring{animation:pulse-ring 2.8s ease-in-out infinite;}
+
+        /* ── Avatar card interactive ── */
+        .av-card {
+          display:block; text-decoration:none; color:inherit;
+          transition: transform 0.15s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, box-shadow 0.2s;
+        }
+        .av-card:hover {
+          transform: translateY(-4px);
+          border-color: rgba(124,58,237,0.45) !important;
+          box-shadow: 0 14px 36px rgba(124,58,237,0.16);
+        }
+        .av-card:active {
+          transform: scale(0.96) translateY(0);
+          box-shadow: 0 4px 12px rgba(124,58,237,0.1);
+        }
       `}</style>
 
       <div style={{ backgroundColor: '#000', color: '#fff', fontFamily: 'Inter,system-ui,sans-serif', minHeight: '100vh' }}>
 
         {/* ── PILL NAV ─────────────────────────────────────────────────────── */}
         <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', width: 'calc(100% - 32px)', maxWidth: 1100, zIndex: 50 }}>
-          <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 52, borderRadius: 999, background: 'rgba(12,12,14,0.93)', border: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(18px)', padding: '0 8px 0 20px' }}>
+          <nav style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 52, borderRadius: 999, background: 'rgba(10,10,12,0.68)', border: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(20px)', padding: '0 8px 0 20px' }}>
             <Link href="/" className="flex items-center gap-2.5 shrink-0">
               <Image src="/charmiq-logo.png" alt="CharmIQ" width={26} height={26} className="rounded-lg" />
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>CharmIQ</span>
@@ -345,6 +360,39 @@ export default function LandingPage() {
               </div>
             </div>
           </Fade>
+        </section>
+
+        {/* ── AVATARS ──────────────────────────────────────────────────────── */}
+        <section id="avatars" style={{ padding: '80px 24px', borderTop: `1px solid ${border}` }}>
+          <div className="mx-auto max-w-6xl">
+            <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Avatars</p></Fade>
+            <Fade delay={60} className="mb-12 text-center">
+              <h2 className="text-3xl font-bold sm:text-4xl">Choose Your Style</h2>
+              <p className="mt-3 text-sm" style={{ color: sub }}>Four personalities. Completely different outcomes.</p>
+            </Fade>
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+              {[
+                { name: 'Charmer',  emoji: '😏', trait: 'Charismatic · Witty',    desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',              badge: null,  badgeColor: '' },
+                { name: 'Romantic', emoji: '🌹', trait: 'Warm · Adoring',          desc: 'Knows exactly how to love her right — makes her feel seen, at home, adored, and deeply special.',                  badge: null,  badgeColor: '' },
+                { name: 'Smooth',   emoji: '🎯', trait: 'Confident · Composed',    desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',       badge: null,  badgeColor: '' },
+                { name: 'Freak',    emoji: '🔥', trait: 'Bold · Limitless',        desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',                          badge: '18+', badgeColor: '#DC2626' },
+              ].map(({ name, emoji, trait, desc, badge, badgeColor }, i) => (
+                <Fade key={name} delay={i * 70}>
+                  <Link href="/onboarding" className="av-card" style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: 24, textAlign: 'center', position: 'relative' }}>
+                    {badge && (
+                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: badgeColor, padding: '2px 8px', borderRadius: 999 }}>{badge}</span>
+                    )}
+                    <div style={{ width: 56, height: 56, borderRadius: 14, background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px' }}>
+                      {emoji}
+                    </div>
+                    <h3 className="mb-1 text-[15px] font-bold text-white">{name}</h3>
+                    <span style={{ display: 'inline-block', fontSize: 11, color: '#7C3AED', background: 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
+                    <p className="text-sm leading-relaxed" style={{ color: sub }}>{desc}</p>
+                  </Link>
+                </Fade>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* ── HOW IT WORKS ─────────────────────────────────────────────────── */}
@@ -566,65 +614,6 @@ export default function LandingPage() {
                 </div>
               </div>
             </Fade>
-          </div>
-        </section>
-
-        {/* ── AVATARS ──────────────────────────────────────────────────────── */}
-        <section id="avatars" style={{ padding: '80px 24px', borderTop: `1px solid ${border}` }}>
-          <div className="mx-auto max-w-6xl">
-            <Fade className="mb-3 text-center"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#7C3AED' }}>Avatars</p></Fade>
-            <Fade delay={60} className="mb-12 text-center">
-              <h2 className="text-3xl font-bold sm:text-4xl">Choose Your Style</h2>
-              <p className="mt-3 text-sm" style={{ color: sub }}>Four personalities. Completely different outcomes.</p>
-            </Fade>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-              {[
-                {
-                  name: 'Charmer',
-                  emoji: '😏',
-                  trait: 'Charismatic · Witty',
-                  desc: 'Magnetic, playful, and always has something sharp to say. Keeps her engaged, guessing, and chasing.',
-                  badge: null,
-                },
-                {
-                  name: 'Romantic',
-                  emoji: '🌹',
-                  trait: 'Warm · Adoring',
-                  desc: 'Knows exactly how to love her right — makes her feel seen, at home, adored, and deeply special.',
-                  badge: null,
-                },
-                {
-                  name: 'Smooth',
-                  emoji: '🎯',
-                  trait: 'Confident · Composed',
-                  desc: 'Handles every test she throws and shuts them down with ease. Confident, composed, and impossible to rattle.',
-                  badge: null,
-                },
-                {
-                  name: 'Freak',
-                  emoji: '🔥',
-                  trait: 'Bold · Limitless',
-                  desc: 'No limits. Knows exactly how to intensify the moment and escalate things when it counts.',
-                  badge: '18+',
-                },
-              ].map(({ name, emoji, trait, desc, badge }, i) => (
-                <Fade key={name} delay={i * 70}>
-                  <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: 24, textAlign: 'center', height: '100%', position: 'relative' }}
-                    className="group transition-colors hover:border-[rgba(124,58,237,0.3)] cursor-default">
-                    {badge && (
-                      <span style={{ position: 'absolute', top: 12, right: 12, fontSize: 10, fontWeight: 700, color: '#fff', background: '#7C3AED', padding: '2px 8px', borderRadius: 999 }}>{badge}</span>
-                    )}
-                    {/* Emoji in styled box */}
-                    <div style={{ width: 56, height: 56, borderRadius: 14, background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, margin: '0 auto 14px' }}>
-                      {emoji}
-                    </div>
-                    <h3 className="mb-1 text-[15px] font-bold text-white group-hover:text-[#A855F7] transition-colors">{name}</h3>
-                    <span style={{ display: 'inline-block', fontSize: 11, color: '#7C3AED', background: 'rgba(124,58,237,0.1)', padding: '2px 10px', borderRadius: 999, marginBottom: 10 }}>{trait}</span>
-                    <p className="text-sm leading-relaxed" style={{ color: sub }}>{desc}</p>
-                  </div>
-                </Fade>
-              ))}
-            </div>
           </div>
         </section>
 
