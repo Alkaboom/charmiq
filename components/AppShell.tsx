@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useTheme } from '@/lib/theme-context';
+
 import { BottomNav } from './BottomNav';
 import { ViewToggle } from './ViewToggle';
 import { useViewMode } from './ViewModeProvider';
@@ -20,6 +22,8 @@ const STANDALONE_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/welco
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { mode } = useViewMode();
   const pathname = usePathname();
+  const { theme } = useTheme();
+  const isLight = theme.appBackground === '#FFFFFF';
   const isStandalone = STANDALONE_ROUTES.includes(pathname);
 
   if (isStandalone) {
@@ -29,8 +33,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (mode === 'desktop') {
     return (
       <div className="flex min-h-screen">
-        <aside className="fixed left-0 top-0 z-40 flex h-screen w-16 flex-col items-center border-r border-white/5 bg-[#0a0f0a] py-6">
-          <span className="mb-8 text-sm font-bold text-accent">C</span>
+        <aside
+          className={`fixed left-0 top-0 z-40 flex h-screen w-16 flex-col items-center border-r py-6 ${isLight ? 'border-black/10' : 'border-white/5'}`}
+          style={{ backgroundColor: theme.navBackground }}
+        >
+          <span className="mb-8 text-sm font-bold" style={{ color: theme.accent }}>C</span>
           <div className="flex flex-1 flex-col items-center gap-4">
             {SIDEBAR_ITEMS.map((item) => {
               const active =
@@ -44,8 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.label}
                   href={item.href}
                   className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-                    active ? 'bg-accent/10 text-accent' : 'text-subtext hover:text-white'
+                    active ? '' : 'text-subtext hover:text-foreground'
                   }`}
+                  style={active ? { backgroundColor: `${theme.accent}22`, color: theme.accent } : undefined}
                   title={item.label}
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

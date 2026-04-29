@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
 import { getCharEmojiFromStorage } from '@/lib/character-emoji';
+import { useTheme } from '@/lib/theme-context';
 
 type CharacterRow = {
   id: string;
@@ -69,6 +70,9 @@ function platformGradient(platform: string): string {
 export default function ChatsView() {
   const router = useRouter();
   const supabase = createClient();
+  const { theme } = useTheme();
+  const isLight = theme.appBackground === '#FFFFFF';
+  const headerBorder = isLight ? 'border-black/10' : 'border-white/5';
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -170,12 +174,16 @@ export default function ChatsView() {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Sticky header */}
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-[#0a0f0a]/90 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-20 border-b backdrop-blur-md ${headerBorder}`}
+        style={{ backgroundColor: theme.navBackground }}
+      >
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-6 pb-3">
-          <h1 className="text-lg font-bold tracking-tight text-white">Chats</h1>
+          <h1 className="text-lg font-bold tracking-tight text-foreground">Chats</h1>
           <Link
             href="/create"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-black transition hover:brightness-110"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:brightness-110"
+            style={{ backgroundColor: theme.accent }}
             aria-label="New conversation"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -184,7 +192,7 @@ export default function ChatsView() {
           </Link>
         </div>
         <div className="mx-auto max-w-2xl px-4 pb-3">
-          <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-card px-4 py-2.5">
+          <div className={`flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 ${isLight ? 'border-black/10' : 'border-white/5'}`}>
             <svg className="h-4 w-4 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -193,13 +201,13 @@ export default function ChatsView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search"
-              className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-subtext/50"
+              className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtext/50"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="text-subtext transition hover:text-white"
+                className={`text-subtext transition ${isLight ? 'hover:text-foreground' : 'hover:text-white'}`}
                 aria-label="Clear"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -233,12 +241,12 @@ export default function ChatsView() {
           />
         ) : (
           <>
-            <ul className="divide-y divide-white/[0.04]">
+            <ul className={`divide-y ${isLight ? 'divide-black/[0.06]' : 'divide-white/[0.04]'}`}>
               {filtered.map((t) => (
                 <li key={t.id} className="flex min-w-0 items-stretch gap-2 pl-1 pr-2">
                   <Link
                     href={`/chat/${t.id}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-3 pl-2 pr-1 transition hover:bg-white/[0.03]"
+                    className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl py-3 pl-2 pr-1 transition ${isLight ? 'hover:bg-black/[0.03]' : 'hover:bg-white/[0.03]'}`}
                   >
                     <div className="relative shrink-0">
                       <div
@@ -248,18 +256,21 @@ export default function ChatsView() {
                         {t.emoji}
                       </div>
                       {t.unread ? (
-                        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background bg-accent" />
+                        <span
+                          className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background"
+                          style={{ backgroundColor: theme.accent }}
+                        />
                       ) : null}
                     </div>
 
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <p
-                        className={`truncate text-sm ${t.unread ? 'font-semibold text-white' : 'font-medium text-white'}`}
+                        className={`truncate text-sm ${t.unread ? 'font-semibold text-foreground' : 'font-medium text-foreground'}`}
                       >
                         {t.name}
                       </p>
                       <p
-                        className={`mt-0.5 truncate text-xs leading-tight ${t.unread ? 'text-white/80' : 'text-subtext'}`}
+                        className={`mt-0.5 truncate text-xs leading-tight ${t.unread ? 'text-foreground/80' : 'text-subtext'}`}
                       >
                         {t.lastPreview}
                       </p>
@@ -269,7 +280,8 @@ export default function ChatsView() {
 
                   <div className="flex w-9 shrink-0 flex-col items-center justify-center gap-1 py-2">
                     <span
-                      className={`shrink-0 text-center text-[10px] leading-tight ${t.unread ? 'font-medium text-violet' : 'text-subtext'}`}
+                      className={`shrink-0 text-center text-[10px] leading-tight ${t.unread ? 'font-medium' : 'text-subtext'}`}
+                      style={t.unread ? { color: theme.accent } : undefined}
                     >
                       {formatTimeAgo(t.lastAt)}
                     </span>
@@ -295,7 +307,7 @@ export default function ChatsView() {
             {deleteId ? (
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
                 <div className="animate-slide-up w-full max-w-xs rounded-2xl border border-white/10 bg-card p-6 shadow-2xl">
-                  <h3 className="text-base font-semibold text-white">Delete this chat?</h3>
+                  <h3 className="text-base font-semibold text-foreground">Delete this chat?</h3>
                   <p className="mt-1.5 text-sm text-subtext">This will remove all messages. This can&apos;t be undone.</p>
                   <div className="mt-5 flex gap-2">
                     <button
@@ -337,7 +349,7 @@ function EmptyState({
   if (hasSearchButNoMatch) {
     return (
       <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-white/5 bg-card p-8 text-center">
-        <p className="text-sm font-semibold text-white">No matches</p>
+        <p className="text-sm font-semibold text-foreground">No matches</p>
         <p className="mt-1 text-xs text-subtext">Try a different search term.</p>
       </div>
     );
@@ -345,9 +357,9 @@ function EmptyState({
   if (noTrainedProfiles && untrainedCount > 0) {
     return (
       <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-dashed border-amber-400/20 bg-card p-8 text-center">
-        <p className="text-sm font-semibold text-white">No chats to show yet</p>
+        <p className="text-sm font-semibold text-foreground">No chats to show yet</p>
         <p className="mt-1 text-xs leading-relaxed text-subtext">
-          Finish training under <span className="text-white/80">Needs training</span> on the Home page — then your profiles appear here.
+          Finish training under <span className="text-foreground/80">Needs training</span> on the Home page — then your profiles appear here.
         </p>
         <Link
           href="/dashboard"
@@ -368,13 +380,14 @@ function EmptyState({
           <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
       </div>
-      <p className="mt-4 text-base font-semibold text-white">No chats yet</p>
+      <p className="mt-4 text-base font-semibold text-foreground">No chats yet</p>
       <p className="mt-1 text-xs leading-relaxed text-subtext">
         Create a profile, complete training, then open chats from here.
       </p>
       <Link
         href="/create"
-        className="mt-6 inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-black transition hover:shadow-glow"
+        className="mt-6 inline-block rounded-xl px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
+        style={{ backgroundColor: 'var(--theme-accent)' }}
       >
         Create a profile
       </Link>

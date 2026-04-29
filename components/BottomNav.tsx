@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useTheme } from '@/lib/theme-context';
+
 const BASE_NAV = [
   {
     href: '/dashboard',
@@ -39,9 +41,14 @@ function isActive(pathname: string, href: string): boolean {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { theme } = useTheme();
+  const isLight = theme.appBackground === '#FFFFFF';
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/[0.06] bg-[#0D0D14]">
+    <nav
+      className={`fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-md ${isLight ? 'border-black/10' : 'border-white/[0.06]'}`}
+      style={{ backgroundColor: theme.navBackground }}
+    >
       <div className="mx-auto flex max-w-[390px] items-center justify-around py-2">
         {BASE_NAV.map((item) => {
           const active = isActive(pathname, item.href);
@@ -50,11 +57,15 @@ export function BottomNav() {
               key={item.label}
               href={item.href}
               className={`relative flex flex-col items-center gap-1 px-2 py-1.5 transition-colors ${
-                active ? 'text-violet' : 'text-[#4B5563]'
+                active ? '' : 'text-subtext'
               }`}
+              style={active ? { color: theme.accent } : undefined}
             >
               {active && (
-                <span className="absolute top-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-violet" />
+                <span
+                  className="absolute top-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full"
+                  style={{ backgroundColor: theme.accent }}
+                />
               )}
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />

@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+import { ThemePicker } from '@/components/ThemePicker';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import type { PlanTier } from '@/constants/plans';
 import { createClient } from '@/lib/supabase/client';
+import { useTheme } from '@/lib/theme-context';
 import type { UsageCheckResult } from '@/lib/usage';
 
 function planLabel(plan: PlanTier) {
@@ -80,7 +82,7 @@ function UsageBar({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-xs text-subtext">{label}</span>
-          <span className="text-xs font-medium text-white">
+          <span className="text-xs font-medium text-foreground">
             {used} <span className="text-subtext">/</span> {limit}
           </span>
         </div>
@@ -98,7 +100,7 @@ function UsageBar({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <span className="text-xs text-subtext">{label}</span>
-        <span className="text-xs font-medium text-white">
+        <span className="text-xs font-medium text-foreground">
           {used} <span className="text-subtext">/</span> {max}
         </span>
       </div>
@@ -115,6 +117,13 @@ function UsageBar({
 export default function SettingsPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { theme } = useTheme();
+  const isLightTheme = theme.appBackground === '#FFFFFF';
+  const inputSurfaceStyle = {
+    backgroundColor: theme.inputBackground,
+    color: theme.textColor,
+    borderColor: isLightTheme ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.1)',
+  } as const;
   const { overrideUsage, overridePlan } = useDevPreview();
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -430,11 +439,11 @@ export default function SettingsPage() {
           <div className="flex w-full max-w-sm flex-col rounded-2xl border border-white/10 bg-card shadow-xl" style={{ maxHeight: '90dvh' }}>
             {/* sticky header */}
             <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
-              <h2 id="profile-edit-title" className="text-base font-semibold text-white">Edit Profile</h2>
+              <h2 id="profile-edit-title" className="text-base font-semibold text-foreground">Edit Profile</h2>
               <button
                 type="button"
                 onClick={() => { setProfileModalOpen(false); setProfileError(null); setPwCurrent(''); setPwNew(''); }}
-                className="rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
+                className={`rounded-full p-1.5 text-subtext transition hover:bg-white/10 ${isLightTheme ? 'hover:text-foreground' : 'hover:text-white'}`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -489,7 +498,8 @@ export default function SettingsPage() {
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
                 placeholder={displayName}
-                className="mb-5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+                style={inputSurfaceStyle}
+                className="mb-5 w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition placeholder:text-subtext/40 focus:border-[color:var(--theme-accent)] focus:ring-1 focus:ring-[color:rgba(124,58,237,0.25)]"
               />
 
               {/* Password change */}
@@ -503,7 +513,8 @@ export default function SettingsPage() {
                 value={pwCurrent}
                 onChange={(e) => setPwCurrent(e.target.value)}
                 placeholder="••••••••"
-                className="mb-3 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+                style={inputSurfaceStyle}
+                className="mb-3 w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition placeholder:text-subtext/40 focus:border-[color:var(--theme-accent)] focus:ring-1 focus:ring-[color:rgba(124,58,237,0.25)]"
               />
               <label className="mb-1 block text-[11px] text-subtext/60" htmlFor="edit-pw-new">
                 New password
@@ -514,7 +525,8 @@ export default function SettingsPage() {
                 value={pwNew}
                 onChange={(e) => setPwNew(e.target.value)}
                 placeholder="••••••••"
-                className="mb-2 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder-subtext/40 outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
+                style={inputSurfaceStyle}
+                className="mb-2 w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition placeholder:text-subtext/40 focus:border-[color:var(--theme-accent)] focus:ring-1 focus:ring-[color:rgba(124,58,237,0.25)]"
               />
 
               {profileError ? <p className="mt-2 text-sm text-red-400">{profileError}</p> : null}
@@ -544,13 +556,13 @@ export default function SettingsPage() {
         >
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="cancel-sub-title" className="text-lg font-semibold text-white">
+              <h2 id="cancel-sub-title" className="text-lg font-semibold text-foreground">
                 Cancel subscription?
               </h2>
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}
-                className="shrink-0 rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
+                className={`shrink-0 rounded-full p-1.5 text-subtext transition hover:bg-white/10 ${isLightTheme ? 'hover:text-foreground' : 'hover:text-white'}`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -586,7 +598,7 @@ export default function SettingsPage() {
         <Link href="/" className="mb-1 block text-xs text-subtext/60 transition hover:text-subtext">
           ← Back to home
         </Link>
-        <h1 className="text-2xl font-bold text-white">Settings</h1>
+        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
 
         {/* Profile section — tap to edit */}
         <button
@@ -614,7 +626,7 @@ export default function SettingsPage() {
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{displayName}</p>
+            <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
             <p className="truncate text-xs text-subtext">{email}</p>
             <span
               className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${planBadgeClasses(effectivePlan)}`}
@@ -633,7 +645,7 @@ export default function SettingsPage() {
         {/* Usage Limits */}
         <div className="mt-8">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Usage</h2>
-          <div className="mt-3 space-y-5 rounded-2xl border border-white/5 bg-[#13131f] p-5">
+          <div className={`mt-3 space-y-5 rounded-2xl border p-5 ${isLightTheme ? 'border-black/10 bg-card' : 'border-white/5 bg-card'}`}>
             <UsageBar
               label="Daily Responses"
               used={responsesUsed}
@@ -659,6 +671,8 @@ export default function SettingsPage() {
 
         </div>
 
+        {isAdmin ? <ThemePicker /> : null}
+
         {/* Menu rows */}
         <div className="mt-8 space-y-1">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtext">General</h2>
@@ -679,7 +693,7 @@ export default function SettingsPage() {
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d={r.icon} />
               </svg>
-              <span className={`flex-1 text-sm ${r.tone === 'admin' ? 'font-semibold text-violet' : 'text-white'}`}>{r.label}</span>
+              <span className={`flex-1 text-sm ${r.tone === 'admin' ? 'font-semibold text-violet' : 'text-foreground'}`}>{r.label}</span>
               <svg
                 className="h-4 w-4 text-subtext"
                 fill="none"
@@ -721,14 +735,14 @@ export default function SettingsPage() {
               </div>
               <div className="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
                 <span className="text-subtext">Status</span>
-                <span className="font-semibold text-white">{subscriptionStatusDisplay}</span>
+                <span className="font-semibold text-foreground">{subscriptionStatusDisplay}</span>
               </div>
               {nextBillingLabel && hasStripeSubscription ? (
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-subtext">
                     {cancelAtPeriodEnd ? 'Access until' : 'Next billing date'}
                   </span>
-                  <span className="text-right font-semibold text-white">{nextBillingLabel}</span>
+                  <span className="text-right font-semibold text-foreground">{nextBillingLabel}</span>
                 </div>
               ) : null}
             </div>
@@ -763,7 +777,7 @@ export default function SettingsPage() {
                     <div className="mt-5 flex gap-3">
                       <Link
                         href="/upgrade"
-                        className="rounded-xl border border-white/20 px-4 py-2 text-sm text-white transition hover:bg-white/5"
+                        className={`rounded-xl border px-4 py-2 text-sm transition hover:bg-black/[0.04] ${isLightTheme ? 'border-black/15 text-foreground' : 'border-white/20 text-white hover:bg-white/5'}`}
                       >
                         Manage Plan
                       </Link>
@@ -779,7 +793,7 @@ export default function SettingsPage() {
         <div className="mt-8">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-subtext">Updates</h2>
           <div className="mb-3 flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
-            <span className="text-sm text-white">Version</span>
+            <span className="text-sm text-foreground">Version</span>
             <span className="text-xs font-semibold text-accent">v1.0.0 — Current</span>
           </div>
           <p className="mb-3 text-xs text-subtext">Coming soon</p>
@@ -812,7 +826,7 @@ export default function SettingsPage() {
                 style={{ borderLeftColor: item.status === 'In Development' ? '#facc15' : '#444' }}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-semibold text-white">{item.title}</p>
+                  <p className="text-sm font-semibold text-foreground">{item.title}</p>
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       item.status === 'In Development'

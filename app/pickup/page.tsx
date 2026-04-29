@@ -148,7 +148,7 @@ export default function PickupPage() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white">Pickup Lines</h1>
+              <h1 className="text-2xl font-bold text-foreground">Pickup Lines</h1>
               <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
             </div>
             <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>
@@ -187,7 +187,7 @@ export default function PickupPage() {
                     : 'border-white/[0.08] bg-card hover:border-violet/30'
                 }`}
               >
-                <p className={`text-xs font-semibold ${contentType === t.value ? 'text-violet' : 'text-white'}`}>{t.label}</p>
+                <p className={`text-xs font-semibold ${contentType === t.value ? 'text-violet' : 'text-foreground'}`}>{t.label}</p>
                 <p className="mt-0.5 text-[10px] text-subtext leading-tight">{t.desc}</p>
               </button>
             ))}
@@ -206,7 +206,7 @@ export default function PickupPage() {
             <svg className="mx-auto mb-3 h-8 w-8 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
             </svg>
-            <p className="text-sm text-white">
+            <p className="text-sm text-foreground">
               {images.length === 0 ? 'Tap to upload her profile, bio, or pic' : `${images.length}/3 uploaded — tap to add more`}
             </p>
             <p className="mt-1 text-xs text-subtext">Up to 3 screenshots · clearer image = sharper opener</p>
@@ -239,7 +239,7 @@ export default function PickupPage() {
             value={detailOverride}
             onChange={(e) => setDetailOverride(e.target.value)}
             placeholder="e.g. coffee cup, tattoo, background, outfit…"
-            className="w-full rounded-xl border border-white/[0.06] bg-card px-4 py-3 text-sm text-white placeholder:text-subtext/40 outline-none focus:border-violet/40 transition"
+            className="w-full rounded-xl border border-white/[0.06] bg-card px-4 py-3 text-sm text-foreground placeholder:text-subtext/40 outline-none focus:border-violet/40 transition"
           />
           <p className="mt-1 text-xs text-subtext">Force AI to build the opener around this specific detail</p>
         </div>
@@ -261,11 +261,11 @@ export default function PickupPage() {
             {lines.map((line, i) => (
               <div key={i} className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card">
                 <span className="mt-0.5 shrink-0 text-sm font-bold text-violet">{LINE_LABELS[i]}</span>
-                <p className="flex-1 text-sm leading-relaxed text-white">{line}</p>
+                <p className="flex-1 text-sm leading-relaxed text-foreground">{line}</p>
                 <button
                   type="button"
                   onClick={() => void copy(i)}
-                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-violet/40 hover:text-violet"
+                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-violet/40 hover:text-violet"
                 >
                   {copied === i ? 'Copied!' : 'Copy'}
                 </button>
@@ -276,7 +276,7 @@ export default function PickupPage() {
               type="button"
               onClick={tryAgain}
               disabled={loading || atLimit}
-              className="mt-1 w-full rounded-xl border border-white/[0.08] bg-card py-3 text-sm font-semibold text-subtext transition hover:border-violet/30 hover:text-white disabled:opacity-50"
+              className="mt-1 w-full rounded-xl border border-white/[0.08] bg-card py-3 text-sm font-semibold text-subtext transition hover:border-violet/30 hover:text-foreground disabled:opacity-50"
             >
               {loading ? 'Generating…' : 'Try Again →'}
             </button>

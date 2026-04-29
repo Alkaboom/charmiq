@@ -16,6 +16,7 @@ import { isAvatarId } from '@/constants/avatars';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
+import { useTheme } from '@/lib/theme-context';
 import type { UsageCheckResult } from '@/lib/usage';
 
 /* ------------------------------------------------------------------ */
@@ -66,6 +67,7 @@ export default function ChatView() {
   const id = String(params.id);
   const router = useRouter();
   const supabase = createClient();
+  const { theme } = useTheme();
   const { overrideUsage, overridePlan, previewPlan, trackGeneration } = useDevPreview();
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -84,6 +86,9 @@ export default function ChatView() {
   /* Response state */
   const [responses, setResponses] = useState<GenResponses | null>(null);
   const [messageId, setMessageId] = useState<string | null>(null);
+  const [replyOverrides, setReplyOverrides] = useState<
+    Partial<Pick<GenResponses, 'option_a' | 'option_b' | 'option_c'>>
+  >({});
   const [selectedKey, setSelectedKey] = useState<keyof GenResponses | null>(null);
   const [generating, setGenerating] = useState(false);
   const [lastSentMessage, setLastSentMessage] = useState('');
@@ -92,6 +97,10 @@ export default function ChatView() {
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const [paywall, setPaywall] = useState(false);
   const [charEmoji, setCharEmoji] = useState(DEFAULT_CHAR_EMOJI);
+
+  useEffect(() => {
+    setReplyOverrides({});
+  }, [messageId]);
 
   const eu = overrideUsage(usage);
   const effectivePlan = overridePlan(eu?.plan ?? 'free');
@@ -366,7 +375,7 @@ export default function ChatView() {
 
   async function selectOption(key: 'option_a' | 'option_b' | 'option_c') {
     if (!messageId || !responses) return;
-    const text = responses[key];
+    const text = (replyOverrides[key] ?? responses[key]).trim();
     const res = await fetch(`/api/messages/${messageId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -399,7 +408,7 @@ export default function ChatView() {
   if (!character.is_trained) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center">
-        <p className="text-white">This character isn&apos;t trained yet.</p>
+        <p className="text-foreground">This character isn&apos;t trained yet.</p>
         <Link href="/create" className="text-accent hover:underline">Finish training</Link>
       </div>
     );
@@ -413,23 +422,36 @@ export default function ChatView() {
   /* ---------------------------------------------------------------- */
   /* Render                                                           */
   /* ---------------------------------------------------------------- */
+  const isLightSurface = theme.appBackground === '#FFFFFF';
+  const headerBorder = isLightSurface ? 'border-black/10' : 'border-white/5';
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
 
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-background/95 px-4 py-3 backdrop-blur-sm">
+      <header
+        className={`sticky top-0 z-30 border-b ${headerBorder} px-4 py-3 backdrop-blur-sm`}
+        style={{ backgroundColor: theme.navBackground }}
+      >
         <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <Link href="/dashboard" className="flex h-8 w-8 items-center justify-center rounded-full text-subtext hover:text-white">
+          <Link
+            href="/dashboard"
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-subtext ${isLightSurface ? 'hover:text-foreground' : 'hover:text-white'}`}
+          >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-xl leading-none" title={character.name}>
+          <div
+            className="flex h-8 w-8 items-center justify-center rounded-full text-xl leading-none"
+            style={{ backgroundColor: `${theme.accent}22` }}
+            title={character.name}
+          >
             {charEmoji}
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-white">{character.name}</p>
+            <p className="text-sm font-semibold text-foreground">{character.name}</p>
             <p className="text-[10px] text-subtext">{character.platform}</p>
           </div>
           <PromptCounter usage={eu} />
@@ -449,7 +471,6 @@ export default function ChatView() {
           /* Conversation history (completed pairs) */
           <ConversationHistory
             messages={messages}
-            characterName={character.name}
             onReply={(text) => void replyTo(text)}
             replyDisabled={generating}
           />
@@ -466,10 +487,16 @@ export default function ChatView() {
         {/* Pending message bubble — her current message (LEFT) */}
         {pendingMessage ? (
           <div className="mt-4 flex items-end justify-start gap-2">
-            <div className="max-w-[78%]">
-              <p className="mb-1 pl-1 text-[10px] font-medium text-subtext/60">{character.name}</p>
-              <div className="rounded-2xl rounded-tl-sm bg-card px-4 py-2.5">
-                <p className="text-sm text-white">{pendingMessage}</p>
+            <div className="max-w-[75%]">
+              <div
+                className="px-4 py-2.5"
+                style={{
+                  backgroundColor: theme.receivedBubble,
+                  color: theme.receivedText,
+                  borderRadius: '18px 18px 18px 4px',
+                }}
+              >
+                <p className="text-sm">{pendingMessage}</p>
               </div>
             </div>
             <button
@@ -478,7 +505,13 @@ export default function ChatView() {
               disabled={generating}
               aria-label="Generate new replies for this message"
               title="Generate new replies for this message"
-              className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent transition hover:border-accent/60 hover:bg-accent/20 hover:shadow-[0_0_14px_rgba(0,255,127,0.35)] disabled:pointer-events-none disabled:opacity-30"
+              className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-30"
+              style={{
+                borderColor: `${theme.accent}55`,
+                backgroundColor: `${theme.accent}18`,
+                color: theme.accent,
+                boxShadow: `0 0 12px ${theme.accent}28`,
+              }}
             >
               <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M11.27 3.77a.75.75 0 011.46 0l.74 2.59a4.5 4.5 0 003.17 3.17l2.59.74a.75.75 0 010 1.46l-2.59.74a4.5 4.5 0 00-3.17 3.17l-.74 2.59a.75.75 0 01-1.46 0l-.74-2.59a4.5 4.5 0 00-3.17-3.17l-2.59-.74a.75.75 0 010-1.46l2.59-.74a4.5 4.5 0 003.17-3.17l.74-2.59z" />
@@ -505,7 +538,7 @@ export default function ChatView() {
                 type="button"
                 onClick={() => void regenerate()}
                 disabled={generating || atLimit}
-                className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-medium text-subtext transition hover:border-accent/30 hover:text-accent disabled:opacity-50"
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium text-subtext transition hover:border-[color:var(--theme-accent)] hover:text-[color:var(--theme-accent)] disabled:opacity-50 ${isLightSurface ? 'border-black/10' : 'border-white/10'}`}
               >
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h4.586M20 20v-5h-4.586M4.929 9A8 8 0 0119.07 9M19.071 15A8 8 0 014.93 15" />
@@ -514,10 +547,40 @@ export default function ChatView() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <ResponseCard label="Option A" text={responses.option_a} strategy={responses.strategy_a} selected={selectedKey === 'option_a'} onSelect={() => void selectOption('option_a')} />
-              <ResponseCard label="Option B" text={responses.option_b} strategy={responses.strategy_b} selected={selectedKey === 'option_b'} onSelect={() => void selectOption('option_b')} />
+              <ResponseCard
+                label="Option A"
+                text={replyOverrides.option_a ?? responses.option_a}
+                strategy={responses.strategy_a}
+                selected={selectedKey === 'option_a'}
+                onSelect={() => void selectOption('option_a')}
+                secretAdminEdit={usage?.isAdmin === true}
+                onAdminBodyChange={(next) =>
+                  setReplyOverrides((o) => ({ ...o, option_a: next }))
+                }
+              />
+              <ResponseCard
+                label="Option B"
+                text={replyOverrides.option_b ?? responses.option_b}
+                strategy={responses.strategy_b}
+                selected={selectedKey === 'option_b'}
+                onSelect={() => void selectOption('option_b')}
+                secretAdminEdit={usage?.isAdmin === true}
+                onAdminBodyChange={(next) =>
+                  setReplyOverrides((o) => ({ ...o, option_b: next }))
+                }
+              />
             </div>
-            <ResponseCard label="Option C" text={responses.option_c} strategy={responses.strategy_c} selected={selectedKey === 'option_c'} onSelect={() => void selectOption('option_c')} />
+            <ResponseCard
+              label="Option C"
+              text={replyOverrides.option_c ?? responses.option_c}
+              strategy={responses.strategy_c}
+              selected={selectedKey === 'option_c'}
+              onSelect={() => void selectOption('option_c')}
+              secretAdminEdit={usage?.isAdmin === true}
+              onAdminBodyChange={(next) =>
+                setReplyOverrides((o) => ({ ...o, option_c: next }))
+              }
+            />
           </div>
         ) : null}
 
@@ -525,12 +588,15 @@ export default function ChatView() {
       </div>
 
       {/* Bottom bar */}
-      <div className="sticky bottom-0 z-20 border-t border-white/5 bg-background/95 backdrop-blur-sm">
+      <div
+        className={`sticky bottom-0 z-20 border-t backdrop-blur-sm ${headerBorder}`}
+        style={{ backgroundColor: theme.navBackground }}
+      >
         {atLimit ? (
           <div className="animate-slide-up border-b border-red-500/20 bg-red-500/5 px-4 py-3">
             <div className="mx-auto flex max-w-3xl items-center gap-3">
               <div className="flex-1">
-                <p className="text-sm font-semibold text-white">You&apos;ve run out of responses today</p>
+                <p className="text-sm font-semibold text-foreground">You&apos;ve run out of responses today</p>
                 <p className="mt-0.5 text-xs text-subtext">Upgrade to keep the conversation going.</p>
               </div>
               <Link href="/upgrade" className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400">
@@ -551,7 +617,9 @@ export default function ChatView() {
             />
           </div>
           <div className="mx-auto flex max-w-3xl items-end gap-2">
-            <label className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 ${atLimit ? 'pointer-events-none opacity-30' : 'cursor-pointer text-subtext hover:text-white'}`}>
+            <label
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${atLimit ? 'pointer-events-none opacity-30' : `cursor-pointer text-subtext ${isLightSurface ? 'hover:text-foreground border-black/15' : 'hover:text-white border-white/10'}`}`}
+            >
               <input type="file" accept="image/*" className="hidden" disabled={atLimit || generating} onChange={(e) => setLatestFile(e.target.files?.[0] ?? null)} />
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -576,9 +644,18 @@ export default function ChatView() {
                 }
                 className={`w-full resize-none rounded-xl border px-4 py-2.5 text-sm outline-none transition ${
                   atLimit
-                    ? 'border-white/5 bg-white/[0.02] text-subtext/40 placeholder:text-subtext/30'
-                    : 'border-white/10 bg-card text-white focus:border-accent'
+                    ? isLightSurface
+                      ? 'border-black/10 bg-black/[0.03] text-subtext/40 placeholder:text-subtext/30'
+                      : 'border-white/5 bg-white/[0.02] text-subtext/40 placeholder:text-subtext/30'
+                    : isLightSurface
+                      ? 'border-black/15 text-foreground focus:border-[color:var(--theme-accent)]'
+                      : 'border-white/10 text-foreground focus:border-accent'
                 }`}
+                style={
+                  atLimit
+                    ? undefined
+                    : { backgroundColor: theme.inputBackground, color: theme.textColor }
+                }
               />
               {latestFile ? <p className="mt-1 text-[10px] text-subtext">{latestFile.name}</p> : null}
             </div>
@@ -589,20 +666,20 @@ export default function ChatView() {
               aria-label={atLimit ? 'Daily limit reached — upgrade to continue' : 'Generate AI replies'}
               title={atLimit ? 'Daily limit reached' : 'Generate AI replies'}
               className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
-                atLimit
-                  ? 'bg-white/5 text-subtext/40'
-                  : generating
-                    ? 'bg-accent text-black opacity-80'
-                    : 'bg-accent text-black shadow-[0_0_18px_rgba(0,255,127,0.35)] hover:shadow-[0_0_28px_rgba(0,255,127,0.55)] hover:brightness-110'
+                atLimit ? 'bg-white/5 text-subtext/40' : generating ? 'opacity-90' : 'hover:brightness-110'
               }`}
+              style={
+                !atLimit
+                  ? {
+                      backgroundColor: theme.accent,
+                      color: '#FFFFFF',
+                      boxShadow: generating ? undefined : `0 0 20px ${theme.accent}66`,
+                    }
+                  : undefined
+              }
             >
-              {/* Idle-pulse ring (only when input has content and ready to fire) */}
-              {!generating && !atLimit && (theirInput.trim().length > 0 || latestFile) ? (
-                <span className="pointer-events-none absolute inset-0 animate-ping rounded-xl bg-accent/40" />
-              ) : null}
-
               {generating ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
               ) : atLimit ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />

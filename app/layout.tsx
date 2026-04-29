@@ -10,6 +10,7 @@ import { DevBanner, DevToolbar } from '@/components/DevToolbar';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
+import { ThemeProvider } from '@/lib/theme-context';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -51,17 +52,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={dmSans.variable} style={{ backgroundColor: '#0a0f0a' }}>
+    <html lang="en" className={dmSans.variable} style={{ backgroundColor: 'var(--app-bg)' }}>
       <body
-        className="min-h-screen bg-background font-sans text-white antialiased"
-        style={{ backgroundColor: '#0a0f0a', color: '#ffffff' }}
+        className="min-h-screen bg-background font-sans antialiased"
+        style={{ backgroundColor: 'var(--app-bg)', color: 'var(--theme-text)' }}
       >
         <StandaloneViewport />
         <ServiceWorkerRegister />
         <DevPreviewProvider>
           <DevBanner />
           <ViewModeProvider>
-            <AppShell>{children}</AppShell>
+            <ThemeProvider>
+              <AppShell>{children}</AppShell>
+            </ThemeProvider>
           </ViewModeProvider>
           <DevToolbar />
         </DevPreviewProvider>

@@ -210,12 +210,12 @@ export default function DashboardView() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">Hey, {userName}</h1>
+            <h1 className="text-2xl font-bold text-foreground">Hey, {userName}</h1>
             <p className="mt-0.5 text-sm text-subtext">Welcome back</p>
           </div>
           <div className="flex items-center gap-3">
             <PromptCounter usage={eu} />
-            <Link href="/settings" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-subtext hover:text-white">
+            <Link href="/settings" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-subtext hover:text-foreground">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
@@ -244,7 +244,7 @@ export default function DashboardView() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
             </div>
-            <p className="mt-3 text-sm font-semibold text-white">New Profile</p>
+            <p className="mt-3 text-sm font-semibold text-foreground">New Profile</p>
             <p className="mt-0.5 text-xs text-subtext">Create a character</p>
           </Link>
           <Link
@@ -256,7 +256,7 @@ export default function DashboardView() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
               </svg>
             </div>
-            <p className="mt-3 text-sm font-semibold text-white">Paraphraser</p>
+            <p className="mt-3 text-sm font-semibold text-foreground">Paraphraser</p>
             <p className="mt-0.5 text-xs text-subtext">Rephrase in your style</p>
           </Link>
           <Link
@@ -270,7 +270,7 @@ export default function DashboardView() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-sm font-semibold text-white">Pickup Lines</p>
+                <p className="text-sm font-semibold text-foreground">Pickup Lines</p>
                 <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
               </div>
               <p className="text-xs text-subtext">Upload her profile — AI writes your opener</p>
@@ -290,7 +290,7 @@ export default function DashboardView() {
 
         {/* Active profiles */}
         <div className="mt-8">
-          <h2 className="text-base font-semibold text-white">Active Profiles</h2>
+          <h2 className="text-base font-semibold text-foreground">Active Profiles</h2>
         </div>
 
         {loading ? (
@@ -301,7 +301,7 @@ export default function DashboardView() {
           </div>
         ) : chars.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-card p-10 text-center">
-            <p className="text-base font-medium text-white">Create your first profile</p>
+            <p className="text-base font-medium text-foreground">Create your first profile</p>
             <p className="mt-2 text-sm text-subtext">
               Upload training data so CharmIQ learns their texting style.
             </p>
@@ -314,9 +314,9 @@ export default function DashboardView() {
           </div>
         ) : activeProfiles.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-amber-400/20 bg-card p-8 text-center">
-            <p className="text-sm font-medium text-white">No active profiles yet</p>
+            <p className="text-sm font-medium text-foreground">No active profiles yet</p>
             <p className="mt-2 text-sm text-subtext">
-              When you finish training, profiles appear here. See <span className="text-white/80">Needs training</span> above.
+              When you finish training, profiles appear here. See <span className="text-foreground/80">Needs training</span> above.
             </p>
           </div>
         ) : (
