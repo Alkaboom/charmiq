@@ -423,7 +423,7 @@ export default function ChatView() {
   /* Render                                                           */
   /* ---------------------------------------------------------------- */
   const isLightSurface = theme.appBackground === '#FFFFFF';
-  const headerBorder = isLightSurface ? 'border-black/10' : 'border-white/5';
+  const headerBorder = isLightSurface ? 'border-neutral-200' : 'border-white/5';
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -431,7 +431,7 @@ export default function ChatView() {
 
       {/* Header */}
       <header
-        className={`sticky top-0 z-30 border-b ${headerBorder} px-4 py-3 backdrop-blur-sm`}
+        className={`sticky top-0 z-30 border-b ${headerBorder} px-4 py-3 ${isLightSurface ? '' : 'backdrop-blur-sm'}`}
         style={{ backgroundColor: theme.navBackground }}
       >
         <div className="mx-auto flex max-w-3xl items-center gap-3">
@@ -538,7 +538,7 @@ export default function ChatView() {
                 type="button"
                 onClick={() => void regenerate()}
                 disabled={generating || atLimit}
-                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium text-subtext transition hover:border-[color:var(--theme-accent)] hover:text-[color:var(--theme-accent)] disabled:opacity-50 ${isLightSurface ? 'border-black/10' : 'border-white/10'}`}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium text-subtext transition hover:border-[color:var(--theme-accent)] hover:text-[color:var(--theme-accent)] disabled:opacity-50 ${isLightSurface ? 'border-neutral-200' : 'border-white/10'}`}
               >
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h4.586M20 20v-5h-4.586M4.929 9A8 8 0 0119.07 9M19.071 15A8 8 0 014.93 15" />
@@ -589,7 +589,7 @@ export default function ChatView() {
 
       {/* Bottom bar */}
       <div
-        className={`sticky bottom-0 z-20 border-t backdrop-blur-sm ${headerBorder}`}
+        className={`sticky bottom-0 z-20 border-t ${isLightSurface ? '' : 'backdrop-blur-sm'} ${headerBorder}`}
         style={{ backgroundColor: theme.navBackground }}
       >
         {atLimit ? (
@@ -618,7 +618,7 @@ export default function ChatView() {
           </div>
           <div className="mx-auto flex max-w-3xl items-end gap-2">
             <label
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${atLimit ? 'pointer-events-none opacity-30' : `cursor-pointer text-subtext ${isLightSurface ? 'hover:text-foreground border-black/15' : 'hover:text-white border-white/10'}`}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${atLimit ? 'pointer-events-none opacity-30' : `cursor-pointer text-subtext ${isLightSurface ? 'hover:text-foreground border-neutral-300' : 'hover:text-white border-white/10'}`}`}
             >
               <input type="file" accept="image/*" className="hidden" disabled={atLimit || generating} onChange={(e) => setLatestFile(e.target.files?.[0] ?? null)} />
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -648,7 +648,7 @@ export default function ChatView() {
                       ? 'border-neutral-400/25 bg-neutral-400/[0.08] text-subtext/40 placeholder:text-subtext/30'
                       : 'border-white/5 bg-white/[0.02] text-subtext/40 placeholder:text-subtext/30'
                     : isLightSurface
-                      ? 'border-black/15 text-foreground focus:border-[color:var(--theme-accent)]'
+                      ? 'border-neutral-300 text-foreground placeholder:text-neutral-400 focus:border-[color:var(--theme-accent)]'
                       : 'border-white/10 text-foreground focus:border-accent'
                 }`}
                 style={

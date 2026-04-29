@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { UsageCheckResult } from '@/lib/usage';
+import { useTheme } from '@/lib/theme-context';
 
 type Props = {
   usage?: UsageCheckResult | null;
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export function PromptCounter({ usage: externalUsage, onUsageChange }: Props) {
+  const { theme } = useTheme();
+  const lightChrome = theme.appBackground === '#FFFFFF';
   const [usage, setUsage] = useState<UsageCheckResult | null>(externalUsage ?? null);
 
   const refreshUsage = useCallback(async () => {
@@ -40,8 +43,23 @@ export function PromptCounter({ usage: externalUsage, onUsageChange }: Props) {
 
   if (usage.unlimited) {
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs font-semibold">
-        <span className="text-violet">∞</span>
+      <div
+        className={
+          lightChrome
+            ? 'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold'
+            : 'inline-flex items-center gap-1.5 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-xs font-semibold'
+        }
+        style={
+          lightChrome
+            ? {
+                borderColor: `${theme.accent}44`,
+                backgroundColor: `${theme.accent}14`,
+                color: theme.accent,
+              }
+            : undefined
+        }
+      >
+        <span className={lightChrome ? '' : 'text-violet'}>∞</span>
       </div>
     );
   }

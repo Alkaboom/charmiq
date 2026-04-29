@@ -46,7 +46,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-md ${isLight ? 'border-black/10' : 'border-white/[0.06]'}`}
+      className={`fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-md ${isLight ? 'border-neutral-200' : 'border-white/[0.06]'}`}
       style={{ backgroundColor: theme.navBackground }}
     >
       <div className="mx-auto flex max-w-[390px] items-center justify-around py-2">
