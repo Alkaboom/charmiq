@@ -60,6 +60,15 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
+  /** Public routes — no login required (home redirects to onboarding in app/page.tsx). */
+  if (
+    path === '/' ||
+    path === '/onboarding' ||
+    path.startsWith('/onboarding/')
+  ) {
+    return supabaseResponse;
+  }
+
   /** /upgrade is always accessible (logged in or not). */
   if (path === '/upgrade' || path.startsWith('/upgrade/')) {
     return supabaseResponse;
