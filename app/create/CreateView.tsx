@@ -14,7 +14,7 @@ import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-js
 import { charEmojiStorageKey, DEFAULT_CHAR_EMOJI } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import { isMissingColumnError } from '@/lib/supabase/schema-errors';
-import type { UsageCheckResult } from '@/lib/usage';
+import { useUsageGate } from '@/lib/use-usage-gate';
 
 const MIN = 1;
 const MAX = 20;
@@ -39,6 +39,9 @@ type CreateViewProps = {
 export default function CreateView({ existingCharacterId }: CreateViewProps) {
   const router = useRouter();
   const supabase = createClient();
+  const { eu, usageLoading } = useUsageGate({ autoPaywall: false });
+
+  const needsSubscription = Boolean(eu && !eu.isAdmin && !eu.hasActiveSubscription);
 
   const [step, setStep] = useState<Step>(1);
   const [name, setName] = useState('');
@@ -53,7 +56,6 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
   const [chatLog, setChatLog] = useState('');
   const [trainingMode, setTrainingMode] = useState<'screenshots' | 'chatlog'>('screenshots');
   const [limitError, setLimitError] = useState<{ plan: string; limit: number } | null>(null);
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -62,7 +64,6 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
     })();
   }, [supabase]);
 
-  // Load existing character if existingCharacterId is provided
   useEffect(() => {
     if (!existingCharacterId) return;
     void (async () => {
@@ -94,26 +95,6 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
       if (storedEmoji) setSelectedEmoji(storedEmoji);
     })();
   }, [existingCharacterId, supabase]);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch('/api/usage');
-        if (res.ok) setUsage((await res.json()) as UsageCheckResult);
-      } catch { /* */ }
-    })();
-  }, []);
-
-  // Free users can create profiles to explore the flow, but they hit the paywall
-  // when they actually run training (the first AI call). The block at this step
-  // is purely about per-plan character count.
-  const blockedFromCreating = false;
-  // Free users can't generate (responsesPerDay = 0) — block training.
-  const blockedFromTraining = Boolean(
-    usage && !usage.isAdmin && !usage.unlimited && usage.allowed === false
-  );
-  const planLabel = usage?.plan ? String(usage.plan) : 'free';
-  const [trainingPaywall, setTrainingPaywall] = useState(false);
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
@@ -230,6 +211,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
   );
 
   async function submitStep1() {
+    if (needsSubscription) return;
     // JS-only validation — never relies on native browser form validation
     let valid = true;
     setNameError(null);
@@ -282,10 +264,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
   async function goTrain() {
     if (!characterId) return;
-    if (blockedFromTraining) {
-      setTrainingPaywall(true);
-      return;
-    }
+    if (needsSubscription) return;
     if (trainingMode === 'screenshots' && files.length < MIN) {
       toast.error(`Upload at least ${MIN} screenshots.`);
       return;
@@ -307,7 +286,6 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
       const parsed = await parseFetchJson<{ ok?: boolean; code?: string }>(res);
       if (!parsed.ok) {
         if (parsed.error?.code === 'PAYWALL' || res.status === 402) {
-          setTrainingPaywall(true);
           setStep(2);
           return;
         }
@@ -333,6 +311,14 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
     };
     reader.readAsText(file);
   }, []);
+
+  if (usageLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-subtext">
+        Loading…
+      </div>
+    );
+  }
 
   return (
     // suppressHydrationWarning prevents mismatches between SSR and client from
@@ -374,12 +360,12 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
           <h1 className="text-2xl font-bold text-white">Create Profile</h1>
 
           {/* Heads-up banner for free users — training requires paid plan */}
-          {blockedFromTraining ? (
+          {needsSubscription ? (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-white">Subscription required to train</p>
-                  <p className="mt-0.5 text-xs text-subtext">You can build a profile now. Training and chatting unlocks with any paid plan.</p>
+                  <p className="text-sm font-semibold text-white">Subscription required</p>
+                  <p className="mt-0.5 text-xs text-subtext">Subscribe to create profiles, train characters, and start chatting.</p>
                 </div>
                 <Link href="/upgrade" className="shrink-0 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-black shadow-lg transition hover:bg-amber-400">
                   Upgrade
@@ -512,10 +498,11 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
           <button
             type="button"
+            disabled={needsSubscription}
             onClick={() => void submitStep1()}
-            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow"
+            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Continue
+            {needsSubscription ? 'Subscribe to Continue' : 'Continue'}
           </button>
         </div>
 
@@ -599,13 +586,13 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
           <button
             type="button"
             disabled={
-              blockedFromTraining ||
+              needsSubscription ||
               (trainingMode === 'screenshots' ? files.length < MIN : chatLog.trim().length < 100)
             }
             onClick={() => void goTrain()}
-            className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-40"
+            className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {blockedFromTraining ? 'Subscribe to Train' : 'Start Training'}
+            {needsSubscription ? 'Subscribe to Train' : 'Start Training'}
           </button>
         </div>
 
@@ -616,37 +603,6 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
         </div>
 
       </div>
-
-      {/* Training Paywall Modal */}
-      {trainingPaywall ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-            <h2 className="text-lg font-semibold text-white">Subscription required</h2>
-            <p className="mt-2 text-sm text-subtext">
-              Training your character uses our AI engine — that&apos;s a paid feature. Pick a plan to keep going.
-            </p>
-            <div className="mt-6 flex flex-col gap-2">
-              <Link
-                href="/upgrade"
-                className="rounded-xl bg-accent px-4 py-2.5 text-center text-sm font-bold text-black transition hover:brightness-110"
-              >
-                View Plans
-              </Link>
-              <button
-                type="button"
-                onClick={() => setTrainingPaywall(false)}
-                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-              >
-                Maybe Later
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {/* Character Limit Modal */}
       {limitError ? (

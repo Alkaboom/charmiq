@@ -217,6 +217,8 @@ export type UsageCheckResult = {
   unlimited: boolean;
   allowed: boolean;
   shouldShowPaywall: boolean;
+  /** True when subscriptions.status is active/trialing (or admin). */
+  hasActiveSubscription?: boolean;
   /** True when email matches ADMIN_EMAIL — Elite + unlimited everywhere */
   isAdmin?: boolean;
   /** Number of character profiles the user currently has */

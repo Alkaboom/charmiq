@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { RELATIONSHIP_TAGS } from '@/constants/tags';
 import { formatSupabaseError } from '@/lib/supabase/errors';
 import { createClient } from '@/lib/supabase/server';
+import { userHasActivePaidAccess } from '@/lib/paid-subscription';
 import { canCreateCharacter, ensureSubscriptionRow } from '@/lib/usage';
 
 export async function POST(request: Request) {
@@ -51,6 +52,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (!(await userHasActivePaidAccess(supabase, user.id, user.email ?? undefined))) {
+      return NextResponse.json(
+        { error: 'Subscribe to create a profile.', code: 'PAYWALL' },
+        { status: 402 },
+      );
+    }
+
     // ADMIN ACCOUNT - bypass all limits
     const { allowed, plan, count, limit } = await canCreateCharacter(user.id, user.email);
     if (!allowed) {

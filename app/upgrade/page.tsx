@@ -280,15 +280,17 @@ function UpgradeContent() {
           {showTrial ? (
             <>
               <div
-                className={`relative overflow-hidden rounded-2xl p-[1px] transition-shadow ${selected === 'trial' ? 'ring-2 ring-accent/60' : ''}`}
-                style={{ background: 'linear-gradient(135deg, var(--theme-accent), rgba(55,151,240,0.25))' }}
+                className={`relative overflow-hidden rounded-2xl border bg-card p-6 transition-shadow ${selected === 'trial' ? 'ring-2 ring-orange-500/50' : ''}`}
+                style={{ borderColor: 'rgba(249,115,22,0.4)', boxShadow: '0 0 20px rgba(249,115,22,0.15)' }}
               >
-                <div className={`relative rounded-2xl bg-[#0e1a0e] p-6 ${ringForPlan(selected, 'trial')}`}>
-                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at top left, var(--theme-accent), transparent 70%)' }} />
+                  <div className="pointer-events-none absolute inset-0 opacity-20 blur-2xl" style={{ background: 'radial-gradient(ellipse at top left, rgba(249,115,22,0.45), transparent 70%)' }} />
                   <div className="relative">
                     <div className="mb-4 flex items-start justify-between gap-4">
                       <div>
-                        <span className="mb-1 inline-flex animate-pulse items-center rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
+                        <span
+                          className="mb-1 inline-flex animate-pulse items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                          style={{ background: '#f97316' }}
+                        >
                           Limited — 3 Days Only
                         </span>
                         <h2 className="text-xl font-extrabold text-white">3-Day Trial</h2>
@@ -312,13 +314,13 @@ function UpgradeContent() {
                       type="button"
                       disabled={loading !== null || !authReady}
                       onClick={() => void checkout('trial')}
-                      className="w-full rounded-full bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
+                      className="w-full rounded-full py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                      style={{ background: '#f97316', boxShadow: '0 0 20px rgba(249,115,22,0.35)' }}
                     >
                       {loading === 'trial' ? 'Redirecting...' : 'Start Trial — $0.99'}
                     </button>
                     <p className="mt-2.5 text-center text-xs text-subtext/60">$0.99 today, then $5.99/week</p>
                   </div>
-                </div>
               </div>
 
               <div className="flex items-center gap-3 py-1">
@@ -330,14 +332,20 @@ function UpgradeContent() {
           ) : null}
 
           {/* Starter Pack */}
-          <div className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'starter')}`}>
-            <span className="absolute -top-3 left-5 rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-accent">
+          <div
+            className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'starter')}`}
+            style={{ borderColor: 'rgba(249,115,22,0.35)', boxShadow: '0 0 16px rgba(249,115,22,0.12)' }}
+          >
+            <span
+              className="absolute -top-3 left-5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wide"
+              style={{ background: 'rgba(249,115,22,0.14)', color: '#fb923c', borderColor: 'rgba(249,115,22,0.4)' }}
+            >
               Save 40%
             </span>
             <div className="mb-4 mt-1 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-white">Starter Pack</h2>
-                <span className="text-xs font-semibold text-accent">Weekly · Cancel anytime</span>
+                <span className="text-xs font-semibold" style={{ color: '#fb923c' }}>Weekly · Cancel anytime</span>
               </div>
               <div className="flex shrink-0 items-baseline gap-2 text-right">
                 <span className="text-2xl font-extrabold text-white">$5.99</span>
@@ -402,14 +410,8 @@ function UpgradeContent() {
           </div>
 
           {/* Elite / Monthly */}
-          <div
-            className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'elite')}`}
-            style={{ borderColor: `${accent}55`, boxShadow: `0 0 20px ${accent}22` }}
-          >
-            <span
-              className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1 text-xs font-bold text-white"
-              style={{ backgroundColor: accent }}
-            >
+          <div className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'elite')}`}>
+            <span className="absolute -top-3 left-5 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-subtext">
               Best Value
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
@@ -419,10 +421,10 @@ function UpgradeContent() {
                 <span className="text-xs text-subtext">/mo</span>
               </div>
             </div>
-            <p className="mb-4 text-xs font-semibold" style={{ color: accent }}>Save $34 vs weekly plan</p>
+            <p className="mb-4 text-xs font-semibold text-subtext">Save $34 vs weekly plan</p>
             <ul className="mb-5 space-y-2">
               {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
-                <li key={f} className="flex items-center gap-2 text-sm text-white">
+                <li key={f} className="flex items-center gap-2 text-sm text-subtext">
                   <IconCheck />{f}
                 </li>
               ))}
@@ -431,8 +433,7 @@ function UpgradeContent() {
               type="button"
               disabled={loading !== null || !authReady}
               onClick={() => void checkout('elite')}
-              className="w-full rounded-xl py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
-              style={{ backgroundColor: accent, boxShadow: `0 0 20px ${accent}44` }}
+              className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
             >
               {loading === 'elite' ? 'Redirecting...' : 'Get Elite — $29.99/mo'}
             </button>

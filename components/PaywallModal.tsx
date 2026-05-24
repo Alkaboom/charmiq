@@ -6,10 +6,13 @@ type Props = {
   open: boolean;
   onClose: () => void;
   isFreeUser?: boolean;
+  /** When true, hide dismiss — user must subscribe or leave. */
+  requireSubscription?: boolean;
 };
 
-export function PaywallModal({ open, onClose, isFreeUser }: Props) {
+export function PaywallModal({ open, onClose, isFreeUser, requireSubscription }: Props) {
   const router = useRouter();
+  const mustSubscribe = requireSubscription ?? isFreeUser;
 
   if (!open) return null;
 
@@ -21,9 +24,21 @@ export function PaywallModal({ open, onClose, isFreeUser }: Props) {
       aria-labelledby="paywall-title"
     >
       <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-        <h2 id="paywall-title" className="text-lg font-semibold text-white">
-          {isFreeUser ? "You don't have a subscription" : "You're out of prompts"}
-        </h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="paywall-title" className="text-lg font-semibold text-white">
+            {isFreeUser ? "You don't have a subscription" : "You're out of prompts"}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 rounded-full p-1.5 text-subtext transition hover:bg-white/10 hover:text-white"
+            aria-label="Close"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
         <p className="mt-2 text-sm text-subtext">
           {isFreeUser 
             ? "Subscribe to start generating and unlock all features."
@@ -37,13 +52,15 @@ export function PaywallModal({ open, onClose, isFreeUser }: Props) {
           >
             {isFreeUser ? "Subscribe Now" : "View Plans"}
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-          >
-            Maybe Later
-          </button>
+          {!mustSubscribe ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+            >
+              Maybe Later
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

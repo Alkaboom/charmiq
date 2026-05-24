@@ -49,6 +49,7 @@ function DeepReadSessionContent() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [userPlan, setUserPlan] = useState<DeepReadPlan>('free');
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
+  const [usageLoading, setUsageLoading] = useState(true);
   const [paywall, setPaywall] = useState(false);
   const [promptsRemaining, setPromptsRemaining] = useState(0);
 
@@ -67,7 +68,11 @@ function DeepReadSessionContent() {
       setUsage(u);
       setUserPlan(toDeepReadPlan(u.plan, u.isAdmin));
       setPromptsRemaining(u.unlimited ? 999 : Math.max((u.dailyLimit ?? 0) - u.usedToday, 0));
+      if (!u.hasActiveSubscription || u.shouldShowPaywall) {
+        setPaywall(true);
+      }
     }
+    setUsageLoading(false);
 
     const { data: dr } = await supabase
       .from('deep_reads')
@@ -197,10 +202,10 @@ function DeepReadSessionContent() {
     }
   };
 
-  if (!analysis || !record) {
+  if (!analysis || !record || usageLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
-        <div className="skeleton h-12 w-48 rounded-lg" />
+      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-subtext">
+        {usageLoading && analysis && record ? 'Loading…' : <div className="skeleton h-12 w-48 rounded-lg" />}
       </div>
     );
   }
@@ -213,7 +218,12 @@ function DeepReadSessionContent() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#0a0a0a]">
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={usage?.plan === 'free'} />
+      <PaywallModal
+        open={paywall}
+        onClose={() => setPaywall(false)}
+        isFreeUser={!usage?.hasActiveSubscription && !usage?.isAdmin}
+        requireSubscription={!usage?.hasActiveSubscription && !usage?.isAdmin}
+      />
 
       <header className="shrink-0 border-b border-white/[0.06] bg-[#0a0a0a]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-lg items-center gap-2 px-4">

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { LIMITS } from '@/constants/limits';
+import { isActivePaidStatus } from '@/lib/paid-subscription-core';
 import { createClient } from '@/lib/supabase/server';
 import {
   checkDailyResponseUsage,
@@ -35,6 +36,16 @@ export async function GET() {
 
   const usage = await checkDailyResponseUsage(user.id, user.email);
 
+  const { data: subStatusRow } = await supabase
+    .from('subscriptions')
+    .select('status')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  const hasActiveSubscription = Boolean(
+    usage.isAdmin || isActivePaidStatus((subStatusRow as { status?: string | null } | null)?.status),
+  );
+
   let characterCount = 0;
   try {
     characterCount = await countCharactersForUser(user.id);
@@ -47,6 +58,7 @@ export async function GET() {
 
   return NextResponse.json({
     ...usage,
+    hasActiveSubscription,
     characterCount,
     characterLimit,
   });

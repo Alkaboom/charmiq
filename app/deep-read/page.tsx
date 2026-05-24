@@ -9,7 +9,6 @@ import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzin
 import { InterestTrendBadge } from '@/components/deep-read/InterestTrendBadge';
 import { PaywallModal } from '@/components/PaywallModal';
 import { PromptCounter } from '@/components/PromptCounter';
-import { useDevPreview } from '@/components/DevPreviewProvider';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import {
   avatarGradient,
@@ -23,7 +22,7 @@ import { normalizeInterestHistory } from '@/lib/deep-read-interest';
 import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { interestScoreColorClass } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
-import type { UsageCheckResult } from '@/lib/usage';
+import { useUsageGate } from '@/lib/use-usage-gate';
 
 type RecentRow = {
   id: string;
@@ -37,20 +36,17 @@ type RecentRow = {
 export default function DeepReadEntryPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { overrideUsage } = useDevPreview();
+  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
 
   const [recent, setRecent] = useState<RecentRow[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
   const [showNewChat, setShowNewChat] = useState(false);
-
   const [customName, setCustomName] = useState('');
   const [platform, setPlatform] = useState<string>('Instagram');
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [paywall, setPaywall] = useState(false);
 
   const loadRecent = useCallback(async () => {
     try {
@@ -112,10 +108,6 @@ export default function DeepReadEntryPage() {
 
   useEffect(() => {
     void loadRecent();
-    void (async () => {
-      const uRes = await fetch('/api/usage');
-      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
-    })();
   }, [loadRecent]);
 
   const resetNewChat = () => {
@@ -133,10 +125,6 @@ export default function DeepReadEntryPage() {
     setFiles((f) => f.filter((_, i) => i !== index));
     setPreviewUrls((p) => p.filter((_, i) => i !== index));
   };
-
-  const eu = overrideUsage(usage);
-  const isFreeUser = eu?.plan === 'free';
-  const atLimit = isFreeUser || Boolean(eu && !eu.unlimited && eu.allowed === false);
 
   const runAnalysis = async () => {
     const name = customName.trim();
@@ -180,6 +168,7 @@ export default function DeepReadEntryPage() {
       if (res.status === 402) {
         setPaywall(true);
         setAnalyzing(false);
+        void refreshUsage();
         return;
       }
       if (!res.ok) {
@@ -200,9 +189,22 @@ export default function DeepReadEntryPage() {
     return <DeepReadAnalyzingScreen subjectName={customName.trim() || undefined} />;
   }
 
+  if (usageLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-subtext">
+        Loading…
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
+      <PaywallModal
+        open={paywall}
+        onClose={() => setPaywall(false)}
+        isFreeUser={isFreeUser}
+        requireSubscription={isFreeUser}
+      />
 
       <header className="fixed top-0 z-50 w-full border-b border-white/[0.06] bg-[#0a0a0a]/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center gap-3">

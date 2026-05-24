@@ -6,6 +6,7 @@ import { Suspense, useMemo, useState } from 'react';
 
 import { redirectAfterSignIn } from '@/lib/auth-client';
 import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
+import { resolvePostLoginPath } from '@/lib/post-login-destination';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -32,7 +33,16 @@ function LoginForm() {
       setError(err.message);
       return;
     }
-    const ok = await redirectAfterSignIn(supabase, next);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setLoading(false);
+      setError('Sign-in succeeded but the session did not start. Please try once more.');
+      return;
+    }
+    const destination = await resolvePostLoginPath(supabase, user.id);
+    const ok = await redirectAfterSignIn(supabase, destination);
     if (!ok) {
       setLoading(false);
       setError('Sign-in succeeded but the session did not start. Please try once more.');

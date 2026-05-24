@@ -1,13 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { PaywallModal } from '@/components/PaywallModal';
 import { PromptCounter } from '@/components/PromptCounter';
-import { useDevPreview } from '@/components/DevPreviewProvider';
-import type { UsageCheckResult } from '@/lib/usage';
+import { useUsageGate } from '@/lib/use-usage-gate';
 
 type ContentType = 'photo' | 'bio' | 'story';
 
@@ -20,7 +19,7 @@ const CONTENT_TYPES: { value: ContentType; label: string; desc: string }[] = [
 const LINE_LABELS = ['A', 'B', 'C'] as const;
 
 export default function PickupPage() {
-  const { overrideUsage } = useDevPreview();
+  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
   const [lines, setLines] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -28,25 +27,7 @@ export default function PickupPage() {
   const [detailOverride, setDetailOverride] = useState('');
   const [contentType, setContentType] = useState<ContentType>('photo');
   const [variationSeed, setVariationSeed] = useState(0);
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [paywall, setPaywall] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const refreshUsage = useCallback(async () => {
-    try {
-      const uRes = await fetch('/api/usage');
-      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
-    } catch { /* */ }
-  }, []);
-
-  useEffect(() => {
-    void refreshUsage();
-  }, [refreshUsage]);
-
-  const eu = overrideUsage(usage);
-  const isFreeUser = eu?.plan === 'free';
-  // Free users should always see the "out of prompts" banner since they have 0 credits
-  const atLimit = isFreeUser || Boolean(eu && !eu.unlimited && eu.allowed === false);
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
@@ -136,6 +117,9 @@ export default function PickupPage() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-28 pt-8">
+      {usageLoading ? (
+        <div className="flex min-h-[50vh] items-center justify-center text-subtext">Loading…</div>
+      ) : (
       <div className="mx-auto max-w-xl space-y-5">
 
         {/* Header */}
@@ -283,7 +267,13 @@ export default function PickupPage() {
           </div>
         )}
       </div>
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
+      )}
+      <PaywallModal
+        open={paywall}
+        onClose={() => setPaywall(false)}
+        isFreeUser={isFreeUser}
+        requireSubscription={isFreeUser}
+      />
     </div>
   );
 }

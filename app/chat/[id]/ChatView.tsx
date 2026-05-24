@@ -17,6 +17,7 @@ import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
+import { useUsageGate } from '@/lib/use-usage-gate';
 import type { UsageCheckResult } from '@/lib/usage';
 
 /* ------------------------------------------------------------------ */
@@ -68,7 +69,8 @@ export default function ChatView() {
   const router = useRouter();
   const supabase = createClient();
   const { theme } = useTheme();
-  const { overrideUsage, overridePlan, previewPlan, trackGeneration } = useDevPreview();
+  const { overridePlan, previewPlan, trackGeneration } = useDevPreview();
+  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [character, setCharacter] = useState<Character | null>(null);
@@ -94,19 +96,15 @@ export default function ChatView() {
   const [lastSentMessage, setLastSentMessage] = useState('');
 
   /* Misc */
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [paywall, setPaywall] = useState(false);
   const [charEmoji, setCharEmoji] = useState(DEFAULT_CHAR_EMOJI);
 
   useEffect(() => {
     setReplyOverrides({});
   }, [messageId]);
 
-  const eu = overrideUsage(usage);
   const effectivePlan = overridePlan(eu?.plan ?? 'free');
   const isUnlimited = eu?.unlimited === true || eu?.isAdmin === true;
   const remaining = isUnlimited ? Infinity : Math.max((eu?.dailyLimit ?? 0) - (eu?.usedToday ?? 0), 0);
-  const atLimit = !isUnlimited && remaining <= 0;
 
   /* ---------------------------------------------------------------- */
   /* Load character + messages                                        */
@@ -115,13 +113,7 @@ export default function ChatView() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.replace('/login'); return; }
 
-    const uRes = await fetch('/api/usage');
-    let canFreak20 = false;
-    if (uRes.ok) {
-      const uj = await uRes.json() as UsageCheckResult;
-      setUsage(uj);
-      canFreak20 = uj.plan === 'elite' || uj.isAdmin === true;
-    }
+    const canFreak20 = eu?.plan === 'elite' || eu?.isAdmin === true;
 
     /* Core query — columns that always exist */
     const { data: ch, error } = await supabase
@@ -207,7 +199,7 @@ export default function ChatView() {
     if (ch.is_trained && last_message && history.length === 0 && !hasPendingOptions) {
       setSeedMessage(last_message);
     }
-  }, [id, router, supabase]);
+  }, [id, router, supabase, eu]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -224,6 +216,7 @@ export default function ChatView() {
   /* PATH A: auto-generate on seed message                            */
   /* ---------------------------------------------------------------- */
   useEffect(() => {
+    if (usageLoading || atLimit) return;
     if (!seedMessage || !character?.is_trained || autoFired || generating || responses || messages.length > 0) return;
     setAutoFired(true);
 
@@ -237,7 +230,7 @@ export default function ChatView() {
           body: JSON.stringify({ characterId: id, avatarId: 'charmer', theirMessage: seedMessage }),
         });
         const data = await res.json() as { responses?: GenResponses; messageId?: string; usage?: UsageCheckResult; error?: string };
-        if (res.status === 402) { setPaywall(true); return; }
+        if (res.status === 402) { setPaywall(true); void refreshUsage(); return; }
         if (!res.ok) {
           // PATH A failure → fall back to PATH B silently
           console.warn('[chat] Path A auto-gen failed:', data.error);
@@ -247,7 +240,7 @@ export default function ChatView() {
         }
         setResponses(data.responses ?? null);
         setMessageId(data.messageId ?? null);
-        if (data.usage) setUsage(data.usage);
+        void refreshUsage();
         if (previewPlan) trackGeneration();
       } catch (e) {
         console.warn('[chat] Path A auto-gen threw:', e);
@@ -257,7 +250,7 @@ export default function ChatView() {
         setGenerating(false);
       }
     })();
-  }, [seedMessage, character, autoFired, generating, responses, messages.length, id, previewPlan, trackGeneration]);
+  }, [seedMessage, character, autoFired, generating, responses, messages.length, id, previewPlan, trackGeneration, usageLoading, atLimit, refreshUsage, setPaywall]);
 
   /* ---------------------------------------------------------------- */
   /* Avatar persistence                                               */
@@ -299,11 +292,11 @@ export default function ChatView() {
         }),
       });
       const data = await res.json() as { responses?: GenResponses; messageId?: string; usage?: UsageCheckResult; error?: string };
-      if (res.status === 402) { setPaywall(true); return; }
+      if (res.status === 402) { setPaywall(true); void refreshUsage(); return; }
       if (!res.ok) throw new Error(data.error ?? 'Generation failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
-      if (data.usage) setUsage(data.usage);
+      void refreshUsage();
       if (previewPlan) trackGeneration();
       await load();
     } catch (e) {
@@ -326,11 +319,11 @@ export default function ChatView() {
         body: JSON.stringify({ characterId: id, avatarId, theirMessage: lastSentMessage }),
       });
       const data = await res.json() as { responses?: GenResponses; messageId?: string; usage?: UsageCheckResult; error?: string };
-      if (res.status === 402) { setPaywall(true); return; }
+      if (res.status === 402) { setPaywall(true); void refreshUsage(); return; }
       if (!res.ok) throw new Error(data.error ?? 'Regeneration failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
-      if (data.usage) setUsage(data.usage);
+      void refreshUsage();
       if (previewPlan) trackGeneration();
     } catch (e) {
       toast.error(cleanError(e));
@@ -360,11 +353,11 @@ export default function ChatView() {
         body: JSON.stringify({ characterId: id, avatarId, theirMessage: text }),
       });
       const data = await res.json() as { responses?: GenResponses; messageId?: string; usage?: UsageCheckResult; error?: string };
-      if (res.status === 402) { setPaywall(true); return; }
+      if (res.status === 402) { setPaywall(true); void refreshUsage(); return; }
       if (!res.ok) throw new Error(data.error ?? 'Generation failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
-      if (data.usage) setUsage(data.usage);
+      void refreshUsage();
       if (previewPlan) trackGeneration();
     } catch (e) {
       toast.error(cleanError(e));
@@ -398,10 +391,10 @@ export default function ChatView() {
   /* ---------------------------------------------------------------- */
   /* Render guards                                                    */
   /* ---------------------------------------------------------------- */
-  if (!character) {
+  if (!character || usageLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="skeleton h-12 w-48 rounded-lg" />
+      <div className="flex min-h-screen items-center justify-center bg-background text-subtext">
+        Loading…
       </div>
     );
   }
@@ -428,7 +421,12 @@ export default function ChatView() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
+      <PaywallModal
+        open={paywall}
+        onClose={() => setPaywall(false)}
+        isFreeUser={isFreeUser}
+        requireSubscription={isFreeUser}
+      />
 
       {/* Header */}
       <header
@@ -554,7 +552,7 @@ export default function ChatView() {
                 strategy={responses.strategy_a}
                 selected={selectedKey === 'option_a'}
                 onSelect={() => void selectOption('option_a')}
-                secretAdminEdit={usage?.isAdmin === true}
+                secretAdminEdit={eu?.isAdmin === true}
                 onAdminBodyChange={(next) =>
                   setReplyOverrides((o) => ({ ...o, option_a: next }))
                 }
@@ -565,7 +563,7 @@ export default function ChatView() {
                 strategy={responses.strategy_b}
                 selected={selectedKey === 'option_b'}
                 onSelect={() => void selectOption('option_b')}
-                secretAdminEdit={usage?.isAdmin === true}
+                secretAdminEdit={eu?.isAdmin === true}
                 onAdminBodyChange={(next) =>
                   setReplyOverrides((o) => ({ ...o, option_b: next }))
                 }
@@ -577,7 +575,7 @@ export default function ChatView() {
               strategy={responses.strategy_c}
               selected={selectedKey === 'option_c'}
               onSelect={() => void selectOption('option_c')}
-              secretAdminEdit={usage?.isAdmin === true}
+              secretAdminEdit={eu?.isAdmin === true}
               onAdminBodyChange={(next) =>
                 setReplyOverrides((o) => ({ ...o, option_c: next }))
               }

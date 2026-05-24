@@ -2,7 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
-import { AUTH_NEXT_COOKIE, resolvePostAuthDestination } from '@/lib/auth-next';
+import { AUTH_NEXT_COOKIE } from '@/lib/auth-next';
+import { userHasActivePaidAccess } from '@/lib/paid-subscription';
 
 function redirectBaseUrl(request: Request): string {
   const { origin } = new URL(request.url);
@@ -24,12 +25,9 @@ export async function GET(request: Request) {
   }
 
   const cookieStore = cookies();
-  const nextCookie = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
-  const dest = resolvePostAuthDestination(searchParams, nextCookie);
-  const destination = dest.startsWith('/') ? dest : '/dashboard';
 
   // Attach session cookies to THIS response — required or the browser never stays logged in.
-  let response = NextResponse.redirect(`${base}${destination}`);
+  let response = NextResponse.redirect(`${base}/dashboard`);
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
@@ -63,6 +61,13 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${base}/login?error=no_user`);
   }
 
-  response.cookies.delete(AUTH_NEXT_COOKIE);
-  return response;
+  const hasActive = await userHasActivePaidAccess(supabase, user.id, user.email ?? undefined);
+  const finalDestination = hasActive ? '/dashboard' : '/upgrade';
+
+  const redirectResponse = NextResponse.redirect(`${base}${finalDestination}`);
+  response.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie);
+  });
+  redirectResponse.cookies.delete(AUTH_NEXT_COOKIE);
+  return redirectResponse;
 }

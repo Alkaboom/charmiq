@@ -61,13 +61,13 @@ export default function SubscribePage() {
           className="mt-8 rounded-2xl border p-5 sm:p-6"
           style={{
             background: '#111118',
-            borderColor: 'rgba(0, 255, 127, 0.22)',
-            boxShadow: '0 0 0 1px rgba(0, 255, 127, 0.06) inset',
+            borderColor: 'rgba(249,115,22,0.35)',
+            boxShadow: '0 0 20px rgba(249,115,22,0.12)',
           }}
         >
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#00FF7F' }}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#fb923c' }}>
                 3 DAY TRIAL
               </p>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Try CharmIQ for $0.99</h1>
@@ -80,8 +80,8 @@ export default function SubscribePage() {
                 type="button"
                 disabled={loading !== null}
                 onClick={() => void checkout('trial')}
-                className="w-full rounded-full px-8 py-3.5 text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_28px_rgba(0,255,127,0.25)] disabled:opacity-50 sm:w-auto sm:min-w-[200px]"
-                style={{ background: '#00FF7F', color: '#000000' }}
+                className="w-full rounded-full px-8 py-3.5 text-sm font-bold text-white transition-all hover:brightness-110 disabled:opacity-50 sm:w-auto sm:min-w-[200px]"
+                style={{ background: '#f97316', boxShadow: '0 0 20px rgba(249,115,22,0.35)' }}
               >
                 {loading === 'trial' ? 'Redirecting…' : 'Start for $0.99'}
               </button>
@@ -96,17 +96,20 @@ export default function SubscribePage() {
 
         <div className="mt-6 space-y-4">
           {/* Starter Pack */}
-          <div className="relative rounded-2xl border p-6" style={{ background: '#111118', borderColor: 'rgba(255,255,255,0.07)' }}>
+          <div
+            className="relative rounded-2xl border p-6"
+            style={{ background: '#111118', borderColor: 'rgba(249,115,22,0.35)', boxShadow: '0 0 16px rgba(249,115,22,0.12)' }}
+          >
             <span
-              className="absolute -top-3 left-5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide"
-              style={{ background: 'rgba(0,255,127,0.12)', color: '#00FF7F', border: '1px solid rgba(0,255,127,0.25)' }}
+              className="absolute -top-3 left-5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wide"
+              style={{ background: 'rgba(249,115,22,0.14)', color: '#fb923c', borderColor: 'rgba(249,115,22,0.4)' }}
             >
               Save 40%
             </span>
             <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-white">Starter Pack</h2>
-                <p className="mt-0.5 text-xs" style={{ color: '#888888' }}>
+                <p className="mt-0.5 text-xs" style={{ color: '#fb923c' }}>
                   Weekly subscription · Cancel anytime
                 </p>
               </div>

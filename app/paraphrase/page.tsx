@@ -1,13 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { PaywallModal } from '@/components/PaywallModal';
 import { PromptCounter } from '@/components/PromptCounter';
-import { useDevPreview } from '@/components/DevPreviewProvider';
-import type { UsageCheckResult } from '@/lib/usage';
+import { useUsageGate } from '@/lib/use-usage-gate';
 
 const AVATARS = [
   { id: 'charmer', label: 'Charmer', desc: 'Witty & magnetic' },
@@ -26,7 +25,7 @@ type AvatarId = (typeof AVATARS)[number]['id'];
 type TensionLevel = 1 | 2 | 3;
 
 export default function ParaphrasePage() {
-  const { overrideUsage } = useDevPreview();
+  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
   const [text, setText] = useState('');
   const [avatarId, setAvatarId] = useState<AvatarId>('charmer');
   const [intensity, setIntensity] = useState<TensionLevel>(2);
@@ -34,24 +33,6 @@ export default function ParaphrasePage() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [variationSeed, setVariationSeed] = useState(0);
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [paywall, setPaywall] = useState(false);
-
-  const refreshUsage = useCallback(async () => {
-    try {
-      const uRes = await fetch('/api/usage');
-      if (uRes.ok) setUsage((await uRes.json()) as UsageCheckResult);
-    } catch { /* */ }
-  }, []);
-
-  useEffect(() => {
-    void refreshUsage();
-  }, [refreshUsage]);
-
-  const eu = overrideUsage(usage);
-  const isFreeUser = eu?.plan === 'free';
-  // Free users should always see the "out of prompts" banner since they have 0 credits
-  const atLimit = isFreeUser || Boolean(eu && !eu.unlimited && eu.allowed === false);
 
   async function generate(seed = 0) {
     if (!text.trim()) { toast.error('Paste a message first.'); return; }
@@ -113,6 +94,9 @@ export default function ParaphrasePage() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-28 pt-6">
+      {usageLoading ? (
+        <div className="flex min-h-[50vh] items-center justify-center text-subtext">Loading…</div>
+      ) : (
       <div className="mx-auto max-w-xl">
 
         {/* Header */}
@@ -263,7 +247,13 @@ export default function ParaphrasePage() {
           </div>
         )}
       </div>
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
+      )}
+      <PaywallModal
+        open={paywall}
+        onClose={() => setPaywall(false)}
+        isFreeUser={isFreeUser}
+        requireSubscription={isFreeUser}
+      />
     </div>
   );
 }
