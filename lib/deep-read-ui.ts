@@ -85,9 +85,9 @@ function padWaitPlan(lines: string[]): string[] {
 /** Build seven daily wait actions when AI did not return a full wait_plan. */
 export function buildWaitDayPlan(analysis: DeepReadAnalysis): string[] {
   const score = analysis.interest_level;
-  const first = analysis.what_to_do_next[0]?.trim() ?? '';
-  const manip = analysis.manipulation_patterns.detected;
-  const declining = analysis.momentum.direction === 'Declining';
+  const first = analysis.what_to_do_next?.[0]?.trim() ?? '';
+  const manip = analysis.manipulation_patterns?.detected ?? false;
+  const declining = analysis.momentum?.direction === 'Declining';
 
   if (score < 20) {
     return padWaitPlan([
@@ -154,9 +154,16 @@ type SessionRow = {
 };
 
 export function readSessionMeta(
-  analysis: DeepReadAnalysis,
+  analysis: DeepReadAnalysis | null | undefined,
   row?: SessionRow,
 ): { custom_name: string; platform: string } {
+  if (!analysis || typeof analysis !== 'object') {
+    return {
+      custom_name: row?.custom_name?.trim() || row?.profile_name?.trim() || 'Unknown',
+      platform: row?.platform?.trim() || 'Messages',
+    };
+  }
+
   const legacyName = row?.profile_name?.trim();
   const legacySession = analysis._session as
     | { custom_name?: string; profile_name?: string; platform?: string }
@@ -195,12 +202,12 @@ export function briefRelationshipNote(analysis: DeepReadAnalysis): string {
 }
 
 export function briefDontDoNote(analysis: DeepReadAnalysis): string {
-  if (analysis.manipulation_patterns.detected && analysis.manipulation_patterns.what_to_do) {
+  if (analysis.manipulation_patterns?.detected && analysis.manipulation_patterns.what_to_do) {
     return analysis.manipulation_patterns.what_to_do;
   }
   const warning = analysis.between_the_lines.warning?.trim();
   if (warning) return warning.length > 180 ? `${warning.slice(0, 177)}…` : warning;
-  const avoid = analysis.what_to_do_next.find((a) =>
+  const avoid = (analysis.what_to_do_next ?? []).find((a) =>
     /don't|do not|avoid|wait|stop|never/i.test(a),
   );
   return avoid ?? 'Avoid chasing, double texting, or forcing a response.';

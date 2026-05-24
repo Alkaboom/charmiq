@@ -11,6 +11,7 @@ import { InterestLevelChip } from '@/components/deep-read/InterestLevelChip';
 import { PaywallModal } from '@/components/PaywallModal';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import { readSessionMeta } from '@/lib/deep-read-ui';
+import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
@@ -83,10 +84,11 @@ function DeepReadSessionContent() {
     }
 
     const row = dr as DeepReadRecord & { profile_name?: string };
-    const session = readSessionMeta(row.analysis_json, row);
+    const analysis = normalizeDeepReadAnalysis(row.analysis_json);
+    const session = readSessionMeta(analysis, row);
 
-    setRecord(row);
-    setAnalysis(row.analysis_json);
+    setRecord({ ...row, analysis_json: analysis });
+    setAnalysis(analysis);
     setCustomName(session.custom_name);
     setPlatform(session.platform);
   }, [deepReadId, router, supabase]);
@@ -115,8 +117,13 @@ function DeepReadSessionContent() {
       interest_delta?: number | null;
     },
   ) => {
-    setAnalysis(data.analysis);
-    if (data.record) setRecord(data.record);
+    setAnalysis(normalizeDeepReadAnalysis(data.analysis));
+    if (data.record) {
+      setRecord({
+        ...data.record,
+        analysis_json: normalizeDeepReadAnalysis(data.record.analysis_json),
+      });
+    }
     showInterestToast(data.analysis.interest_level, data.interest_delta);
   };
 
@@ -172,8 +179,11 @@ function DeepReadSessionContent() {
         interest_delta?: number | null;
       };
 
-      setAnalysis(data.analysis);
-      setRecord(data.record);
+      setAnalysis(normalizeDeepReadAnalysis(data.analysis));
+      setRecord({
+        ...data.record,
+        analysis_json: normalizeDeepReadAnalysis(data.record.analysis_json),
+      });
       if (data.usage) {
         setUsage(data.usage);
         setUserPlan(toDeepReadPlan(data.usage.plan, data.usage.isAdmin));

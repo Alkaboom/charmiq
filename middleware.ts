@@ -13,6 +13,7 @@ const AUTH_PATH_PREFIXES = [
   '/avatars',
   '/settings',
   '/paraphrase',
+  '/deep-read',
   '/pickup',
   '/welcome',
   '/subscribe',

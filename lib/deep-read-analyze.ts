@@ -6,7 +6,7 @@ import {
 } from '@/lib/charm-prompt';
 import { sanitizeCharmText } from '@/lib/charm-text';
 import { appendInterestEntry, normalizeInterestHistory } from '@/lib/deep-read-interest';
-import { normalizeDeepReadAnalysis } from '@/lib/deep-read-server';
+import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import {
   loadScreenshotsForVision,
   mergeScreenshotPaths,
@@ -173,7 +173,7 @@ export async function runDeepReadAnalysis(input: AnalyzeDeepReadInput): Promise<
 }
 
 export function mapDeepReadRecord(row: Record<string, unknown>): DeepReadRecord {
-  const analysis = row.analysis_json as DeepReadAnalysis;
+  const analysis = normalizeDeepReadAnalysis(row.analysis_json);
   const session = readSessionMeta(analysis, {
     custom_name: row.custom_name as string | null | undefined,
     profile_name: row.profile_name as string | null | undefined,

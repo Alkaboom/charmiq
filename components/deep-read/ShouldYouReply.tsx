@@ -23,7 +23,7 @@ const WAIT_DAYS = 7;
 
 export function ShouldYouReply({ deepReadId, analysis, analysisRunAt }: Props) {
   const { interest_level: interestLevel, what_to_do_next: actions } = analysis;
-  const firstAction = actions[0]?.trim() ?? '';
+  const firstAction = actions?.[0]?.trim() ?? '';
   const wait = shouldWaitToReply(interestLevel, firstAction);
   const dayPlans = resolveWaitPlan(analysis);
   const subtitle = waitPlanSubtitle(interestLevel);

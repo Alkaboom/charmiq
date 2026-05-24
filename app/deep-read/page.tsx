@@ -20,10 +20,10 @@ import {
   readSessionMeta,
 } from '@/lib/deep-read-ui';
 import { normalizeInterestHistory } from '@/lib/deep-read-interest';
+import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { interestScoreColorClass } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
-import type { DeepReadAnalysis } from '@/types/deep-read';
 
 type RecentRow = {
   id: string;
@@ -53,42 +53,61 @@ export default function DeepReadEntryPage() {
   const [paywall, setPaywall] = useState(false);
 
   const loadRecent = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      router.replace('/login');
-      return;
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        router.replace('/login');
+        return;
+      }
+
+      const { data: reads, error } = await supabase
+        .from('deep_reads')
+        .select('id, analysis_json, updated_at, interest_history')
+        .eq('user_id', user.id)
+        .not('analysis_json', 'is', null)
+        .order('updated_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        console.warn('[DeepRead] recent list failed:', error.message);
+        setRecent([]);
+        return;
+      }
+
+      const items: RecentRow[] = (reads ?? []).flatMap((r) => {
+        try {
+          const row = r as {
+            id: string;
+            updated_at: string;
+            analysis_json: unknown;
+            interest_history?: unknown;
+          };
+          const analysis = normalizeDeepReadAnalysis(row.analysis_json);
+          const session = readSessionMeta(analysis);
+          return [
+            {
+              id: row.id,
+              custom_name: session.custom_name,
+              platform: session.platform,
+              updated_at: row.updated_at,
+              interest_level: analysis.interest_level,
+              interest_history: normalizeInterestHistory(row.interest_history),
+            },
+          ];
+        } catch {
+          return [];
+        }
+      });
+
+      setRecent(items);
+    } catch (e) {
+      console.warn('[DeepRead] loadRecent failed:', e);
+      setRecent([]);
+    } finally {
+      setLoadingRecent(false);
     }
-
-    const { data: reads } = await supabase
-      .from('deep_reads')
-      .select('id, analysis_json, updated_at, interest_history')
-      .eq('user_id', user.id)
-      .not('analysis_json', 'is', null)
-      .order('updated_at', { ascending: false })
-      .limit(30);
-
-    const items: RecentRow[] = (reads ?? []).map((r) => {
-      const row = r as {
-        id: string;
-        updated_at: string;
-        analysis_json: DeepReadAnalysis;
-        interest_history?: unknown;
-      };
-      const session = readSessionMeta(row.analysis_json);
-      return {
-        id: row.id,
-        custom_name: session.custom_name,
-        platform: session.platform,
-        updated_at: row.updated_at,
-        interest_level: row.analysis_json.interest_level ?? 0,
-        interest_history: normalizeInterestHistory(row.interest_history),
-      };
-    });
-
-    setRecent(items);
-    setLoadingRecent(false);
   }, [router, supabase]);
 
   useEffect(() => {
