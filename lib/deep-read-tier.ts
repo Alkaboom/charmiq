@@ -2,13 +2,13 @@ export type DeepReadPlan = 'free' | 'starter' | 'pro' | 'elite';
 
 export const DEEP_READ_ACCESS = {
   free: {
-    maxSections: 1,
-    canChat: false,
+    maxSections: 13,
+    canChat: true,
     unlimited: false,
   },
   starter: {
-    maxSections: 5,
-    canChat: false,
+    maxSections: 13,
+    canChat: true,
     unlimited: false,
   },
   pro: {
@@ -23,12 +23,12 @@ export const DEEP_READ_ACCESS = {
   },
 } as const;
 
-export function canAccessSection(plan: DeepReadPlan, sectionNumber: number): boolean {
-  return sectionNumber <= DEEP_READ_ACCESS[plan].maxSections;
+export function canAccessSection(_plan: DeepReadPlan, _sectionNumber: number): boolean {
+  return true;
 }
 
-export function canUseCharmChat(plan: DeepReadPlan): boolean {
-  return DEEP_READ_ACCESS[plan].canChat;
+export function canUseCharmChat(_plan: DeepReadPlan): boolean {
+  return true;
 }
 
 export function planLabel(plan: DeepReadPlan): string {

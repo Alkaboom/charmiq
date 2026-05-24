@@ -87,27 +87,49 @@ export function ShouldYouReply({ deepReadId, analysis, analysisRunAt }: Props) {
             <h3 className={DEEP_READ_SECTION_TITLE}>Don&apos;t Reply Yet</h3>
             <p className={`mt-2 ${DEEP_READ_BODY}`}>{subtitle}</p>
 
-            <div
-              ref={scrollRef}
-              onScroll={onScroll}
-              className="mt-4 flex snap-x snap-mandatory overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {dayPlans.map((plan, i) => (
-                <div
-                  key={`wait-day-${i}`}
-                  className="w-full shrink-0 snap-center snap-always pr-1"
-                >
-                  <p className="text-sm font-bold tracking-tight text-red-400/90">
-                    Day {i + 1} of {WAIT_DAYS}
-                    {i + 1 === elapsedDay ? (
-                      <span className="ml-2 text-[10px] font-semibold uppercase text-red-300/70">
-                        Today
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className={`mt-2 ${DEEP_READ_BODY}`}>{plan}</p>
-                </div>
-              ))}
+            <div className="mt-4 flex items-stretch gap-2">
+              <button
+                type="button"
+                onClick={() => scrollToDay(activeDay - 1)}
+                disabled={activeDay === 0}
+                aria-label="Previous day"
+                className="hidden shrink-0 self-center sm:flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/25 text-lg text-white/70 transition hover:border-white/20 hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+              >
+                ‹
+              </button>
+
+              <div
+                ref={scrollRef}
+                onScroll={onScroll}
+                className="min-w-0 flex-1 flex snap-x snap-mandatory overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {dayPlans.map((plan, i) => (
+                  <div
+                    key={`wait-day-${i}`}
+                    className="w-full shrink-0 snap-center snap-always pr-1"
+                  >
+                    <p className="text-sm font-bold tracking-tight text-red-400/90">
+                      Day {i + 1} of {WAIT_DAYS}
+                      {i + 1 === elapsedDay ? (
+                        <span className="ml-2 text-[10px] font-semibold uppercase text-red-300/70">
+                          Today
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className={`mt-2 ${DEEP_READ_BODY}`}>{plan}</p>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollToDay(activeDay + 1)}
+                disabled={activeDay >= WAIT_DAYS - 1}
+                aria-label="Next day"
+                className="hidden shrink-0 self-center sm:flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/25 text-lg text-white/70 transition hover:border-white/20 hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+              >
+                ›
+              </button>
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-2">
@@ -124,7 +146,8 @@ export function ShouldYouReply({ deepReadId, analysis, analysisRunAt }: Props) {
               ))}
             </div>
             <p className="mt-2 text-center text-[10px] font-medium text-white/35">
-              Swipe for each day&apos;s move
+              <span className="sm:hidden">Swipe for each day&apos;s move</span>
+              <span className="hidden sm:inline">Use arrows or dots to browse each day</span>
             </p>
           </div>
         </div>

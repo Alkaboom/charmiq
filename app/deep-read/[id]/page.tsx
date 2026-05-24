@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -11,8 +10,8 @@ import { DeepReadAnalytics } from '@/components/deep-read/DeepReadAnalytics';
 import { InterestLevelChip } from '@/components/deep-read/InterestLevelChip';
 import { PaywallModal } from '@/components/PaywallModal';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
-import { DEEP_READ_CARD_STYLE, readSessionMeta } from '@/lib/deep-read-ui';
-import { canUseCharmChat, planLabel, toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
+import { readSessionMeta } from '@/lib/deep-read-ui';
+import { toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
 import type { UsageCheckResult } from '@/lib/usage';
 import type { CharmMessage, DeepReadAnalysis, DeepReadRecord } from '@/types/deep-read';
@@ -251,32 +250,18 @@ function DeepReadSessionContent() {
         </div>
       </div>
 
-      {canUseCharmChat(plan) ? (
-        <CharmChat
-          deepReadId={deepReadId}
-          customName={customName}
-          platform={platform}
-          analysisJson={analysis}
-          initialMessages={(record.charm_messages ?? []) as CharmMessage[]}
-          userPlan={plan}
-          promptsRemaining={promptsRemaining}
-          onPromptsUpdate={setPromptsRemaining}
-          onAnalysisUpdate={applyAnalysisUpdate}
-          sessionLayout
-        />
-      ) : (
-        <div className="flex-1 overflow-y-auto px-4 py-8">
-          <div
-            className="mx-auto max-w-lg rounded-[20px] border border-white/[0.08] bg-[#141414] p-6 text-center"
-            style={DEEP_READ_CARD_STYLE}
-          >
-            <p className="text-sm font-medium text-white/60">Chat with Charm requires {planLabel('pro')}</p>
-            <Link href="/upgrade" className="mt-2 inline-block text-xs font-bold text-violet">
-              Upgrade →
-            </Link>
-          </div>
-        </div>
-      )}
+      <CharmChat
+        deepReadId={deepReadId}
+        customName={customName}
+        platform={platform}
+        analysisJson={analysis}
+        initialMessages={(record.charm_messages ?? []) as CharmMessage[]}
+        userPlan={plan}
+        promptsRemaining={promptsRemaining}
+        onPromptsUpdate={setPromptsRemaining}
+        onAnalysisUpdate={applyAnalysisUpdate}
+        sessionLayout
+      />
 
       {/* Analytics slide-in */}
       {showAnalytics ? (

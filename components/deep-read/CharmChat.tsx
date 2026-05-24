@@ -33,9 +33,8 @@ type Props = {
   sessionLayout?: boolean;
 };
 
-function planCanChat(plan: string): boolean {
-  const p = plan as keyof typeof DEEP_READ_ACCESS;
-  return DEEP_READ_ACCESS[p]?.canChat ?? false;
+function planCanChat(_plan: string): boolean {
+  return true;
 }
 
 export function CharmChat({
