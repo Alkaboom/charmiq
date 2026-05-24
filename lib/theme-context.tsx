@@ -12,10 +12,10 @@ import {
 
 import { createClient } from '@/lib/supabase/client';
 import {
-  DEFAULT_SIGNED_OUT_THEME,
   STORAGE_KEY,
   applyThemeToDocument,
   hasSupabaseSessionCookie,
+  readInitialThemeId,
   resolveThemeId,
   themes,
   type ThemeId,
@@ -34,8 +34,25 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_SIGNED_OUT_THEME);
+function themeIdFromDom(): ThemeId | null {
+  if (typeof document === 'undefined') return null;
+  const fromDom = document.documentElement.dataset.themeId as ThemeId | undefined;
+  return fromDom && themes[fromDom] ? fromDom : null;
+}
+
+export function ThemeProvider({
+  children,
+  initialThemeId,
+}: {
+  children: ReactNode;
+  initialThemeId?: ThemeId;
+}) {
+  const [themeId, setThemeIdState] = useState<ThemeId>(() => {
+    if (typeof window !== 'undefined') {
+      return themeIdFromDom() ?? readInitialThemeId();
+    }
+    return initialThemeId ?? readInitialThemeId();
+  });
 
   useLayoutEffect(() => {
     const supabase = createClient();
@@ -50,16 +67,29 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    applyForSession(hasSupabaseSessionCookie());
+    const domId = themeIdFromDom();
+    if (domId) {
+      setThemeIdState(domId);
+    }
 
     void supabase.auth.getSession().then(({ data: { session } }) => {
-      applyForSession(!!session);
+      if (session) {
+        applyForSession(true);
+      } else if (!hasSupabaseSessionCookie()) {
+        applyForSession(false);
+      }
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      applyForSession(!!session);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        applyForSession(false);
+        return;
+      }
+      if (session) {
+        applyForSession(true);
+      }
     });
 
     return () => subscription.unsubscribe();

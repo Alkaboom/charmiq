@@ -29,7 +29,8 @@ export function resolvePostAuthDestination(
 /** Call before OAuth redirect — server callback reads this if `next` is missing from the URL. */
 export function setAuthNextCookie(destination: string): void {
   if (typeof document === 'undefined' || !destination.startsWith('/')) return;
-  document.cookie = `${AUTH_NEXT_COOKIE}=${encodeURIComponent(destination)}; path=/; max-age=600; SameSite=Lax`;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${AUTH_NEXT_COOKIE}=${encodeURIComponent(destination)}; path=/; max-age=600; SameSite=Lax${secure}`;
 }
 
 /** Build post-login destination from login/signup URL search params. */

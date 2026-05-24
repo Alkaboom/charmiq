@@ -10,8 +10,9 @@ import { DevBanner, DevToolbar } from '@/components/DevToolbar';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
-import { ThemeBootstrap } from '@/components/ThemeBootstrap';
 import { ThemeProvider } from '@/lib/theme-context';
+import { buildThemeBootstrapScript, themes } from '@/lib/theme-shared';
+import { resolveServerThemeId, themeColorMeta, themeRootStyle } from '@/lib/theme-server';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'CharmIQ',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   manifest: '/manifest.webmanifest',
   openGraph: {
@@ -45,32 +46,51 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0A0A0F',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A0A0F' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const themeId = await resolveServerThemeId();
+  const t = themes[themeId];
+  const htmlStyle = themeRootStyle(themeId);
+  const isLight = t.appBackground === '#FFFFFF';
+
   return (
-    <html lang="en" className={dmSans.variable} style={{ backgroundColor: 'var(--app-bg)' }}>
+    <html
+      lang="en"
+      className={dmSans.variable}
+      data-theme={isLight ? 'light' : 'dark'}
+      data-theme-id={themeId}
+      style={htmlStyle}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta name="theme-color" content={themeColorMeta(themeId)} />
+        <script dangerouslySetInnerHTML={{ __html: buildThemeBootstrapScript() }} />
+      </head>
       <body
         className="min-h-screen bg-background font-sans antialiased"
         style={{ backgroundColor: 'var(--app-bg)', color: 'var(--theme-text)' }}
+        suppressHydrationWarning
       >
-        <ThemeBootstrap />
         <StandaloneViewport />
         <ServiceWorkerRegister />
         <DevPreviewProvider>
           <DevBanner />
           <ViewModeProvider>
-            <ThemeProvider>
+            <ThemeProvider initialThemeId={themeId}>
               <AppShell>{children}</AppShell>
             </ThemeProvider>
           </ViewModeProvider>
           <DevToolbar />
         </DevPreviewProvider>
-        <Toaster richColors position="top-center" theme="dark" />
+        <Toaster richColors position="top-center" theme={isLight ? 'light' : 'dark'} />
       </body>
     </html>
   );

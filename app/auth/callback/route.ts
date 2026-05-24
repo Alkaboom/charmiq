@@ -4,45 +4,65 @@ import { NextResponse } from 'next/server';
 
 import { AUTH_NEXT_COOKIE, resolvePostAuthDestination } from '@/lib/auth-next';
 
+function redirectBaseUrl(request: Request): string {
+  const { origin } = new URL(request.url);
+  const forwardedHost = request.headers.get('x-forwarded-host');
+  const isLocal = process.env.NODE_ENV === 'development';
+  if (!isLocal && forwardedHost) {
+    return `https://${forwardedHost}`;
+  }
+  return origin;
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
+  const base = redirectBaseUrl(request);
 
-  if (code) {
-    const cookieStore = cookies();
-    const nextCookie = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
-    const dest = resolvePostAuthDestination(searchParams, nextCookie);
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'placeholder-anon-key',
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options?: object }[]) {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-          },
-        },
-      }
-    );
-
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        return NextResponse.redirect(`${origin}/login`);
-      }
-
-      // Always redirect to the requested page or dashboard
-      // Never force users to /upgrade — let them browse freely
-      const response = NextResponse.redirect(`${origin}${dest.startsWith('/') ? dest : '/dashboard'}`);
-      response.cookies.delete(AUTH_NEXT_COOKIE);
-      return response;
-    }
+  if (!code) {
+    return NextResponse.redirect(`${base}/login`);
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  const cookieStore = cookies();
+  const nextCookie = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
+  const dest = resolvePostAuthDestination(searchParams, nextCookie);
+  const destination = dest.startsWith('/') ? dest : '/dashboard';
+
+  // Attach session cookies to THIS response — required or the browser never stays logged in.
+  let response = NextResponse.redirect(`${base}${destination}`);
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'placeholder-anon-key',
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet: { name: string; value: string; options?: object }[]) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    },
+  );
+
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    console.error('[auth/callback] exchangeCodeForSession failed:', error.message);
+    return NextResponse.redirect(`${base}/login?error=auth_callback`);
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.redirect(`${base}/login?error=no_user`);
+  }
+
+  response.cookies.delete(AUTH_NEXT_COOKIE);
+  return response;
 }

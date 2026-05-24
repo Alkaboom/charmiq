@@ -74,6 +74,18 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
+  /** OAuth sometimes lands on `/` or `/login` with `?code=` — forward to the callback route. */
+  const oauthCode = request.nextUrl.searchParams.get('code');
+  if (oauthCode && path !== '/auth/callback') {
+    const url = request.nextUrl.clone();
+    url.pathname = '/auth/callback';
+    return NextResponse.redirect(url);
+  }
+
+  if (path === '/auth/callback') {
+    return supabaseResponse;
+  }
+
   /** Public routes — no login required (home redirects to onboarding in app/page.tsx). */
   if (
     path === '/' ||

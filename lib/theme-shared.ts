@@ -69,6 +69,7 @@ export function applyThemeToDocument(themeId: ThemeId): void {
   }
   root.dataset.theme = t.appBackground === '#FFFFFF' ? 'light' : 'dark';
   root.dataset.themeId = themeId;
+  document.cookie = `${STORAGE_KEY}=${themeId}; path=/; max-age=31536000; SameSite=Lax`;
   const light = t.appBackground === '#FFFFFF';
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', light ? '#FFFFFF' : '#0A0A0F');
@@ -167,13 +168,13 @@ export function cssEntriesFromTokens(t: ThemeTokens): [string, string][] {
   ];
 }
 
-/** Inline script for beforeInteractive — applies the signed-in theme before React paints. */
+/** Inline script in `<head>` — applies theme before first paint (signed-in users). */
 export function buildThemeBootstrapScript(): string {
   const themeData = Object.fromEntries(
     Object.entries(themes).map(([id, t]) => [id, Object.fromEntries(cssEntriesFromTokens(t))]),
   );
   const validIds = JSON.stringify(Object.keys(themes));
-  return `(function(){try{function hasSession(){return/(?:^|;\\s*)sb-[^=]+-auth-token/.test(document.cookie);}if(!hasSession())return;var themes=${JSON.stringify(themeData)};var key=${JSON.stringify(STORAGE_KEY)};var valid=${validIds};var saved=localStorage.getItem(key);var themeId=valid.indexOf(saved)!==-1?saved:${JSON.stringify(DEFAULT_SIGNED_IN_THEME)};var tokens=themes[themeId];if(!tokens)return;var el=document.documentElement;for(var k in tokens){if(Object.prototype.hasOwnProperty.call(tokens,k))el.style.setProperty(k,tokens[k]);}el.dataset.theme=themeId===${JSON.stringify('instagram-light')}?'light':'dark';el.dataset.themeId=themeId;var light=themeId===${JSON.stringify('instagram-light')};var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',light?tokens['--app-bg']:'#0A0A0F');var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content',light?'default':'black-translucent');}catch(e){}})();`;
+  return `(function(){try{function hasSession(){return/(?:^|;\\s*)sb-[^=]+-auth-token/.test(document.cookie);}function readSavedTheme(key,valid){try{var fromLs=localStorage.getItem(key);if(fromLs&&valid.indexOf(fromLs)!==-1)return fromLs;var m=document.cookie.match(new RegExp('(?:^|; )'+key+'=([^;]*)'));if(m){var c=decodeURIComponent(m[1]);if(valid.indexOf(c)!==-1)return c;}}catch(e){}return null;}var themes=${JSON.stringify(themeData)};var key=${JSON.stringify(STORAGE_KEY)};var valid=${validIds};var el=document.documentElement;var preset=el.dataset.themeId;if(preset&&valid.indexOf(preset)!==-1&&themes[preset]){var pt=themes[preset];for(var pk in pt){if(Object.prototype.hasOwnProperty.call(pt,pk))el.style.setProperty(pk,pt[pk]);}return;}if(!hasSession())return;var saved=readSavedTheme(key,valid);var themeId=saved||${JSON.stringify(DEFAULT_SIGNED_IN_THEME)};var tokens=themes[themeId];if(!tokens)return;for(var k in tokens){if(Object.prototype.hasOwnProperty.call(tokens,k))el.style.setProperty(k,tokens[k]);}el.dataset.theme=themeId===${JSON.stringify('instagram-light')}?'light':'dark';el.dataset.themeId=themeId;var light=themeId===${JSON.stringify('instagram-light')};var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',light?tokens['--app-bg']:'#0A0A0F');}catch(e){}})();`;
 }
 
 /** @deprecated Use buildThemeBootstrapScript */

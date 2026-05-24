@@ -56,12 +56,14 @@ function SignupForm() {
 
   async function google() {
     setLoading(true);
+    setError(null);
     setAuthNextCookie(next);
     const origin = window.location.origin;
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        queryParams: { prompt: 'select_account' },
       },
     });
     setLoading(false);
