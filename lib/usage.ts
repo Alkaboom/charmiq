@@ -225,9 +225,14 @@ export type UsageCheckResult = {
   characterLimit?: number | null;
 };
 
+function logUsageCheckResult(result: UsageCheckResult): UsageCheckResult {
+  console.log('Usage check result:', JSON.stringify(result));
+  return result;
+}
+
 export async function checkDailyResponseUsage(userId: string, userEmail?: string | null): Promise<UsageCheckResult> {
   if (isAdminEmail(userEmail)) {
-    return {
+    return logUsageCheckResult({
       plan: 'elite',
       usedToday: 0,
       dailyLimit: null,
@@ -235,7 +240,7 @@ export async function checkDailyResponseUsage(userId: string, userEmail?: string
       allowed: true,
       shouldShowPaywall: false,
       isAdmin: true,
-    };
+    });
   }
 
   const sub = await fetchSubscriptionFields(userId);
@@ -251,144 +256,144 @@ export async function checkDailyResponseUsage(userId: string, userEmail?: string
   if (dbPlan === 'pro' && !hasStripeSub && expiresAt && new Date() > new Date(expiresAt)) {
     const used = await getResponsesUsedToday(userId);
     const allowed = used < FREE_DAILY_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'free',
       usedToday: used,
       dailyLimit: FREE_DAILY_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'elite') {
     const used = await getResponsesUsedToday(userId);
-    return {
+    return logUsageCheckResult({
       plan: 'elite',
       usedToday: used,
       dailyLimit: null,
       unlimited: true,
       allowed: true,
       shouldShowPaywall: false,
-    };
+    });
   }
 
   if (dbPlan === 'pro' && product === 'pro') {
     const used = await sumUsageRolling7Days(userId);
     const allowed = used < WEEKLY_PRO_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'pro',
       usedToday: used,
       dailyLimit: WEEKLY_PRO_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'starter' && product === 'trial' && expiresAt) {
     const { start, end } = trialWindowBounds(expiresAt);
     const used = await sumUsageBetween(userId, start, end);
     const allowed = used < TRIAL_WINDOW_TOTAL;
-    return {
+    return logUsageCheckResult({
       plan: 'starter',
       usedToday: used,
       dailyLimit: TRIAL_WINDOW_TOTAL,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'starter') {
     const used = await sumUsageRolling7Days(userId);
     const allowed = used < STARTER_WEEKLY_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'starter',
       usedToday: used,
       dailyLimit: STARTER_WEEKLY_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'pro' && product === 'weekly') {
     const used = await sumUsageRolling7Days(userId);
     const allowed = used < WEEKLY_PRO_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'pro',
       usedToday: used,
       dailyLimit: WEEKLY_PRO_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'pro' && product === 'starter') {
     const used = await sumUsageRolling7Days(userId);
     const allowed = used < STARTER_WEEKLY_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'pro',
       usedToday: used,
       dailyLimit: STARTER_WEEKLY_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'pro' && product === 'trial' && expiresAt) {
     const { start, end } = trialWindowBounds(expiresAt);
     const used = await sumUsageBetween(userId, start, end);
     const allowed = used < TRIAL_WINDOW_TOTAL;
-    return {
+    return logUsageCheckResult({
       plan: 'pro',
       usedToday: used,
       dailyLimit: TRIAL_WINDOW_TOTAL,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'free' || !sub) {
     const used = await getResponsesUsedToday(userId);
     const allowed = used < FREE_DAILY_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'free',
       usedToday: used,
       dailyLimit: FREE_DAILY_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   if (dbPlan === 'pro') {
     const used = await sumUsageRolling7Days(userId);
     const allowed = used < STARTER_WEEKLY_CAP;
-    return {
+    return logUsageCheckResult({
       plan: 'pro',
       usedToday: used,
       dailyLimit: STARTER_WEEKLY_CAP,
       unlimited: false,
       allowed,
       shouldShowPaywall: !allowed,
-    };
+    });
   }
 
   const used = await getResponsesUsedToday(userId);
   const allowed = used < FREE_DAILY_CAP;
-  return {
+  return logUsageCheckResult({
     plan: 'free',
     usedToday: used,
     dailyLimit: FREE_DAILY_CAP,
     unlimited: false,
     allowed,
     shouldShowPaywall: !allowed,
-  };
+  });
 }
 
 export async function countCharactersForUser(userId: string): Promise<number> {

@@ -8,6 +8,9 @@ import { createClient } from '@/lib/supabase/server';
 import { checkDailyResponseUsage, getSubscriptionPlan, incrementResponseUsage } from '@/lib/usage';
 
 export async function POST(request: Request) {
+  console.log('=== GENERATE CALLED ===');
+  console.log('API Key exists:', !!process.env.OPENROUTER_API_KEY);
+
   const supabase = createClient();
   const {
     data: { user },
@@ -61,7 +64,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // ADMIN ACCOUNT - bypass all limits
   const usage = await checkDailyResponseUsage(user.id, user.email);
   if (!usage.allowed) {
     return NextResponse.json(
@@ -121,7 +123,13 @@ export async function POST(request: Request) {
       historyPairs,
       theirMessage,
     );
+    console.log('Generate success:', {
+      option_a: generated.option_a?.slice(0, 80),
+      option_b: generated.option_b?.slice(0, 80),
+      option_c: generated.option_c?.slice(0, 80),
+    });
   } catch (e) {
+    console.error('Generate error:', e);
     const raw = e instanceof Error ? e.message : '';
     // Return clean user-facing messages — never expose raw AI errors
     let msg = 'Something went wrong generating responses. Please try again.';

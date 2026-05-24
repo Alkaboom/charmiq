@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from '@/lib/theme-context';
 
 import { BottomNav } from './BottomNav';
+import { useDevPreview } from './DevPreviewProvider';
 import { ViewToggle } from './ViewToggle';
 import { useViewMode } from './ViewModeProvider';
 
@@ -19,12 +20,19 @@ const SIDEBAR_ITEMS = [
 
 const STANDALONE_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/welcome', '/onboarding'];
 
+function isDeepReadChat(pathname: string): boolean {
+  return pathname.startsWith('/deep-read/') && pathname !== '/deep-read';
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { mode } = useViewMode();
   const pathname = usePathname();
   const { theme } = useTheme();
+  const { isDevMode } = useDevPreview();
   const isLight = theme.appBackground === '#FFFFFF';
   const isStandalone = STANDALONE_ROUTES.includes(pathname);
+  const deepReadChat = isDeepReadChat(pathname);
+  const devToolbarPad = deepReadChat && isDevMode ? 'pb-11' : '';
 
   if (isStandalone) {
     return <>{children}</>;
@@ -63,20 +71,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </div>
-          <ViewToggle />
+          <ViewToggle variant="sidebar" />
         </aside>
-        <main className="ml-16 flex-1 bg-background view-transition">{children}</main>
+        <main className="ml-16 flex h-screen min-h-0 flex-1 flex-col overflow-hidden bg-background view-transition">
+          {children}
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-[390px] bg-background pb-20 view-transition">
-      <div className="fixed right-4 top-4 z-50">
-        <ViewToggle />
-      </div>
-      {children}
-      <BottomNav />
+    <div
+      className={
+        deepReadChat
+          ? `mx-auto flex h-[100dvh] max-w-[390px] flex-col overflow-hidden bg-background view-transition ${devToolbarPad}`
+          : 'mx-auto min-h-screen max-w-[390px] bg-background pb-20 view-transition'
+      }
+    >
+      {!deepReadChat ? (
+        <div className="fixed bottom-[5.5rem] left-3 z-[60]">
+          <ViewToggle variant="floating" />
+        </div>
+      ) : (
+        <div className="fixed right-3 top-3 z-[60]">
+          <ViewToggle variant="floating" />
+        </div>
+      )}
+      <div className={`min-h-0 flex-1 ${deepReadChat ? 'flex flex-col overflow-hidden' : ''}`}>{children}</div>
+      {!deepReadChat ? <BottomNav /> : null}
     </div>
   );
 }

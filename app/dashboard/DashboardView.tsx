@@ -10,6 +10,7 @@ import { DeleteCharacterDialog } from '@/components/DeleteCharacterDialog';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import { PromptCounter } from '@/components/PromptCounter';
 import { TrainingStatus, type TrainingCharacter } from '@/components/TrainingStatus';
+import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
@@ -223,15 +224,7 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Upgrade banner — slim strip */}
-        {ep === 'free' && !eu?.isAdmin ? (
-          <div className="mt-4 flex h-10 items-center justify-between rounded-xl border border-violet/25 bg-[#1a1025] px-4">
-            <p className="text-xs text-subtext">✦ Upgrade to Pro — Unlock unlimited responses</p>
-            <Link href="/upgrade" className="text-xs font-semibold text-violet transition hover:text-violet/80">
-              Upgrade →
-            </Link>
-          </div>
-        ) : null}
+        <UpgradeBanner usage={eu} plan={ep} />
 
         {/* Quick actions */}
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -259,6 +252,19 @@ export default function DashboardView() {
             <p className="mt-3 text-sm font-semibold text-foreground">Paraphraser</p>
             <p className="mt-0.5 text-xs text-subtext">Rephrase in your style</p>
           </Link>
+          <button
+            type="button"
+            onClick={() => router.push('/deep-read')}
+            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30 text-left"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
+              <span className="text-lg" aria-hidden>
+                🔍
+              </span>
+            </div>
+            <p className="mt-3 text-sm font-semibold text-foreground">Deep Read</p>
+            <p className="mt-0.5 text-xs text-subtext">Analyze anyone&apos;s psychology</p>
+          </button>
           <Link
             href="/pickup"
             className="col-span-2 flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"

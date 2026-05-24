@@ -76,7 +76,7 @@ export function ResponseCard({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              void navigator.clipboard.writeText(text);
+              onSelect();
             }}
           >
             {copyIcon}

@@ -387,6 +387,7 @@ export default function ChatView() {
     catch { toast.success('Response selected'); }
     // Clear for next round
     setSeedMessage('');
+    setLastSentMessage('');
     setTheirInput('');
     setLatestFile(null);
     setResponses(null);

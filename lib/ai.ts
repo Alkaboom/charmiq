@@ -9,9 +9,9 @@ import { serializeErrorForLog } from './server-errors';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-const DEFAULT_OPENROUTER_MODEL = 'x-ai/grok-4.1-fast';
-/** Vision-capable model on OpenRouter for screenshot analysis (Grok 4.1 Fast). */
-const OPENROUTER_VISION_MODEL = 'x-ai/grok-4.1-fast';
+const DEFAULT_OPENROUTER_MODEL = 'x-ai/grok-4.3';
+/** Vision-capable model on OpenRouter for screenshot analysis. */
+const OPENROUTER_VISION_MODEL = 'x-ai/grok-4.3';
 
 function getOpenRouterApiKey(): string {
   const key = process.env.OPENROUTER_API_KEY;
@@ -66,6 +66,7 @@ async function callOpenRouter(body: ChatRequestBody, timeoutMs = 120_000): Promi
   }, timeoutMs);
 
   let res: Response;
+  let responseText = '';
   try {
     res = await fetch(OPENROUTER_CHAT_URL, {
       method: 'POST',
@@ -73,8 +74,12 @@ async function callOpenRouter(body: ChatRequestBody, timeoutMs = 120_000): Promi
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-  } catch (e) {
-    const info = serializeErrorForLog(e);
+    console.log('Response status:', res.status);
+    responseText = await res.text();
+    console.log('Response body:', responseText);
+  } catch (err) {
+    console.error('Fetch error:', err);
+    const info = serializeErrorForLog(err);
     console.error('[openrouter] fetch threw', {
       url: OPENROUTER_CHAT_URL,
       model: body.model,
@@ -89,12 +94,7 @@ async function callOpenRouter(body: ChatRequestBody, timeoutMs = 120_000): Promi
   }
 
   if (!res.ok) {
-    let errBody = '';
-    try {
-      errBody = await res.text();
-    } catch {
-      /* ignore */
-    }
+    const errBody = responseText;
     console.error('[openrouter] API error', {
       status: res.status,
       model: body.model,
@@ -114,7 +114,7 @@ async function callOpenRouter(body: ChatRequestBody, timeoutMs = 120_000): Promi
   }
 
   try {
-    return (await res.json()) as ChatCompletionResponse;
+    return JSON.parse(responseText) as ChatCompletionResponse;
   } catch (e) {
     throw new Error(`OpenRouter response was not valid JSON: ${serializeErrorForLog(e).message}`);
   }

@@ -8,7 +8,7 @@ import * as dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const MODEL = 'x-ai/grok-4.1-fast';
+const MODEL = 'x-ai/grok-4.3';
 
 async function main() {
   const key = process.env.OPENROUTER_API_KEY?.trim();

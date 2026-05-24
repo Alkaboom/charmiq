@@ -111,6 +111,36 @@ body {
   animation: slide-up 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes deep-read-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes deep-read-slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+}
+
+.deep-read-slide-in {
+  animation: deep-read-slide-in 0.3s ease-out forwards;
+}
+
+.deep-read-slide-out {
+  animation: deep-read-slide-out 0.25s ease-in forwards;
+}
+
 /* Tension slider */
 .tension-slider {
   -webkit-appearance: none;
