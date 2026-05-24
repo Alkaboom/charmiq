@@ -23,12 +23,12 @@ export const DEEP_READ_ACCESS = {
   },
 } as const;
 
-export function canAccessSection(_plan: DeepReadPlan, _sectionNumber: number): boolean {
-  return true;
+export function canAccessSection(plan: DeepReadPlan, sectionNumber: number): boolean {
+  return sectionNumber <= DEEP_READ_ACCESS[plan].maxSections;
 }
 
-export function canUseCharmChat(_plan: DeepReadPlan): boolean {
-  return true;
+export function canUseCharmChat(plan: DeepReadPlan): boolean {
+  return DEEP_READ_ACCESS[plan].canChat;
 }
 
 export function planLabel(plan: DeepReadPlan): string {

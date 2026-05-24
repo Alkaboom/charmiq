@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzingScreen';
 import { InterestTrendBadge } from '@/components/deep-read/InterestTrendBadge';
 import { PaywallModal } from '@/components/PaywallModal';
+import { PromptCounter } from '@/components/PromptCounter';
+import { useDevPreview } from '@/components/DevPreviewProvider';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import {
   avatarGradient,
@@ -35,6 +37,7 @@ type RecentRow = {
 export default function DeepReadEntryPage() {
   const router = useRouter();
   const supabase = createClient();
+  const { overrideUsage } = useDevPreview();
 
   const [recent, setRecent] = useState<RecentRow[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
@@ -112,13 +115,17 @@ export default function DeepReadEntryPage() {
     setPreviewUrls((p) => p.filter((_, i) => i !== index));
   };
 
+  const eu = overrideUsage(usage);
+  const isFreeUser = eu?.plan === 'free';
+  const atLimit = isFreeUser || Boolean(eu && !eu.unlimited && eu.allowed === false);
+
   const runAnalysis = async () => {
     const name = customName.trim();
     if (!name) {
       toast.error('Enter their name');
       return;
     }
-    if (usage && !usage.unlimited && !usage.allowed) {
+    if (atLimit) {
       setPaywall(true);
       return;
     }
@@ -176,7 +183,7 @@ export default function DeepReadEntryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={usage?.plan === 'free'} />
+      <PaywallModal open={paywall} onClose={() => setPaywall(false)} isFreeUser={isFreeUser} />
 
       <header className="fixed top-0 z-50 w-full border-b border-white/[0.06] bg-[#0a0a0a]/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center gap-3">
@@ -184,17 +191,42 @@ export default function DeepReadEntryPage() {
             ←
           </Link>
           <h1 className="flex-1 text-xl font-bold text-white">Deep Read</h1>
+          <PromptCounter usage={eu} />
         </div>
       </header>
 
       <div className="mx-auto max-w-lg px-4 pb-24 pt-[4.5rem]">
+        {atLimit ? (
+          <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-white">You&apos;ve run out of prompts for today</p>
+                <p className="mt-0.5 text-xs text-subtext">Upgrade to keep writing messages.</p>
+              </div>
+              <Link
+                href="/upgrade"
+                className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400"
+              >
+                Upgrade Now
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
         <button
           type="button"
-          onClick={() => setShowNewChat(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet py-3.5 text-sm font-bold text-white transition hover:brightness-110"
+          onClick={() => {
+            if (atLimit) {
+              setPaywall(true);
+              return;
+            }
+            setShowNewChat(true);
+          }}
+          disabled={atLimit}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className="text-lg leading-none">+</span>
-          New Chat
+          {atLimit ? 'Out of prompts — Upgrade' : 'New Chat'}
         </button>
 
         <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-white/40">Recent</h2>
@@ -376,11 +408,11 @@ export default function DeepReadEntryPage() {
             <div className="mx-auto max-w-lg">
               <button
                 type="button"
-                disabled={analyzing || files.length < 1 || !customName.trim()}
+                disabled={analyzing || atLimit || files.length < 1 || !customName.trim()}
                 onClick={() => void runAnalysis()}
-                className="w-full rounded-xl bg-violet py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="w-full rounded-xl bg-violet py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Analyze with Charm
+                {atLimit ? 'Out of prompts — Upgrade' : analyzing ? 'Analyzing…' : 'Analyze with Charm'}
               </button>
             </div>
           </div>

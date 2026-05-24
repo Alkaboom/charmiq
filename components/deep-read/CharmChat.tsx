@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -33,8 +34,9 @@ type Props = {
   sessionLayout?: boolean;
 };
 
-function planCanChat(_plan: string): boolean {
-  return true;
+function planCanChat(plan: string): boolean {
+  const p = plan as keyof typeof DEEP_READ_ACCESS;
+  return DEEP_READ_ACCESS[p]?.canChat ?? false;
 }
 
 export function CharmChat({
@@ -222,7 +224,9 @@ export function CharmChat({
     );
   }
 
-  const canSend = Boolean(input.trim() || pending.length > 0);
+  const unlimited = DEEP_READ_ACCESS[userPlan as keyof typeof DEEP_READ_ACCESS]?.unlimited;
+  const atLimit = prompts <= 0 && !unlimited;
+  const hasContent = Boolean(input.trim() || pending.length > 0);
 
   const inputControls = (
     <>
@@ -259,9 +263,15 @@ export function CharmChat({
       />
       <button
         type="button"
-        onClick={() => void send()}
-        disabled={loading || !canSend}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet text-white transition hover:brightness-110 disabled:opacity-40"
+        onClick={() => {
+          if (atLimit) {
+            setPaywall(true);
+            return;
+          }
+          void send();
+        }}
+        disabled={loading || !hasContent || atLimit}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Send"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -351,6 +361,21 @@ export function CharmChat({
             }}
           >
             <div className="mx-auto max-w-lg">
+              {atLimit ? (
+                <div className="mb-3 rounded-xl border border-red-500/20 bg-red-500/5 px-3 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <p className="min-w-0 flex-1 text-xs font-semibold text-white">
+                      Out of prompts for today. Upgrade to keep chatting.
+                    </p>
+                    <Link
+                      href="/upgrade"
+                      className="shrink-0 rounded-lg bg-red-500 px-3 py-1.5 text-[10px] font-bold text-white"
+                    >
+                      Upgrade
+                    </Link>
+                  </div>
+                </div>
+              ) : null}
               {pendingBar}
               <div className="flex items-center gap-2">{inputControls}</div>
             </div>
