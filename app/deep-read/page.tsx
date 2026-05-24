@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzingScreen';
 import { InterestTrendBadge } from '@/components/deep-read/InterestTrendBadge';
-import { PaywallModal } from '@/components/PaywallModal';
+import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
 import { PromptCounter } from '@/components/PromptCounter';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import {
@@ -36,7 +36,7 @@ type RecentRow = {
 export default function DeepReadEntryPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
+  const { eu, usageLoading, atLimit, refreshUsage } = useUsageGate({ autoPaywall: false });
 
   const [recent, setRecent] = useState<RecentRow[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
@@ -133,7 +133,6 @@ export default function DeepReadEntryPage() {
       return;
     }
     if (atLimit) {
-      setPaywall(true);
       return;
     }
     if (files.length < 1) {
@@ -166,7 +165,6 @@ export default function DeepReadEntryPage() {
       });
 
       if (res.status === 402) {
-        setPaywall(true);
         setAnalyzing(false);
         void refreshUsage();
         return;
@@ -199,13 +197,6 @@ export default function DeepReadEntryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PaywallModal
-        open={paywall}
-        onClose={() => setPaywall(false)}
-        isFreeUser={isFreeUser}
-        requireSubscription={isFreeUser}
-      />
-
       <header className="fixed top-0 z-50 w-full border-b border-white/[0.06] bg-[#0a0a0a]/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <Link href="/dashboard" className="text-subtext hover:text-foreground" aria-label="Back">
@@ -217,30 +208,12 @@ export default function DeepReadEntryPage() {
       </header>
 
       <div className="mx-auto max-w-lg px-4 pb-24 pt-[4.5rem]">
-        {atLimit ? (
-          <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-white">You&apos;ve run out of prompts for today</p>
-                <p className="mt-0.5 text-xs text-subtext">Upgrade to keep writing messages.</p>
-              </div>
-              <Link
-                href="/upgrade"
-                className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400"
-              >
-                Upgrade Now
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        {atLimit ? <OutOfPromptsBanner /> : null}
 
         <button
           type="button"
           onClick={() => {
-            if (atLimit) {
-              setPaywall(true);
-              return;
-            }
+            if (atLimit) return;
             setShowNewChat(true);
           }}
           disabled={atLimit}

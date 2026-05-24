@@ -8,12 +8,13 @@ import { CharmChat } from '@/components/deep-read/CharmChat';
 import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzingScreen';
 import { DeepReadAnalytics } from '@/components/deep-read/DeepReadAnalytics';
 import { InterestLevelChip } from '@/components/deep-read/InterestLevelChip';
-import { PaywallModal } from '@/components/PaywallModal';
+import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import { readSessionMeta } from '@/lib/deep-read-ui';
 import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
+import { useUsageGate } from '@/lib/use-usage-gate';
 import type { UsageCheckResult } from '@/lib/usage';
 import type { CharmMessage, DeepReadAnalysis, DeepReadRecord } from '@/types/deep-read';
 
@@ -38,6 +39,7 @@ function DeepReadSessionContent() {
   const deepReadId = String(params.id);
   const router = useRouter();
   const supabase = createClient();
+  const { eu, usageLoading, atLimit, refreshUsage } = useUsageGate({ autoPaywall: false });
 
   const showAnalytics = searchParams.get('view') === 'analytics';
   const [analyticsExiting, setAnalyticsExiting] = useState(false);
@@ -48,10 +50,14 @@ function DeepReadSessionContent() {
   const [platform, setPlatform] = useState('Messages');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [userPlan, setUserPlan] = useState<DeepReadPlan>('free');
-  const [usage, setUsage] = useState<UsageCheckResult | null>(null);
-  const [usageLoading, setUsageLoading] = useState(true);
-  const [paywall, setPaywall] = useState(false);
+  const [recordLoading, setRecordLoading] = useState(true);
   const [promptsRemaining, setPromptsRemaining] = useState(0);
+
+  useEffect(() => {
+    if (!eu) return;
+    setUserPlan(toDeepReadPlan(eu.plan, eu.isAdmin));
+    setPromptsRemaining(eu.unlimited ? 999 : Math.max((eu.dailyLimit ?? 0) - eu.usedToday, 0));
+  }, [eu]);
 
   const load = useCallback(async () => {
     const {
@@ -61,18 +67,6 @@ function DeepReadSessionContent() {
       router.replace('/login');
       return;
     }
-
-    const uRes = await fetch('/api/usage');
-    if (uRes.ok) {
-      const u = (await uRes.json()) as UsageCheckResult;
-      setUsage(u);
-      setUserPlan(toDeepReadPlan(u.plan, u.isAdmin));
-      setPromptsRemaining(u.unlimited ? 999 : Math.max((u.dailyLimit ?? 0) - u.usedToday, 0));
-      if (!u.hasActiveSubscription || u.shouldShowPaywall) {
-        setPaywall(true);
-      }
-    }
-    setUsageLoading(false);
 
     const { data: dr } = await supabase
       .from('deep_reads')
@@ -85,6 +79,7 @@ function DeepReadSessionContent() {
 
     if (!dr?.analysis_json) {
       router.replace('/deep-read');
+      setRecordLoading(false);
       return;
     }
 
@@ -96,6 +91,7 @@ function DeepReadSessionContent() {
     setAnalysis(analysis);
     setCustomName(session.custom_name);
     setPlatform(session.platform);
+    setRecordLoading(false);
   }, [deepReadId, router, supabase]);
 
   useEffect(() => {
@@ -134,10 +130,7 @@ function DeepReadSessionContent() {
 
   const runReanalysis = async (files: File[], userMessage?: string) => {
     if (!analysis || !record) return;
-    if (usage && !usage.unlimited && !usage.allowed) {
-      setPaywall(true);
-      return;
-    }
+    if (atLimit) return;
     if (files.length < 1) {
       toast.error('Pick at least one screenshot');
       return;
@@ -168,7 +161,7 @@ function DeepReadSessionContent() {
       });
 
       if (res.status === 402) {
-        setPaywall(true);
+        void refreshUsage();
         return;
       }
       if (!res.ok) {
@@ -190,8 +183,8 @@ function DeepReadSessionContent() {
         analysis_json: normalizeDeepReadAnalysis(data.record.analysis_json),
       });
       if (data.usage) {
-        setUsage(data.usage);
         setUserPlan(toDeepReadPlan(data.usage.plan, data.usage.isAdmin));
+        void refreshUsage();
       }
       if (typeof data.prompts_remaining === 'number') setPromptsRemaining(data.prompts_remaining);
       showInterestToast(data.analysis.interest_level, data.interest_delta);
@@ -202,7 +195,7 @@ function DeepReadSessionContent() {
     }
   };
 
-  if (!analysis || !record || usageLoading) {
+  if (!analysis || !record || usageLoading || recordLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-subtext">
         {usageLoading && analysis && record ? 'Loading…' : <div className="skeleton h-12 w-48 rounded-lg" />}
@@ -218,13 +211,6 @@ function DeepReadSessionContent() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#0a0a0a]">
-      <PaywallModal
-        open={paywall}
-        onClose={() => setPaywall(false)}
-        isFreeUser={!usage?.hasActiveSubscription && !usage?.isAdmin}
-        requireSubscription={!usage?.hasActiveSubscription && !usage?.isAdmin}
-      />
-
       <header className="shrink-0 border-b border-white/[0.06] bg-[#0a0a0a]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-lg items-center gap-2 px-4">
           <button
@@ -258,6 +244,14 @@ function DeepReadSessionContent() {
           </button>
         </div>
       </header>
+
+      {atLimit ? (
+        <div className="shrink-0 px-4 pt-3">
+          <div className="mx-auto max-w-lg">
+            <OutOfPromptsBanner className="mb-0" />
+          </div>
+        </div>
+      ) : null}
 
       <div className="shrink-0">
         <div className="mx-auto max-w-lg">

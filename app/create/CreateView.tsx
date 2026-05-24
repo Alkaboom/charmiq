@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { LoadingAnimation } from '@/components/LoadingAnimation';
+import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
 import { SortableScreenshotGrid, type ScreenshotItem } from '@/components/SortableScreenshotGrid';
 import { UploadZone } from '@/components/UploadZone';
 import { PLATFORMS } from '@/constants/platforms';
@@ -39,7 +40,7 @@ type CreateViewProps = {
 export default function CreateView({ existingCharacterId }: CreateViewProps) {
   const router = useRouter();
   const supabase = createClient();
-  const { eu, usageLoading } = useUsageGate({ autoPaywall: false });
+  const { eu, usageLoading, atLimit } = useUsageGate({ autoPaywall: false });
 
   const needsSubscription = Boolean(eu && !eu.isAdmin && !eu.hasActiveSubscription);
 
@@ -349,30 +350,11 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
           ))}
         </div>
 
-        {/*
-          All three step panels are always present in the DOM.
-          Visibility is toggled via the `hidden` class so React never
-          removes / re-inserts nodes, eliminating removeChild errors.
-        */}
+        {atLimit ? <OutOfPromptsBanner className="mt-6" /> : null}
 
         {/* ── Step 1: Basic info ─────────────────────────────────────── */}
         <div key="create-form-step1" className={step === 1 ? 'mt-8 space-y-5' : 'hidden'}>
           <h1 className="text-2xl font-bold text-white">Create Profile</h1>
-
-          {/* Heads-up banner for free users — training requires paid plan */}
-          {needsSubscription ? (
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-white">Subscription required</p>
-                  <p className="mt-0.5 text-xs text-subtext">Subscribe to create profiles, train characters, and start chatting.</p>
-                </div>
-                <Link href="/upgrade" className="shrink-0 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-black shadow-lg transition hover:bg-amber-400">
-                  Upgrade
-                </Link>
-              </div>
-            </div>
-          ) : null}
 
           {/* Name + Emoji */}
           <div>
@@ -502,7 +484,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
             onClick={() => void submitStep1()}
             className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {needsSubscription ? 'Subscribe to Continue' : 'Continue'}
+            {needsSubscription ? 'Out of prompts — Upgrade' : 'Continue'}
           </button>
         </div>
 
@@ -592,7 +574,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
             onClick={() => void goTrain()}
             className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {needsSubscription ? 'Subscribe to Train' : 'Start Training'}
+            {needsSubscription ? 'Out of prompts — Upgrade' : 'Start Training'}
           </button>
         </div>
 

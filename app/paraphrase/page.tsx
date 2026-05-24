@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { PaywallModal } from '@/components/PaywallModal';
+import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
 import { PromptCounter } from '@/components/PromptCounter';
 import { useUsageGate } from '@/lib/use-usage-gate';
 
@@ -25,7 +24,7 @@ type AvatarId = (typeof AVATARS)[number]['id'];
 type TensionLevel = 1 | 2 | 3;
 
 export default function ParaphrasePage() {
-  const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
+  const { eu, usageLoading, atLimit, refreshUsage } = useUsageGate({ autoPaywall: false });
   const [text, setText] = useState('');
   const [avatarId, setAvatarId] = useState<AvatarId>('charmer');
   const [intensity, setIntensity] = useState<TensionLevel>(2);
@@ -36,7 +35,7 @@ export default function ParaphrasePage() {
 
   async function generate(seed = 0) {
     if (!text.trim()) { toast.error('Paste a message first.'); return; }
-    if (atLimit) { setPaywall(true); return; }
+    if (atLimit) return;
     setLoading(true);
     setResults([]);
     setCopied(null);
@@ -49,16 +48,13 @@ export default function ParaphrasePage() {
       
       // Check for paywall FIRST — 402 means out of credits
       if (res.status === 402) {
-        setPaywall(true);
         void refreshUsage();
         return;
       }
       
       const data = (await res.json()) as { results?: string[]; error?: string; code?: string };
       
-      // Also check response code as fallback
       if (data.code === 'PAYWALL') {
-        setPaywall(true);
         void refreshUsage();
         return;
       }
@@ -116,19 +112,7 @@ export default function ParaphrasePage() {
         </div>
 
         {/* Out-of-credits banner */}
-        {atLimit ? (
-          <div className="mb-5 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-white">You&apos;ve run out of responses today</p>
-                <p className="mt-0.5 text-xs text-subtext">Upgrade to keep rewriting messages.</p>
-              </div>
-              <Link href="/upgrade" className="shrink-0 rounded-xl bg-red-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-400">
-                Upgrade Now
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        {atLimit ? <OutOfPromptsBanner /> : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Text input */}
@@ -248,12 +232,6 @@ export default function ParaphrasePage() {
         )}
       </div>
       )}
-      <PaywallModal
-        open={paywall}
-        onClose={() => setPaywall(false)}
-        isFreeUser={isFreeUser}
-        requireSubscription={isFreeUser}
-      />
     </div>
   );
 }
