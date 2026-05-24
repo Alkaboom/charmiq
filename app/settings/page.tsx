@@ -671,7 +671,7 @@ export default function SettingsPage() {
 
         </div>
 
-        {isAdmin ? <ThemePicker /> : null}
+        <ThemePicker />
 
         {/* Menu rows */}
         <div className="mt-8 space-y-1">

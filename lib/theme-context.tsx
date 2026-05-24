@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 
-import { createClient } from '@/lib/supabase/client';
 import {
   STORAGE_KEY,
   cssEntriesFromTokens,
@@ -20,17 +19,6 @@ import {
 } from '@/lib/theme-shared';
 
 export type { ThemeId, ThemeTokens };
-
-async function fetchUsageIsAdmin(): Promise<boolean> {
-  try {
-    const res = await fetch('/api/usage');
-    if (!res.ok) return false;
-    const u = (await res.json()) as { isAdmin?: boolean };
-    return u.isAdmin === true;
-  } catch {
-    return false;
-  }
-}
 
 export { themes };
 
@@ -43,13 +31,15 @@ function syncBrowserChrome(t: ThemeTokens) {
   if (apple) apple.setAttribute('content', light ? 'default' : 'black-translucent');
 }
 
-function applyCssVars(t: ThemeTokens) {
+function applyCssVars(themeId: ThemeId) {
+  const t = themes[themeId];
   if (typeof document === 'undefined') return;
   const r = document.documentElement;
   for (const [key, val] of cssEntriesFromTokens(t)) {
     r.style.setProperty(key, val);
   }
   r.dataset.theme = t.appBackground === '#FFFFFF' ? 'light' : 'dark';
+  r.dataset.themeId = themeId;
   syncBrowserChrome(t);
 }
 
@@ -66,54 +56,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
-    if (saved && themes[saved]) {
-      setThemeIdState(saved);
-      applyCssVars(themes[saved]);
-    } else {
-      applyCssVars(themes.default);
-    }
-  }, []);
-
-  /** Non-admin accounts cannot use theme personalisation — reset to CharmIQ default. */
-  useEffect(() => {
-    const supabase = createClient();
-
-    async function enforceAdminThemeOnly() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      const admin = await fetchUsageIsAdmin();
-      if (!admin) {
-        setThemeIdState('default');
-        localStorage.removeItem(STORAGE_KEY);
-        applyCssVars(themes.default);
-      }
-    }
-
-    void enforceAdminThemeOnly();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      void enforceAdminThemeOnly();
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    const id = saved && themes[saved] ? saved : 'default';
+    setThemeIdState(id);
+    applyCssVars(id);
   }, []);
 
   const theme = themes[themeId];
 
   useEffect(() => {
-    applyCssVars(theme);
-  }, [theme]);
+    applyCssVars(themeId);
+  }, [themeId]);
 
   const setTheme = useCallback((id: ThemeId) => {
     setThemeIdState(id);
     localStorage.setItem(STORAGE_KEY, id);
-    applyCssVars(themes[id]);
+    applyCssVars(id);
   }, []);
 
   const value = useMemo(

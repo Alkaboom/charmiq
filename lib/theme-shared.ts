@@ -59,7 +59,7 @@ export const themes: Record<ThemeId, ThemeTokens> = {
     appBackground: '#000000',
     cardBackground: '#1C1C1C',
     sentBubble: '#3797F0',
-    sentText: '#FFFFFF',
+    sentText: '#000000',
     receivedBubble: '#262626',
     receivedText: '#FFFFFF',
     replyCardBackground: '#1C1C1C',
@@ -82,7 +82,7 @@ export const themes: Record<ThemeId, ThemeTokens> = {
     receivedBubble: '#EFEFEF',
     receivedText: '#262626',
     replyCardBackground: '#F7F7F7',
-    replyCardBorder: 'rgba(0,0,0,0.08)',
+    replyCardBorder: 'rgba(55,151,240,0.25)',
     accent: '#3797F0',
     navBackground: '#FFFFFF',
     inputBackground: '#F5F5F5',
@@ -93,9 +93,9 @@ export const themes: Record<ThemeId, ThemeTokens> = {
     voicePillInactiveBg: '#EFEFEF',
     voicePillInactiveBorder: '#E5E5E5',
     voicePillInactiveText: '#262626',
-    voicePillActiveBg: '#E8F3FE',
+    voicePillActiveBg: '#3797F0',
     voicePillActiveBorder: '#3797F0',
-    voicePillActiveText: '#1877F2',
+    voicePillActiveText: '#FFFFFF',
     voiceFreakBg: '#FFECE8',
     voiceFreakBorder: '#FFD4C9',
     voiceFreakText: '#6E6E73',
@@ -126,12 +126,12 @@ export function cssEntriesFromTokens(t: ThemeTokens): [string, string][] {
   ];
 }
 
-/** Inline script for beforeInteractive — avoids flash of dark default theme when IG Light is saved. */
+/** Inline script for beforeInteractive — avoids flash of wrong theme when IG Light is saved. */
 export function buildInstagramLightBootstrapScript(): string {
   const t = themes['instagram-light'];
   const sets = cssEntriesFromTokens(t)
     .map(([k, v]) => `el.style.setProperty(${JSON.stringify(k)}, ${JSON.stringify(v)});`)
     .join('');
   const bg = t.appBackground;
-  return `(function(){try{if(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})!==${JSON.stringify('instagram-light')})return;var el=document.documentElement;el.dataset.theme='light';${sets}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',${JSON.stringify(bg)});var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content','default');}catch(e){}})();`;
+  return `(function(){try{if(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})!==${JSON.stringify('instagram-light')})return;var el=document.documentElement;el.dataset.theme='light';el.dataset.themeId='instagram-light';${sets}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',${JSON.stringify(bg)});var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content','default');}catch(e){}})();`;
 }
