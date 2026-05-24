@@ -1,26 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 
+import { redirectAfterSignIn } from '@/lib/auth-client';
+import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const next = useMemo(() => {
-    const explicit = searchParams.get('next');
-    if (explicit) return explicit;
-    const redirect = searchParams.get('redirect');
-    const plan = searchParams.get('plan');
-    if (redirect === 'upgrade' && plan) {
-      return `/upgrade?plan=${encodeURIComponent(plan)}`;
-    }
-    return '/dashboard';
-  }, [searchParams]);
+  const accountCreated = searchParams.get('created') === '1';
+  const next = useMemo(() => nextFromAuthSearchParams(searchParams), [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -34,21 +27,27 @@ function LoginForm() {
     setLoading(true);
     setError(null);
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
     if (err) {
+      setLoading(false);
       setError(err.message);
       return;
     }
-    router.replace(next);
-    router.refresh();
+    const ok = await redirectAfterSignIn(supabase, next);
+    if (!ok) {
+      setLoading(false);
+      setError('Sign-in succeeded but the session did not start. Please try once more.');
+    }
   }
 
   async function google() {
     setLoading(true);
+    setAuthNextCookie(next);
     const origin = window.location.origin;
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
     });
     setLoading(false);
     if (err) setError(err.message);
@@ -67,6 +66,11 @@ function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
         <h1 className="text-2xl font-bold text-white">Welcome back</h1>
         <p className="mt-2 text-sm text-subtext">Log in to your CharmIQ account.</p>
+        {accountCreated ? (
+          <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-subtext">
+            Account created. Log in with the email and password you just set.
+          </p>
+        ) : null}
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <div>

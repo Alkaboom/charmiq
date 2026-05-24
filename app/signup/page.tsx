@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 
+import { redirectAfterSignIn } from '@/lib/auth-client';
+import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -11,16 +13,7 @@ export const dynamic = 'force-dynamic';
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = useMemo(() => {
-    const explicit = searchParams.get('next');
-    if (explicit) return explicit;
-    const redirect = searchParams.get('redirect');
-    const plan = searchParams.get('plan');
-    if (redirect === 'upgrade' && plan) {
-      return `/upgrade?plan=${encodeURIComponent(plan)}`;
-    }
-    return '/dashboard';
-  }, [searchParams]);
+  const next = useMemo(() => nextFromAuthSearchParams(searchParams), [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -34,28 +27,42 @@ function SignupForm() {
     setLoading(true);
     setError(null);
     const origin = window.location.origin;
-    const { error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
-    setLoading(false);
     if (err) {
+      setLoading(false);
       setError(err.message);
       return;
     }
-    router.replace(next);
-    router.refresh();
+    if (data.session) {
+      const ok = await redirectAfterSignIn(supabase, next);
+      if (!ok) {
+        setLoading(false);
+        setError('Account created but the session did not start. Try logging in.');
+      }
+      return;
+    }
+    setLoading(false);
+    const loginUrl = searchParams.toString()
+      ? `/login?${searchParams.toString()}&created=1`
+      : '/login?created=1';
+    router.replace(loginUrl);
   }
 
   async function google() {
     setLoading(true);
+    setAuthNextCookie(next);
     const origin = window.location.origin;
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
     });
     setLoading(false);
     if (err) setError(err.message);

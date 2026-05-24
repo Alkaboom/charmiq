@@ -3,7 +3,7 @@
 import type { ThemeId } from '@/lib/theme-context';
 import { themes, useTheme } from '@/lib/theme-context';
 
-const ORDER: ThemeId[] = ['default', 'instagram-dark', 'instagram-light'];
+const ORDER: ThemeId[] = ['instagram-light', 'default', 'instagram-dark'];
 
 function MiniPreview({ id }: { id: ThemeId }) {
   const t = themes[id];

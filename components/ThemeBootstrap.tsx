@@ -4,14 +4,14 @@
  */
 import Script from 'next/script';
 
-import { buildInstagramLightBootstrapScript } from '@/lib/theme-shared';
+import { buildThemeBootstrapScript } from '@/lib/theme-shared';
 
 export function ThemeBootstrap() {
   return (
     <Script
       id="theme-bootstrap"
       strategy="beforeInteractive"
-      dangerouslySetInnerHTML={{ __html: buildInstagramLightBootstrapScript() }}
+      dangerouslySetInnerHTML={{ __html: buildThemeBootstrapScript() }}
     />
   );
 }

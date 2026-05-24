@@ -2,15 +2,16 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
-import { userHasActivePaidAccess } from '@/lib/paid-subscription';
+import { AUTH_NEXT_COOKIE, resolvePostAuthDestination } from '@/lib/auth-next';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/dashboard';
 
   if (code) {
     const cookieStore = cookies();
+    const nextCookie = cookieStore.get(AUTH_NEXT_COOKIE)?.value ?? null;
+    const dest = resolvePostAuthDestination(searchParams, nextCookie);
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://placeholder.supabase.co',
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? 'placeholder-anon-key',
@@ -37,8 +38,9 @@ export async function GET(request: Request) {
 
       // Always redirect to the requested page or dashboard
       // Never force users to /upgrade — let them browse freely
-      const dest = next.startsWith('/') ? next : '/dashboard';
-      return NextResponse.redirect(`${origin}${dest}`);
+      const response = NextResponse.redirect(`${origin}${dest.startsWith('/') ? dest : '/dashboard'}`);
+      response.cookies.delete(AUTH_NEXT_COOKIE);
+      return response;
     }
   }
 

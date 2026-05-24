@@ -70,7 +70,7 @@ export function CharacterCard({
         >
           {emoji}
         </div>
-        <p className="mt-3 text-sm font-semibold text-white truncate">{name}</p>
+        <p className="mt-3 text-sm font-semibold text-foreground truncate">{name}</p>
         <p className="text-xs text-subtext">{platform}</p>
         {tags && tags.length > 0 ? (
           <div className="mt-2 flex flex-wrap gap-1">

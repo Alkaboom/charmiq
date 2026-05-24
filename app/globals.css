@@ -35,7 +35,7 @@ html[data-theme='light'] .skeleton {
 }
 
 /* Instagram Light — hardcoded dark-theme text/surfaces → readable on white chrome */
-html[data-theme='light'] {
+html[data-theme-id='instagram-light'] {
   --dr-surface: #f2f2f2;
   --dr-surface-muted: #efefef;
   --dr-text-primary: #000000;
@@ -47,48 +47,48 @@ html[data-theme='light'] {
   --ig-blue-soft: #e8f3fe;
 }
 
-html[data-theme='light'] .text-white {
+html[data-theme-id='instagram-light'] .text-white {
   color: var(--dr-text-body) !important;
 }
 
-html[data-theme='light'] .font-semibold.text-white,
-html[data-theme='light'] .truncate.font-semibold.text-white {
+html[data-theme-id='instagram-light'] .font-semibold.text-white,
+html[data-theme-id='instagram-light'] .truncate.font-semibold.text-white {
   color: var(--dr-text-primary) !important;
 }
 
-html[data-theme='light'] .text-white\/90 {
+html[data-theme-id='instagram-light'] .text-white\/90 {
   color: rgba(23, 23, 23, 0.9) !important;
 }
 
-html[data-theme='light'] .text-white\/80 {
+html[data-theme-id='instagram-light'] .text-white\/80 {
   color: rgba(23, 23, 23, 0.82) !important;
 }
 
-html[data-theme='light'] .text-white\/70 {
+html[data-theme-id='instagram-light'] .text-white\/70 {
   color: rgba(23, 23, 23, 0.72) !important;
 }
 
-html[data-theme='light'] .text-white\/60 {
+html[data-theme-id='instagram-light'] .text-white\/60 {
   color: var(--dr-text-muted) !important;
 }
 
-html[data-theme='light'] .text-white\/50 {
+html[data-theme-id='instagram-light'] .text-white\/50 {
   color: rgba(60, 60, 67, 0.55) !important;
 }
 
-html[data-theme='light'] .text-white\/45 {
+html[data-theme-id='instagram-light'] .text-white\/45 {
   color: rgba(60, 60, 67, 0.5) !important;
 }
 
-html[data-theme='light'] .text-white\/40 {
+html[data-theme-id='instagram-light'] .text-white\/40 {
   color: rgba(60, 60, 67, 0.45) !important;
 }
 
-html[data-theme='light'] .text-white\/35 {
+html[data-theme-id='instagram-light'] .text-white\/35 {
   color: rgba(60, 60, 67, 0.4) !important;
 }
 
-html[data-theme='light'] .text-white\/30 {
+html[data-theme-id='instagram-light'] .text-white\/30 {
   color: rgba(60, 60, 67, 0.38) !important;
 }
 
@@ -130,7 +130,72 @@ html[data-theme-id='instagram-light'] .hover\:shadow-glow-violet-sm:hover {
   box-shadow: 0 0 20px rgba(55, 151, 240, 0.22) !important;
 }
 
-/* Instagram Dark — purple → IG blue box, black text inside */
+/* Instagram Light — green accent → IG blue, white text on filled boxes */
+html[data-theme-id='instagram-light'] .bg-accent,
+html[data-theme-id='instagram-light'] button.bg-accent,
+html[data-theme-id='instagram-light'] a.bg-accent {
+  background-color: var(--ig-blue) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme-id='instagram-light'] .text-accent {
+  color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-light'] .border-accent,
+html[data-theme-id='instagram-light'] .focus\:border-accent:focus {
+  border-color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-light'] .ring-accent,
+html[data-theme-id='instagram-light'] .ring-1.ring-accent {
+  --tw-ring-color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-light'] .bg-accent\/5 {
+  background-color: rgba(55, 151, 240, 0.08) !important;
+}
+
+html[data-theme-id='instagram-light'] .bg-accent\/10,
+html[data-theme-id='instagram-light'] .bg-accent\/\[0\.06\] {
+  background-color: rgba(55, 151, 240, 0.12) !important;
+}
+
+html[data-theme-id='instagram-light'] .bg-accent\/20,
+html[data-theme-id='instagram-light'] .hover\:bg-accent\/20:hover {
+  background-color: rgba(55, 151, 240, 0.22) !important;
+}
+
+html[data-theme-id='instagram-light'] .border-accent\/20,
+html[data-theme-id='instagram-light'] .border-accent\/30 {
+  border-color: rgba(55, 151, 240, 0.35) !important;
+}
+
+html[data-theme-id='instagram-light'] .text-emerald-400,
+html[data-theme-id='instagram-light'] .text-emerald-400\/95 {
+  color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-light'] .border-emerald-500\/30 {
+  border-color: rgba(55, 151, 240, 0.35) !important;
+}
+
+html[data-theme-id='instagram-light'] .bg-emerald-500\/10,
+html[data-theme-id='instagram-light'] .bg-emerald-500\/15 {
+  background-color: rgba(55, 151, 240, 0.15) !important;
+}
+
+html[data-theme-id='instagram-light'] .shadow-glow,
+html[data-theme-id='instagram-light'] .hover\:shadow-glow:hover,
+html[data-theme-id='instagram-light'] .shadow-glow-sm {
+  box-shadow: 0 0 20px rgba(55, 151, 240, 0.2) !important;
+}
+
+html[data-theme-id='instagram-light'] .shadow-card {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Instagram Dark — purple + green accent → IG blue, white text on filled boxes */
 html[data-theme-id='instagram-dark'] {
   --ig-blue: #3797f0;
 }
@@ -139,7 +204,77 @@ html[data-theme-id='instagram-dark'] .bg-violet,
 html[data-theme-id='instagram-dark'] button.bg-violet,
 html[data-theme-id='instagram-dark'] .bg-violet.text-white {
   background-color: var(--ig-blue) !important;
-  color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme-id='instagram-dark'] .bg-accent,
+html[data-theme-id='instagram-dark'] button.bg-accent,
+html[data-theme-id='instagram-dark'] a.bg-accent {
+  background-color: var(--ig-blue) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme-id='instagram-dark'] .text-accent {
+  color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .border-accent,
+html[data-theme-id='instagram-dark'] .focus\:border-accent:focus {
+  border-color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .ring-accent,
+html[data-theme-id='instagram-dark'] .ring-1.ring-accent {
+  --tw-ring-color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .bg-accent\/5 {
+  background-color: rgba(55, 151, 240, 0.08) !important;
+}
+
+html[data-theme-id='instagram-dark'] .bg-accent\/10,
+html[data-theme-id='instagram-dark'] .bg-accent\/\[0\.06\] {
+  background-color: rgba(55, 151, 240, 0.12) !important;
+}
+
+html[data-theme-id='instagram-dark'] .bg-accent\/20,
+html[data-theme-id='instagram-dark'] .hover\:bg-accent\/20:hover {
+  background-color: rgba(55, 151, 240, 0.22) !important;
+}
+
+html[data-theme-id='instagram-dark'] .border-accent\/20,
+html[data-theme-id='instagram-dark'] .border-accent\/30 {
+  border-color: rgba(55, 151, 240, 0.35) !important;
+}
+
+html[data-theme-id='instagram-dark'] .border-2.border-accent {
+  border-color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .text-emerald-400,
+html[data-theme-id='instagram-dark'] .text-emerald-400\/95 {
+  color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .border-emerald-500\/30 {
+  border-color: rgba(55, 151, 240, 0.35) !important;
+}
+
+html[data-theme-id='instagram-dark'] .bg-emerald-500\/10,
+html[data-theme-id='instagram-dark'] .bg-emerald-500\/15,
+html[data-theme-id='instagram-dark'] .hover\:bg-emerald-500\/10:hover {
+  background-color: rgba(55, 151, 240, 0.15) !important;
+}
+
+html[data-theme-id='instagram-dark'] .text-green-400 {
+  color: var(--ig-blue) !important;
+}
+
+html[data-theme-id='instagram-dark'] .shadow-glow,
+html[data-theme-id='instagram-dark'] .hover\:shadow-glow:hover,
+html[data-theme-id='instagram-dark'] .shadow-glow-sm,
+html[data-theme-id='instagram-dark'] .shadow-glow-lg {
+  box-shadow: 0 0 20px rgba(55, 151, 240, 0.25) !important;
 }
 
 html[data-theme-id='instagram-dark'] .bg-violet\/10 {
@@ -173,46 +308,59 @@ html[data-theme-id='instagram-dark'] .hover\:shadow-glow-violet-sm:hover {
 }
 
 /* Keep white copy on red buttons, gradient avatars, and dark badges */
-html[data-theme='light'] a.bg-red-500,
-html[data-theme='light'] .bg-red-500.text-white,
-html[data-theme='light'] [style*='linear-gradient'].text-white,
-html[data-theme='light'] .rounded-full[style*='gradient'].text-white,
-html[data-theme='light'] .bg-black\/80.text-white,
-html[data-theme='light'] .bg-black\/70.text-white,
-html[data-theme='light'] .bg-black\/25.text-white\/70 {
+html[data-theme-id='instagram-light'] a.bg-red-500,
+html[data-theme-id='instagram-light'] .bg-red-500.text-white,
+html[data-theme-id='instagram-light'] [style*='linear-gradient'].text-white,
+html[data-theme-id='instagram-light'] .rounded-full[style*='gradient'].text-white,
+html[data-theme-id='instagram-light'] .bg-black\/80.text-white,
+html[data-theme-id='instagram-light'] .bg-black\/70.text-white,
+html[data-theme-id='instagram-light'] .bg-black\/25.text-white\/70 {
   color: #ffffff !important;
 }
 
-html[data-theme='light'] .bg-black\/25.text-white\/70 {
+html[data-theme-id='instagram-light'] .bg-black\/25.text-white\/70 {
   color: rgba(255, 255, 255, 0.7) !important;
 }
 
-html[data-theme='light'] .hover\:text-white:hover {
+html[data-theme-id='instagram-light'] .bg-violet.text-white,
+html[data-theme-id='instagram-light'] button.bg-violet.text-white,
+html[data-theme-id='instagram-light'] .bg-accent.text-black {
+  color: #ffffff !important;
+}
+
+html[data-theme-id='instagram-light'] .hover\:text-white:hover {
   color: var(--dr-text-body) !important;
 }
 
 /* Deep Read + dark hardcoded surfaces → light gray cards */
-html[data-theme='light'] .bg-\[\#141414\],
-html[data-theme='light'] .bg-\[\#1a1a1a\],
-html[data-theme='light'] .bg-\[\#1e1e1e\],
-html[data-theme='light'] .bg-\[\#181818\] {
+html[data-theme-id='instagram-light'] .bg-\[\#141414\],
+html[data-theme-id='instagram-light'] .bg-\[\#1a1a1a\],
+html[data-theme-id='instagram-light'] .bg-\[\#1e1e1e\],
+html[data-theme-id='instagram-light'] .bg-\[\#181818\] {
   background-color: var(--dr-surface) !important;
 }
 
-html[data-theme='light'] .bg-\[\#0a0a0a\],
-html[data-theme='light'] .bg-\[\#0a0a0a\]\/95 {
+html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\],
+html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\]\/95 {
   background-color: rgba(255, 255, 255, 0.95) !important;
 }
 
-html[data-theme='light'] [class*='border-white'] {
+html[data-theme-id='instagram-light'] .border-white\/5,
+html[data-theme-id='instagram-light'] .border-white\/10,
+html[data-theme-id='instagram-light'] .border-white\/20,
+html[data-theme-id='instagram-light'] .border-white\/\[0\.06\] {
   border-color: var(--dr-border) !important;
 }
 
-html[data-theme='light'] .placeholder\:text-white\/30::placeholder {
+html[data-theme-id='instagram-light'] .divide-white\/\[0\.04\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme-id='instagram-light'] .placeholder\:text-white\/30::placeholder {
   color: rgba(60, 60, 67, 0.4) !important;
 }
 
-html[data-theme='light'] [style*='box-shadow: 0 4px 24px'] {
+html[data-theme-id='instagram-light'] [style*='box-shadow: 0 4px 24px'] {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 

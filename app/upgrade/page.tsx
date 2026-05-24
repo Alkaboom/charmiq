@@ -7,6 +7,7 @@ import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
+import { useTheme } from '@/lib/theme-context';
 
 type Plan = 'trial' | 'starter' | 'pro' | 'elite';
 
@@ -20,11 +21,13 @@ function IconCheck() {
 }
 
 function ringForPlan(selected: Plan | null, plan: Plan): string {
-  return selected === plan ? 'ring-2 ring-violet/50 border-violet/40' : 'border border-white/10';
+  return selected === plan ? 'ring-2 ring-accent/50 border-accent/40' : 'border border-white/10';
 }
 
 function UpgradeContent() {
   const router = useRouter();
+  const { theme } = useTheme();
+  const accent = theme.accent;
   const searchParams = useSearchParams();
   const preselect = searchParams.get('plan') as Plan | null;
   const [selected, setSelected] = useState<Plan | null>(preselect && ['trial', 'starter', 'pro', 'elite'].includes(preselect) ? preselect : null);
@@ -277,11 +280,11 @@ function UpgradeContent() {
           {showTrial ? (
             <>
               <div
-                className={`relative overflow-hidden rounded-2xl p-[1px] transition-shadow ${selected === 'trial' ? 'ring-2 ring-violet/60' : ''}`}
-                style={{ background: 'linear-gradient(135deg, #00FF7F, rgba(0,255,127,0.25))' }}
+                className={`relative overflow-hidden rounded-2xl p-[1px] transition-shadow ${selected === 'trial' ? 'ring-2 ring-accent/60' : ''}`}
+                style={{ background: 'linear-gradient(135deg, var(--theme-accent), rgba(55,151,240,0.25))' }}
               >
                 <div className={`relative rounded-2xl bg-[#0e1a0e] p-6 ${ringForPlan(selected, 'trial')}`}>
-                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at top left, #00FF7F, transparent 70%)' }} />
+                  <div className="pointer-events-none absolute inset-0 opacity-10 blur-2xl" style={{ background: 'radial-gradient(ellipse at top left, var(--theme-accent), transparent 70%)' }} />
                   <div className="relative">
                     <div className="mb-4 flex items-start justify-between gap-4">
                       <div>
@@ -360,9 +363,21 @@ function UpgradeContent() {
           </div>
 
           {/* Weekly Pro */}
-          <div className={`rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'pro')}`}>
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="text-lg font-semibold text-white">Weekly Pro</h2>
+          <div
+            className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'pro')}`}
+            style={{ borderColor: `${accent}55`, boxShadow: `0 0 20px ${accent}22` }}
+          >
+            <span
+              className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1 text-xs font-bold text-white"
+              style={{ backgroundColor: accent }}
+            >
+              Most Popular
+            </span>
+            <div className="mb-1 mt-2 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-white">Weekly Pro</h2>
+                <p className="mt-1 text-xs font-semibold" style={{ color: accent }}>300 prompts per week</p>
+              </div>
               <div className="shrink-0">
                 <span className="text-2xl font-extrabold text-white">$15.99</span>
                 <span className="text-xs text-subtext">/week</span>
@@ -370,7 +385,7 @@ function UpgradeContent() {
             </div>
             <ul className="mb-5 space-y-2">
               {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
-                <li key={f} className="flex items-center gap-2 text-sm text-subtext">
+                <li key={f} className="flex items-center gap-2 text-sm text-white">
                   <IconCheck />{f}
                 </li>
               ))}
@@ -379,15 +394,22 @@ function UpgradeContent() {
               type="button"
               disabled={loading !== null || !authReady}
               onClick={() => void checkout('pro')}
-              className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
+              className="w-full rounded-xl py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+              style={{ backgroundColor: accent, boxShadow: `0 0 20px ${accent}44` }}
             >
               {loading === 'pro' ? 'Redirecting...' : 'Get Weekly Pro — $15.99/week'}
             </button>
           </div>
 
           {/* Elite / Monthly */}
-          <div className={`relative rounded-2xl border border-accent/30 bg-card p-6 shadow-glow-sm ${ringForPlan(selected, 'elite')}`}>
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-4 py-1 text-xs font-bold text-black">
+          <div
+            className={`relative rounded-2xl border bg-card p-6 ${ringForPlan(selected, 'elite')}`}
+            style={{ borderColor: `${accent}55`, boxShadow: `0 0 20px ${accent}22` }}
+          >
+            <span
+              className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1 text-xs font-bold text-white"
+              style={{ backgroundColor: accent }}
+            >
               Best Value
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
@@ -397,7 +419,7 @@ function UpgradeContent() {
                 <span className="text-xs text-subtext">/mo</span>
               </div>
             </div>
-            <p className="mb-4 text-xs font-semibold text-accent">Save $34 vs weekly plan</p>
+            <p className="mb-4 text-xs font-semibold" style={{ color: accent }}>Save $34 vs weekly plan</p>
             <ul className="mb-5 space-y-2">
               {['Unlimited prompts', 'All four avatars + latest model updates', 'Cancel anytime'].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-white">
@@ -409,7 +431,8 @@ function UpgradeContent() {
               type="button"
               disabled={loading !== null || !authReady}
               onClick={() => void checkout('elite')}
-              className="w-full rounded-xl bg-accent py-3 text-sm font-bold text-black transition hover:shadow-glow disabled:opacity-50"
+              className="w-full rounded-xl py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+              style={{ backgroundColor: accent, boxShadow: `0 0 20px ${accent}44` }}
             >
               {loading === 'elite' ? 'Redirecting...' : 'Get Elite — $29.99/mo'}
             </button>

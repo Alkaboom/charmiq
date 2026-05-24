@@ -35,6 +35,47 @@ export type ThemeTokens = {
 
 export const STORAGE_KEY = 'charmiq_theme';
 
+export const DEFAULT_SIGNED_IN_THEME: ThemeId = 'instagram-light';
+export const DEFAULT_SIGNED_OUT_THEME: ThemeId = 'default';
+
+/** Signed-in users get Instagram Light until they pick a theme; signed-out visitors stay on CharmIQ. */
+export function resolveThemeId(saved: ThemeId | null | undefined, isSignedIn: boolean): ThemeId {
+  if (!isSignedIn) return DEFAULT_SIGNED_OUT_THEME;
+  if (saved && themes[saved]) return saved;
+  return DEFAULT_SIGNED_IN_THEME;
+}
+
+export function hasSupabaseSessionCookie(): boolean {
+  if (typeof document === 'undefined') return false;
+  return /(?:^|;\s*)sb-[^=]+-auth-token/.test(document.cookie);
+}
+
+/** Read theme from bootstrap attributes, then localStorage + session. */
+export function readInitialThemeId(): ThemeId {
+  if (typeof window === 'undefined') return DEFAULT_SIGNED_OUT_THEME;
+  const fromDom = document.documentElement.dataset.themeId as ThemeId | undefined;
+  if (fromDom && themes[fromDom]) return fromDom;
+  const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
+  return resolveThemeId(saved, hasSupabaseSessionCookie());
+}
+
+/** Apply palette tokens to `<html>` — shared by ThemeProvider and bootstrap script. */
+export function applyThemeToDocument(themeId: ThemeId): void {
+  const t = themes[themeId];
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  for (const [key, val] of cssEntriesFromTokens(t)) {
+    root.style.setProperty(key, val);
+  }
+  root.dataset.theme = t.appBackground === '#FFFFFF' ? 'light' : 'dark';
+  root.dataset.themeId = themeId;
+  const light = t.appBackground === '#FFFFFF';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', light ? '#FFFFFF' : '#0A0A0F');
+  const apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (apple) apple.setAttribute('content', light ? 'default' : 'black-translucent');
+}
+
 export const themes: Record<ThemeId, ThemeTokens> = {
   default: {
     name: 'CharmIQ',
@@ -59,7 +100,7 @@ export const themes: Record<ThemeId, ThemeTokens> = {
     appBackground: '#000000',
     cardBackground: '#1C1C1C',
     sentBubble: '#3797F0',
-    sentText: '#000000',
+    sentText: '#FFFFFF',
     receivedBubble: '#262626',
     receivedText: '#FFFFFF',
     replyCardBackground: '#1C1C1C',
@@ -126,12 +167,16 @@ export function cssEntriesFromTokens(t: ThemeTokens): [string, string][] {
   ];
 }
 
-/** Inline script for beforeInteractive — avoids flash of wrong theme when IG Light is saved. */
+/** Inline script for beforeInteractive — applies the signed-in theme before React paints. */
+export function buildThemeBootstrapScript(): string {
+  const themeData = Object.fromEntries(
+    Object.entries(themes).map(([id, t]) => [id, Object.fromEntries(cssEntriesFromTokens(t))]),
+  );
+  const validIds = JSON.stringify(Object.keys(themes));
+  return `(function(){try{function hasSession(){return/(?:^|;\\s*)sb-[^=]+-auth-token/.test(document.cookie);}if(!hasSession())return;var themes=${JSON.stringify(themeData)};var key=${JSON.stringify(STORAGE_KEY)};var valid=${validIds};var saved=localStorage.getItem(key);var themeId=valid.indexOf(saved)!==-1?saved:${JSON.stringify(DEFAULT_SIGNED_IN_THEME)};var tokens=themes[themeId];if(!tokens)return;var el=document.documentElement;for(var k in tokens){if(Object.prototype.hasOwnProperty.call(tokens,k))el.style.setProperty(k,tokens[k]);}el.dataset.theme=themeId===${JSON.stringify('instagram-light')}?'light':'dark';el.dataset.themeId=themeId;var light=themeId===${JSON.stringify('instagram-light')};var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',light?tokens['--app-bg']:'#0A0A0F');var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content',light?'default':'black-translucent');}catch(e){}})();`;
+}
+
+/** @deprecated Use buildThemeBootstrapScript */
 export function buildInstagramLightBootstrapScript(): string {
-  const t = themes['instagram-light'];
-  const sets = cssEntriesFromTokens(t)
-    .map(([k, v]) => `el.style.setProperty(${JSON.stringify(k)}, ${JSON.stringify(v)});`)
-    .join('');
-  const bg = t.appBackground;
-  return `(function(){try{if(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})!==${JSON.stringify('instagram-light')})return;var el=document.documentElement;el.dataset.theme='light';el.dataset.themeId='instagram-light';${sets}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',${JSON.stringify(bg)});var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content','default');}catch(e){}})();`;
+  return buildThemeBootstrapScript();
 }

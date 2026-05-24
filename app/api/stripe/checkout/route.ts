@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 
 import { createClient } from '@/lib/supabase/server';
-import { type CheckoutPlanId, STRIPE_PRICE } from '@/lib/stripe';
+import { type CheckoutPlanId, resolveStripePriceId } from '@/lib/stripe';
 
 export const runtime = 'nodejs';
 
@@ -44,28 +44,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid plan selected.' }, { status: 400 });
   }
 
-  // Validate all required env vars up front
-  const priceStarter = STRIPE_PRICE.starter;
-  const pricePro     = STRIPE_PRICE.pro;
-  const priceElite   = STRIPE_PRICE.elite;
-  const priceTrialOnetime = process.env.STRIPE_PRICE_TRIAL_ONETIME;
-
-  if (planId === 'trial' && !priceStarter) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
-  }
-  if (planId === 'trial' && !priceTrialOnetime) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_TRIAL_ONETIME is not configured.' }, { status: 500 });
-  }
-  if (planId === 'starter' && !priceStarter) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_STARTER is not configured.' }, { status: 500 });
-  }
-  if (planId === 'pro' && !pricePro) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_PRO is not configured.' }, { status: 500 });
-  }
-  if (planId === 'elite' && !priceElite) {
-    return NextResponse.json({ error: 'STRIPE_PRICE_ELITE is not configured.' }, { status: 500 });
-  }
-
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     console.error('[Stripe checkout] STRIPE_SECRET_KEY is not set');
@@ -77,147 +55,85 @@ export async function POST(request: Request) {
 
   const stripe = new Stripe(key, { typescript: true });
 
+  let priceStarter: string;
+  let pricePro: string;
+  let priceElite: string;
+  let priceTrialOnetime: string;
+
+  try {
+    [priceStarter, pricePro, priceElite, priceTrialOnetime] = await Promise.all([
+      resolveStripePriceId(stripe, 'starter'),
+      resolveStripePriceId(stripe, 'pro'),
+      resolveStripePriceId(stripe, 'elite'),
+      resolveStripePriceId(stripe, 'trialOnetime'),
+    ]);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Stripe prices are not configured.';
+    console.error('[Stripe checkout] price resolution failed:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+
   const base       = appUrl(request);
   const successUrl = `${base}/dashboard?upgraded=true`;
   const cancelUrl  = `${base}/upgrade`;
   const userEmail  = user.email;
   const userId     = user.id;
 
-  // ── TRIAL ────────────────────────────────────────────────────────────────
-  if (planId === 'trial') {
-    try {
+  const sessionBase = {
+    currency: 'usd' as const,
+    payment_method_types: ['card' as const],
+    customer_email: userEmail,
+    client_reference_id: userId,
+    success_url: successUrl,
+    cancel_url: cancelUrl,
+  };
+
+  try {
+    if (planId === 'trial') {
       const session = await stripe.checkout.sessions.create({
+        ...sessionBase,
         mode: 'subscription',
-        currency: 'usd',
-        payment_method_types: ['card'],
         line_items: [
-          {
-            price: priceStarter!,
-            quantity: 1,
-          },
-          {
-            price: priceTrialOnetime!,
-            quantity: 1,
-          },
+          { price: priceStarter, quantity: 1 },
+          { price: priceTrialOnetime, quantity: 1 },
         ],
         subscription_data: {
           trial_period_days: 3,
           trial_settings: {
-            end_behavior: {
-              missing_payment_method: 'cancel',
-            },
+            end_behavior: { missing_payment_method: 'cancel' },
           },
-          metadata: {
-            userId,
-            plan: 'starter',
-          },
+          metadata: { userId, plan: 'starter' },
         },
         payment_method_collection: 'always',
-        customer_email: userEmail,
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata: {
-          userId,
-          plan: 'trial',
-        },
+        metadata: { userId, plan: 'trial' },
       });
       if (!session.url) {
         return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
       }
       return NextResponse.json({ url: session.url });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Checkout failed';
-      console.error('Stripe checkout error (trial):', message, err);
-      return NextResponse.json({ error: message }, { status: 500 });
     }
-  }
 
-  // ── STARTER ──────────────────────────────────────────────────────────────
-  if (planId === 'starter') {
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        currency: 'usd',
-        payment_method_types: ['card'],
-        allow_promotion_codes: true,
-        line_items: [{ price: priceStarter!, quantity: 1 }],
-        customer_email: userEmail,
-        client_reference_id: userId,
-        subscription_data: {
-          metadata: { user_id: userId, plan: 'starter' },
-        },
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata: { user_id: userId, plan: 'starter' },
-      });
-      if (!session.url) {
-        return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
-      }
-      return NextResponse.json({ url: session.url });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Checkout failed';
-      console.error('Stripe checkout error (starter):', message, err);
-      return NextResponse.json({ error: message }, { status: 500 });
+    const priceByPlan = { starter: priceStarter, pro: pricePro, elite: priceElite } as const;
+    const price = priceByPlan[planId];
+
+    const session = await stripe.checkout.sessions.create({
+      ...sessionBase,
+      mode: 'subscription',
+      allow_promotion_codes: true,
+      line_items: [{ price, quantity: 1 }],
+      subscription_data: {
+        metadata: { user_id: userId, plan: planId },
+      },
+      metadata: { user_id: userId, plan: planId },
+    });
+
+    if (!session.url) {
+      return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
     }
+    return NextResponse.json({ url: session.url });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Checkout failed';
+    console.error(`Stripe checkout error (${planId}):`, message, err);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  // ── PRO ──────────────────────────────────────────────────────────────────
-  if (planId === 'pro') {
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        currency: 'usd',
-        payment_method_types: ['card'],
-        allow_promotion_codes: true,
-        line_items: [{ price: pricePro!, quantity: 1 }],
-        customer_email: userEmail,
-        client_reference_id: userId,
-        subscription_data: {
-          metadata: { user_id: userId, plan: 'pro' },
-        },
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata: { user_id: userId, plan: 'pro' },
-      });
-      if (!session.url) {
-        return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
-      }
-      return NextResponse.json({ url: session.url });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Checkout failed';
-      console.error('Stripe checkout error (pro):', message, err);
-      return NextResponse.json({ error: message }, { status: 500 });
-    }
-  }
-
-  // ── ELITE ─────────────────────────────────────────────────────────────────
-  if (planId === 'elite') {
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        currency: 'usd',
-        payment_method_types: ['card'],
-        allow_promotion_codes: true,
-        line_items: [{ price: priceElite!, quantity: 1 }],
-        customer_email: userEmail,
-        client_reference_id: userId,
-        subscription_data: {
-          metadata: { user_id: userId, plan: 'elite' },
-        },
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata: { user_id: userId, plan: 'elite' },
-      });
-      if (!session.url) {
-        return NextResponse.json({ error: 'No checkout URL returned.' }, { status: 500 });
-      }
-      return NextResponse.json({ url: session.url });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Checkout failed';
-      console.error('Stripe checkout error (elite):', message, err);
-      return NextResponse.json({ error: message }, { status: 500 });
-    }
-  }
-
-  return NextResponse.json({ error: 'Plan not available.' }, { status: 400 });
 }

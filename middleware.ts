@@ -27,6 +27,19 @@ function pathRequiresAuth(pathname: string): boolean {
 }
 
 
+function postAuthDestinationFromRequest(request: NextRequest): string {
+  const explicitNext = request.nextUrl.searchParams.get('next');
+  if (explicitNext?.startsWith('/')) return explicitNext;
+
+  const redirect = request.nextUrl.searchParams.get('redirect');
+  const plan = request.nextUrl.searchParams.get('plan');
+  if (redirect === 'upgrade' && plan) {
+    return `/upgrade?plan=${encodeURIComponent(plan)}`;
+  }
+
+  return '/dashboard';
+}
+
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -67,6 +80,12 @@ export async function middleware(request: NextRequest) {
     path === '/onboarding' ||
     path.startsWith('/onboarding/')
   ) {
+    if (user) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/dashboard';
+      url.search = '';
+      return NextResponse.redirect(url);
+    }
     return supabaseResponse;
   }
 
@@ -87,9 +106,8 @@ export async function middleware(request: NextRequest) {
 
 
   if (isAuthPage && user) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/dashboard';
-    return NextResponse.redirect(url);
+    const dest = postAuthDestinationFromRequest(request);
+    return NextResponse.redirect(new URL(dest, request.url));
   }
 
   return supabaseResponse;
