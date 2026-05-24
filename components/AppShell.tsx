@@ -61,7 +61,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <ViewToggle variant="sidebar" />
         </aside>
-        <main className="ml-16 flex h-screen min-h-0 flex-1 flex-col overflow-hidden bg-background view-transition">
+        <main
+          className={`ml-16 flex flex-1 flex-col bg-background view-transition ${
+            deepReadChat ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen overflow-y-auto'
+          }`}
+        >
           {children}
         </main>
       </div>
