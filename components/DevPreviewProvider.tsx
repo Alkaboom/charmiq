@@ -70,7 +70,7 @@ export function DevPreviewProvider({ children }: { children: React.ReactNode }) 
         unlimited: unlimitedResponses,
         allowed,
         shouldShowPaywall: !allowed,
-        isAdmin: previewPlan === 'elite',
+        isAdmin: real?.isAdmin ?? false,
         characterCount: realCharCountRef.current,
         characterLimit: charLimit,
       };

@@ -225,9 +225,10 @@ function logUsageCheckResult(result: UsageCheckResult): UsageCheckResult {
 
 export async function checkDailyResponseUsage(userId: string, userEmail?: string | null): Promise<UsageCheckResult> {
   if (isAdminEmail(userEmail)) {
+    const usedToday = await getResponsesUsedToday(userId);
     return logUsageCheckResult({
       plan: 'elite',
-      usedToday: 0,
+      usedToday,
       dailyLimit: null,
       unlimited: true,
       allowed: true,

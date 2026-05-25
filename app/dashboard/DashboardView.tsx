@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import { CharacterCard } from '@/components/CharacterCard';
+import { DashboardShortcutRow } from '@/components/dashboard/DashboardShortcutRow';
+import { ProfileListRow } from '@/components/dashboard/ProfileListRow';
 import { DeleteCharacterDialog } from '@/components/DeleteCharacterDialog';
 import { useDevPreview } from '@/components/DevPreviewProvider';
 import { PromptCounter } from '@/components/PromptCounter';
@@ -15,6 +16,7 @@ import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
 import { createClient } from '@/lib/supabase/client';
+import { DASHBOARD_LIST, DASHBOARD_LIST_DIVIDE, DASHBOARD_SECTION_LABEL } from '@/lib/dashboard-ui';
 import type { UsageCheckResult } from '@/lib/usage-core';
 
 type CharacterRow = {
@@ -197,8 +199,14 @@ export default function DashboardView() {
     }
   }, [deleteTarget]);
 
+  const iconStroke = (
+    <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+  );
+
   return (
-    <div className="min-h-screen bg-background px-4 pb-24 pt-8">
+    <div className="min-h-screen bg-background px-4 pb-24 pt-10">
       <DeleteCharacterDialog
         open={deleteTarget !== null}
         name={deleteTarget?.name ?? ''}
@@ -207,16 +215,19 @@ export default function DashboardView() {
         onConfirm={() => void confirmDeleteCharacter()}
       />
 
-      <div className="mx-auto max-w-5xl">
-        {/* Header */}
-        <div className="flex items-center justify-between">
+      <div className="mx-auto max-w-lg">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Hey, {userName}</h1>
-            <p className="mt-0.5 text-sm text-subtext">Welcome back</p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">Hey, {userName}</h1>
+            <p className="mt-1 text-sm text-subtext">Welcome back</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 pt-0.5">
             <PromptCounter usage={eu} />
-            <Link href="/settings" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-subtext hover:text-foreground">
+            <Link
+              href="/settings"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--surface-border)] text-subtext transition hover:text-foreground"
+              aria-label="Settings"
+            >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
@@ -226,135 +237,111 @@ export default function DashboardView() {
 
         <UpgradeBanner usage={eu} plan={ep} />
 
-        {/* Quick actions */}
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <Link
-            href={atCharLimit ? '/upgrade' : '/create'}
-            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
-              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-foreground">New Profile</p>
-            <p className="mt-0.5 text-xs text-subtext">Create a character</p>
-          </Link>
-          <Link
-            href="/paraphrase"
-            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
-              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-              </svg>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-foreground">Paraphraser</p>
-            <p className="mt-0.5 text-xs text-subtext">Rephrase in your style</p>
-          </Link>
-          <button
-            type="button"
-            onClick={() => router.push('/deep-read')}
-            className="rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30 text-left"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet/10">
-              <span className="text-lg" aria-hidden>
-                🔍
-              </span>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-foreground">Deep Read</p>
-            <p className="mt-0.5 text-xs text-subtext">Analyze anyone&apos;s psychology</p>
-          </button>
-          <Link
-            href="/pickup"
-            className="col-span-2 flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card transition hover:border-violet/30"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet/10">
-              <svg className="h-5 w-5 text-violet" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-              </svg>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-semibold text-foreground">Pickup Lines</p>
-                <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
-              </div>
-              <p className="text-xs text-subtext">Upload her profile — AI writes your opener</p>
-            </div>
-            <svg className="ml-auto h-4 w-4 text-subtext" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
-        </div>
+        <section className="mt-8">
+          <h2 className={DASHBOARD_SECTION_LABEL}>Shortcuts</h2>
+          <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+            <DashboardShortcutRow
+              href={atCharLimit ? '/upgrade' : '/create'}
+              title="New profile"
+              subtitle="Create a character"
+              icon={iconStroke}
+            />
+            <DashboardShortcutRow
+              href="/paraphrase"
+              title="Paraphrase"
+              subtitle="Rephrase in your style"
+              icon={
+                <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                </svg>
+              }
+            />
+            <DashboardShortcutRow
+              onClick={() => router.push('/deep-read')}
+              title="Deep Read"
+              subtitle="Analyze conversation psychology"
+              icon={
+                <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              }
+            />
+            <DashboardShortcutRow
+              href="/pickup"
+              title="Pickup lines"
+              subtitle="AI openers from her profile"
+              badge="In dev"
+              icon={
+                <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+              }
+            />
+          </div>
+        </section>
 
-        {/* Training status */}
         <TrainingStatus
           characters={trainingList}
           onRetrained={() => void load()}
           onDeleteRequest={(c) => setDeleteTarget({ id: c.id, name: c.name })}
         />
 
-        {/* Active profiles */}
-        <div className="mt-8">
-          <h2 className="text-base font-semibold text-foreground">Active Profiles</h2>
-        </div>
+        <section className="mt-10">
+          <h2 className={DASHBOARD_SECTION_LABEL}>Active profiles</h2>
 
-        {loading ? (
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {[1, 2].map((k) => (
-              <div key={k} className="skeleton h-44 rounded-2xl" />
-            ))}
-          </div>
-        ) : chars.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-card p-10 text-center">
-            <p className="text-base font-medium text-foreground">Create your first profile</p>
-            <p className="mt-2 text-sm text-subtext">
-              Upload training data so CharmIQ learns their texting style.
+          {loading ? (
+            <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+              {[1, 2, 3].map((k) => (
+                <div key={k} className="flex items-center gap-3 px-4 py-3.5">
+                  <div className="skeleton h-11 w-11 shrink-0 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <div className="skeleton h-3 w-28 rounded" />
+                    <div className="skeleton h-2.5 w-40 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : chars.length === 0 ? (
+            <div className="mt-3 rounded-2xl border border-dashed border-[color:var(--surface-border)] bg-card px-6 py-10 text-center">
+              <p className="text-sm font-medium text-foreground">Create your first profile</p>
+              <p className="mt-2 text-sm text-subtext">
+                Upload training data so CharmIQ learns their texting style.
+              </p>
+              <Link
+                href="/create"
+                className="mt-6 inline-block rounded-xl bg-[color:var(--theme-accent)] px-6 py-2.5 text-sm font-medium text-white transition hover:brightness-110"
+              >
+                Get started
+              </Link>
+            </div>
+          ) : activeProfiles.length === 0 ? (
+            <p className="mt-3 text-sm text-subtext">
+              No active profiles yet. Finish training in the section above.
             </p>
-            <Link
-              href="/create"
-              className="mt-6 inline-block rounded-xl bg-accent px-6 py-2.5 text-sm font-bold text-black"
-            >
-              Get started
-            </Link>
-          </div>
-        ) : activeProfiles.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-amber-400/20 bg-card p-8 text-center">
-            <p className="text-sm font-medium text-foreground">No active profiles yet</p>
-            <p className="mt-2 text-sm text-subtext">
-              When you finish training, profiles appear here. See <span className="text-foreground/80">Needs training</span> above.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {activeProfiles.map((c) => {
-              const lm = latest.get(c.id);
-              const preview = lm?.their_message ? lm.their_message.slice(0, 120) : null;
-              const status: 'Your Turn' | 'Waiting' =
-                lm && !lm.chosen_response ? 'Your Turn' : lm ? 'Waiting' : 'Your Turn';
-              const summary = c.personality_notes?.trim()
-                ? c.personality_notes.trim().slice(0, 140) + (c.personality_notes.length > 140 ? '...' : '')
-                : null;
-              return (
-                <CharacterCard
-                  key={c.id}
-                  id={c.id}
-                  name={c.name}
-                  platform={c.platform}
-                  tags={c.tags}
-                  lastPreview={preview}
-                  status={status}
-                  selectedAvatarId={c.selected_avatar}
-                  isTrained={c.is_trained}
-                  trainingScreenshotCount={c.training_screenshot_count ?? null}
-                  lastTrainedAt={c.last_trained_at ?? null}
-                  personalitySummary={summary}
-                  onDeleteClick={() => setDeleteTarget({ id: c.id, name: c.name })}
-                />
-              );
-            })}
-          </div>
-        )}
+          ) : (
+            <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+              {activeProfiles.map((c) => {
+                const lm = latest.get(c.id);
+                const preview = lm?.their_message ? lm.their_message.slice(0, 80) : null;
+                const status: 'Your Turn' | 'Waiting' =
+                  lm && !lm.chosen_response ? 'Your Turn' : lm ? 'Waiting' : 'Your Turn';
+                return (
+                  <ProfileListRow
+                    key={c.id}
+                    id={c.id}
+                    name={c.name}
+                    platform={c.platform}
+                    tags={c.tags}
+                    lastPreview={preview}
+                    status={status}
+                    isTrained={c.is_trained}
+                    onDeleteClick={() => setDeleteTarget({ id: c.id, name: c.name })}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

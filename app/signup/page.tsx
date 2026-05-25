@@ -81,7 +81,7 @@ function SignupForm() {
         </Link>
       </div>
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
-        <h1 className="text-2xl font-bold text-white">Create your account</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Create your account</h1>
         <p className="mt-2 text-sm text-subtext">Start coaching conversations with CharmIQ.</p>
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4">

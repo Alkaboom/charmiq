@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { LoadingAnimation } from '@/components/LoadingAnimation';
 import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
+import { PromptCounter } from '@/components/PromptCounter';
 import { SortableScreenshotGrid, type ScreenshotItem } from '@/components/SortableScreenshotGrid';
 import { UploadZone } from '@/components/UploadZone';
 import { PLATFORMS } from '@/constants/platforms';
@@ -328,7 +329,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
       <div className="mx-auto max-w-2xl">
 
         {/* Header — always rendered, never conditional */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <Link href="/dashboard" className="text-sm text-subtext hover:text-white">
             <svg className="mr-1 inline h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -336,6 +337,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
             Back
           </Link>
           <span className="text-xs text-subtext">Step {step} of 3</span>
+          <PromptCounter usage={eu} onUsageChange={() => void refreshUsage()} />
         </div>
 
         {/* Step indicator — always rendered */}
@@ -354,7 +356,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
         {/* ── Step 1: Basic info ─────────────────────────────────────── */}
         <div key="create-form-step1" className={step === 1 ? 'mt-8 space-y-5' : 'hidden'}>
-          <h1 className="text-2xl font-bold text-white">Create Profile</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Create Profile</h1>
 
           {/* Name + Emoji */}
           <div>
@@ -490,7 +492,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
         {/* ── Step 2: Training data ───────────────────────────────────── */}
         <div key="create-form-step2" className={step === 2 ? 'mt-8' : 'hidden'}>
-          <h1 className="text-2xl font-bold text-white">Train the AI</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Train the AI</h1>
           <p className="mt-2 text-sm text-subtext">
             Provide training data so CharmIQ learns the conversation style.
           </p>
@@ -580,7 +582,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
         {/* ── Step 3: Training in progress ───────────────────────────── */}
         <div key="create-form-step3" className={step === 3 ? 'mt-10' : 'hidden'}>
-          <h1 className="text-2xl font-bold text-white">Training...</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Training...</h1>
           <LoadingAnimation />
         </div>
 
@@ -594,7 +596,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
           aria-modal="true"
         >
           <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="font-display text-lg font-semibold text-white">
               {limitError.limit === 0 ? 'Subscription required' : 'Character limit reached'}
             </h2>
             <p className="mt-2 text-sm text-subtext">

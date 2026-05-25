@@ -3,24 +3,28 @@
 import { sanitizeCharmText } from '@/lib/charm-text';
 import type { CharmMessage, DeepReadAnalysis } from '@/types/deep-read';
 
-export const DEEP_READ_CARD_CLASS =
-  'rounded-[20px] border border-white/[0.08] bg-[#141414] p-5';
+export const DR_SURFACE =
+  'rounded-2xl border border-[color:var(--surface-border)] bg-card shadow-sm';
 
-export const DEEP_READ_CARD_STYLE = {
-  boxShadow: '0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)',
+export const DR_SURFACE_STYLE = {
+  boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
 } as const;
 
-export const DEEP_READ_SECTION_TITLE =
-  'text-lg font-bold tracking-tight text-white';
+/** @deprecated Use DR_SURFACE */
+export const DEEP_READ_CARD_CLASS = DR_SURFACE;
 
-export const DEEP_READ_BODY =
-  'text-sm font-medium leading-relaxed text-white/90';
+/** @deprecated Use DR_SURFACE_STYLE */
+export const DEEP_READ_CARD_STYLE = DR_SURFACE_STYLE;
+
+export const DEEP_READ_SECTION_TITLE =
+  'font-display text-base font-semibold tracking-tight text-foreground';
+
+export const DEEP_READ_BODY = 'text-sm font-normal leading-relaxed text-foreground/90';
 
 export const DEEP_READ_LABEL =
-  'text-xs font-semibold tracking-wide text-white/50';
+  'text-[11px] font-medium uppercase tracking-wider text-subtext';
 
-export const DEEP_READ_SCORE =
-  'font-extrabold tracking-tighter text-white';
+export const DEEP_READ_SCORE = 'font-display font-semibold tracking-tight text-foreground';
 
 export const DEEP_READ_PLATFORMS = [
   'Instagram',
@@ -31,6 +35,28 @@ export const DEEP_READ_PLATFORMS = [
   'Other',
 ] as const;
 
+/** Title-case for list/header display (storage keeps raw user input). */
+export function formatDeepReadDisplayName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return 'Unknown';
+  return trimmed
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+/** Two-letter initials for neutral list avatars. */
+export function deepReadInitials(name: string): string {
+  const display = formatDeepReadDisplayName(name);
+  const parts = display.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]![0] ?? ''}${parts[1]![0] ?? ''}`.toUpperCase();
+  }
+  return display.slice(0, 2).toUpperCase() || '?';
+}
+
+/** @deprecated Prefer neutral `DeepReadAvatar` — kept for legacy call sites. */
 export function avatarGradient(name: string): string {
   const palette = [
     'linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%)',

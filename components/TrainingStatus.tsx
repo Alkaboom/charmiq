@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { DASHBOARD_LIST, DASHBOARD_LIST_DIVIDE, DASHBOARD_SECTION_LABEL } from '@/lib/dashboard-ui';
+
 export type TrainingCharacter = {
   id: string;
   name: string;
@@ -43,28 +45,28 @@ export function TrainingStatus({ characters, onRetrained, onDeleteRequest }: Pro
   }
 
   return (
-    <div className="mt-6">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-subtext">Needs training</h3>
-      <div className="mt-3 space-y-2">
+    <section className="mt-10">
+      <h3 className={DASHBOARD_SECTION_LABEL}>Needs training</h3>
+      <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
         {needsTraining.map((c) => (
-          <div key={c.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="h-2 w-2 rounded-full bg-amber-400" />
-              <span className="text-sm text-white">{c.name}</span>
+          <div key={c.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="h-2 w-2 shrink-0 rounded-full bg-amber-500/80" />
+              <span className="truncate text-sm font-medium text-foreground">{c.name}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 disabled={retraining === c.id}
                 onClick={() => void retrain(c.id)}
-                className="rounded-lg bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent/20 disabled:opacity-50"
+                className="rounded-lg border border-[color:var(--surface-border)] px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-[color:var(--input-bg)] disabled:opacity-50"
               >
-                {retraining === c.id ? 'Training...' : 'Retrain'}
+                {retraining === c.id ? 'Training…' : 'Retrain'}
               </button>
               <button
                 type="button"
                 onClick={() => onDeleteRequest(c)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-subtext transition hover:bg-red-500/10 hover:text-red-400"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-subtext transition hover:bg-red-500/10 hover:text-red-500"
                 aria-label={`Delete ${c.name}`}
               >
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -75,6 +77,6 @@ export function TrainingStatus({ characters, onRetrained, onDeleteRequest }: Pro
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

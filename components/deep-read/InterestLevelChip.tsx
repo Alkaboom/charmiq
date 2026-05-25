@@ -1,62 +1,55 @@
 'use client';
 
-import { interestScoreColorClass } from '@/lib/deep-read-tier';
+import { DeepReadIcon } from '@/components/deep-read/DeepReadIcons';
+import { InterestScorePill } from '@/components/deep-read/InterestScorePill';
 import { latestTrend, trendSummary } from '@/lib/deep-read-interest';
-import type { InterestHistoryEntry } from '@/types/deep-read';
 
 type Props = {
   score: number;
   onOpen: () => void;
   variant?: 'card' | 'bar';
-  history?: InterestHistoryEntry[];
+  history?: import('@/types/deep-read').InterestHistoryEntry[];
 };
 
 export function InterestLevelChip({ score, onOpen, variant = 'card', history = [] }: Props) {
-  const colorClass = interestScoreColorClass(score);
   const trend = history.length >= 2 ? latestTrend(history) : null;
   const summary = history.length >= 2 ? trendSummary(history) : null;
 
   const trendEl =
     trend === 'up' ? (
-      <span className="text-xs font-bold text-green-400">↑</span>
+      <span className="text-xs font-semibold text-emerald-600">↑</span>
     ) : trend === 'down' ? (
-      <span className="text-xs font-bold text-red-400">↓</span>
+      <span className="text-xs font-semibold text-red-600">↓</span>
     ) : null;
 
   const inner = (
     <>
-      <span className="flex items-center gap-2 text-sm font-semibold text-white/70">
-        <span aria-hidden>❤️</span>
-        Interest Level
-        {summary ? <span className="text-[10px] font-medium text-white/35">{summary}</span> : null}
+      <span className="flex items-center gap-2 text-sm font-medium text-subtext">
+        <DeepReadIcon name="heart" size={14} />
+        <span className="text-foreground">Interest level</span>
+        {summary ? <span className="hidden text-[10px] text-subtext sm:inline">{summary}</span> : null}
       </span>
       <span className="flex items-center gap-2">
         {trendEl}
-        <span className={`text-sm font-bold ${colorClass}`}>{score}%</span>
-        <span className="text-white/30">›</span>
+        <InterestScorePill score={score} size="md" />
+        <span className="text-subtext/60">›</span>
       </span>
     </>
   );
 
+  const shell =
+    'flex w-full items-center justify-between border-[color:var(--surface-border)] bg-card px-4 py-3 text-left transition hover:bg-[color:var(--input-bg)]';
+
   if (variant === 'bar') {
     return (
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex w-full items-center justify-between border-b border-white/[0.06] bg-[#141414] px-4 py-2.5 text-left transition hover:bg-[#181818]"
-        style={{ padding: '10px 16px' }}
-      >
+      <button type="button" onClick={onOpen} className={`${shell} border-b`}>
         {inner}
       </button>
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex w-full items-center justify-between rounded-xl border border-white/[0.06] bg-[#141414] px-4 py-2.5 text-left transition hover:border-violet/30"
-    >
+    <button type="button" onClick={onOpen} className={`${shell} rounded-xl border`}>
       {inner}
     </button>
   );

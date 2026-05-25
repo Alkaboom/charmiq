@@ -70,7 +70,7 @@ export default function HelpPage() {
         <Link href="/settings" className="mb-1 block text-xs text-subtext/60 transition hover:text-subtext">
           ← Back
         </Link>
-        <h1 className="text-2xl font-bold text-white">Help & Support</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Help & Support</h1>
 
         {/* FAQ Section */}
         <div className="mt-8">

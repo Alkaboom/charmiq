@@ -132,7 +132,7 @@ export default function PickupPage() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-foreground">Pickup Lines</h1>
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">Pickup Lines</h1>
               <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">In Dev</span>
             </div>
             <p className="text-sm text-subtext">Upload her profile. Get 3 openers written just for her.</p>

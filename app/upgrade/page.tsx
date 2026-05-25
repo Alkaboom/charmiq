@@ -214,7 +214,7 @@ function UpgradeContent() {
         >
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="upgrade-cancel-title" className="text-lg font-semibold text-white">
+              <h2 id="upgrade-cancel-title" className="font-display text-lg font-semibold text-white">
                 Are you sure you want to cancel?
               </h2>
               <button
@@ -266,7 +266,7 @@ function UpgradeContent() {
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             Limited Offer Active
           </div>
-          <h1 className="text-3xl font-extrabold leading-tight text-white">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white">
             She replied.<br />
             <span className="text-accent">Don&apos;t leave her waiting.</span>
           </h1>
@@ -293,10 +293,10 @@ function UpgradeContent() {
                         >
                           Limited — 3 Days Only
                         </span>
-                        <h2 className="text-xl font-extrabold text-white">3-Day Trial</h2>
+                        <h2 className="font-display text-xl font-semibold text-white">3-Day Trial</h2>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="text-3xl font-extrabold text-white">$0.99</div>
+                        <div className="font-display text-3xl font-semibold text-white">$0.99</div>
                         <div className="text-xs text-subtext">one-time</div>
                       </div>
                     </div>
@@ -344,11 +344,11 @@ function UpgradeContent() {
             </span>
             <div className="mb-4 mt-1 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold text-white">Starter Pack</h2>
+                <h2 className="font-display text-lg font-semibold text-white">Starter Pack</h2>
                 <span className="text-xs font-semibold" style={{ color: '#fb923c' }}>Weekly · Cancel anytime</span>
               </div>
               <div className="flex shrink-0 items-baseline gap-2 text-right">
-                <span className="text-2xl font-extrabold text-white">$5.99</span>
+                <span className="font-display text-2xl font-semibold text-white">$5.99</span>
                 <span className="text-xs text-subtext">/week</span>
                 <span className="text-sm text-subtext/50 line-through">$9.99</span>
               </div>
@@ -383,11 +383,11 @@ function UpgradeContent() {
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold text-white">Weekly Pro</h2>
+                <h2 className="font-display text-lg font-semibold text-white">Weekly Pro</h2>
                 <p className="mt-1 text-xs font-semibold" style={{ color: accent }}>300 prompts per week</p>
               </div>
               <div className="shrink-0">
-                <span className="text-2xl font-extrabold text-white">$15.99</span>
+                <span className="font-display text-2xl font-semibold text-white">$15.99</span>
                 <span className="text-xs text-subtext">/week</span>
               </div>
             </div>
@@ -415,9 +415,9 @@ function UpgradeContent() {
               Best Value
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
-              <h2 className="text-lg font-semibold text-white">Elite (Monthly)</h2>
+              <h2 className="font-display text-lg font-semibold text-white">Elite (Monthly)</h2>
               <div className="shrink-0">
-                <span className="text-2xl font-extrabold text-white">$29.99</span>
+                <span className="font-display text-2xl font-semibold text-white">$29.99</span>
                 <span className="text-xs text-subtext">/mo</span>
               </div>
             </div>

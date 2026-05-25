@@ -20,7 +20,7 @@ export function DeleteCharacterDialog({ open, name, onCancel, onConfirm, loading
         onClick={loading ? undefined : onCancel}
       />
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[#0a0f0a] p-6">
-        <h2 className="text-lg font-semibold text-white">Delete character?</h2>
+        <h2 className="font-display text-lg font-semibold text-white">Delete character?</h2>
         <p className="mt-3 text-sm text-subtext">
           Delete <span className="font-medium text-white">{name}</span>? This will remove all conversation
           history and training data.

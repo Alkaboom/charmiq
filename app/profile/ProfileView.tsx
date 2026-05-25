@@ -6,7 +6,7 @@ export default function ProfileView() {
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
       <div className="mx-auto max-w-md text-center">
-        <h1 className="text-2xl font-bold text-white">Profile</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Profile</h1>
         <p className="mt-2 text-sm text-subtext">
           Manage your account, subscription, and preferences in settings.
         </p>

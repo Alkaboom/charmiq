@@ -2,11 +2,19 @@
 
 import Link from 'next/link';
 
+import { PromptCounter } from '@/components/PromptCounter';
+import { useUsageGate } from '@/lib/use-usage-gate';
+
 export default function ToolsView() {
+  const { eu } = useUsageGate({ autoPaywall: false });
+
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-2xl font-bold text-white">Tools</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Tools</h1>
+          <PromptCounter usage={eu} />
+        </div>
         <p className="mt-1 text-sm text-subtext">Paraphraser, pickup lines, and more live under your subscription.</p>
         <ul className="mt-8 space-y-3">
           <li>

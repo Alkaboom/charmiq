@@ -233,7 +233,7 @@ export default function OnboardingPage() {
         {!showResult ? (
           <>
             <div className="mb-8 flex items-center justify-between">
-              <Link href="/" className="text-lg font-extrabold tracking-tight text-[#7C3AED]">
+              <Link href="/" className="font-display text-lg font-semibold tracking-tight text-[#7C3AED]">
                 CharmIQ
               </Link>
               <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-semibold text-white/70">
@@ -249,7 +249,7 @@ export default function OnboardingPage() {
                 <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-3xl border border-[#7C3AED]/30 bg-[#7C3AED]/10 text-4xl shadow-[0_0_35px_rgba(124,58,237,0.18)]">
                   {question.emoji}
                 </div>
-                <h1 className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+                <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
                   {question.title}
                 </h1>
                 <p className="mt-3 text-sm leading-relaxed text-white/55">{question.subtitle}</p>
@@ -308,7 +308,7 @@ export default function OnboardingPage() {
                 <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#7C3AED]">
                   Your CharmIQ Type
                 </p>
-                <h1 className="mt-3 text-3xl font-black leading-tight text-white">{result.title}</h1>
+                <h1 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-white">{result.title}</h1>
                 <p className="mt-4 text-sm leading-7 text-white/65">{result.description}</p>
               </div>
             </div>

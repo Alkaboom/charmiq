@@ -16,7 +16,7 @@ export function InterestTrendBadge({ history, className = '' }: Props) {
   const delta = last - prev;
 
   if (trend === 'flat') {
-    return <span className={`text-xs text-white/40 ${className}`}>→</span>;
+    return <span className={`text-xs text-subtext ${className}`}>→</span>;
   }
 
   const up = trend === 'up';

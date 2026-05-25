@@ -62,3 +62,11 @@ export function interestScoreColorClass(score: number): string {
   if (score <= 80) return 'text-green-400';
   return 'text-violet-400';
 }
+
+/** Soft pill styling for list rows and chips (readable on light + dark chrome). */
+export function interestScorePillClass(score: number): string {
+  if (score <= 30) return 'border-red-500/25 bg-red-500/10 text-red-700';
+  if (score <= 55) return 'border-amber-500/25 bg-amber-500/10 text-amber-800';
+  if (score <= 80) return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700';
+  return 'border-violet-500/25 bg-violet-500/10 text-violet-700';
+}

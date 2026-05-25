@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (process.env.NODE_ENV === 'development') return;
     if (!('serviceWorker' in navigator)) return;
 
     /* Wait until after initial paint so we never compete with hydration. */

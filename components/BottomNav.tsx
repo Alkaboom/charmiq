@@ -6,17 +6,26 @@ import { usePathname } from 'next/navigation';
 import { APP_NAV_ITEMS, isNavActive } from '@/constants/app-nav';
 import { useTheme } from '@/lib/theme-context';
 
-export function BottomNav() {
+type BottomNavProps = {
+  /** When true, nav lives inside the 390px mobile frame (not viewport-fixed). */
+  inFrame?: boolean;
+};
+
+export function BottomNav({ inFrame = false }: BottomNavProps) {
   const pathname = usePathname();
   const { theme } = useTheme();
   const isLight = theme.appBackground === '#FFFFFF';
 
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-md ${isLight ? 'border-neutral-200' : 'border-white/[0.06]'}`}
+      className={
+        inFrame
+          ? `z-50 w-full shrink-0 border-t pb-[env(safe-area-inset-bottom,0px)] ${isLight ? 'border-neutral-200' : 'border-white/[0.06]'}`
+          : `fixed bottom-0 left-0 right-0 z-50 border-t pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md ${isLight ? 'border-neutral-200' : 'border-white/[0.06]'}`
+      }
       style={{ backgroundColor: theme.navBackground }}
     >
-      <div className="mx-auto flex max-w-[390px] items-center justify-around py-2">
+      <div className={`flex h-14 items-center justify-around ${inFrame ? 'w-full' : 'mx-auto max-w-[390px] w-full'}`}>
         {APP_NAV_ITEMS.map((item) => {
           const active = isNavActive(pathname, item.href);
           return (

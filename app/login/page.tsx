@@ -76,7 +76,7 @@ function LoginForm() {
         </Link>
       </div>
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
-        <h1 className="text-2xl font-bold text-white">Welcome back</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Welcome back</h1>
         <p className="mt-2 text-sm text-subtext">Log in to your CharmIQ account.</p>
         {accountCreated ? (
           <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-subtext">

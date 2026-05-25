@@ -119,7 +119,7 @@ export default function AdminView() {
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">Admin</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Admin</h1>
             <p className="mt-1 text-sm text-subtext">Manage users, subscriptions, and refunds.</p>
           </div>
           <Link href="/dashboard" className="text-sm text-subtext hover:text-white">← Back</Link>
@@ -259,7 +259,7 @@ export default function AdminView() {
       {confirmDelete ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-red-500/30 bg-card p-6 shadow-xl">
-            <h2 className="text-lg font-semibold text-white">Delete this account?</h2>
+            <h2 className="font-display text-lg font-semibold text-white">Delete this account?</h2>
             <p className="mt-2 text-sm text-subtext">
               This permanently removes <span className="font-semibold text-white">{confirmDelete.email}</span>{' '}
               and all their data (characters, messages, training, usage). This can&apos;t be undone.
@@ -292,7 +292,7 @@ function StatCard({ label, value, accent }: { label: string; value: number; acce
   return (
     <div className="rounded-2xl border border-white/[0.06] bg-card px-4 py-3">
       <p className="text-[10px] font-medium uppercase tracking-wider text-subtext">{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${accent ?? 'text-white'}`}>{value}</p>
+      <p className={`font-display mt-1 text-2xl font-semibold ${accent ?? 'text-white'}`}>{value}</p>
     </div>
   );
 }

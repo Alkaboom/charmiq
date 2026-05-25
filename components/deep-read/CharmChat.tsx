@@ -5,11 +5,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { PaywallModal } from '@/components/PaywallModal';
-import { useDevPreview } from '@/components/DevPreviewProvider';
+import { DeepReadIcon } from '@/components/deep-read/DeepReadIcons';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
 import { sanitizeCharmText } from '@/lib/charm-text';
 import { DEEP_READ_ACCESS } from '@/lib/deep-read-tier';
-import { DEEP_READ_CARD_STYLE, resolveCharmMessages } from '@/lib/deep-read-ui';
+import {
+  DEEP_READ_CHARM_BUBBLE_STYLE,
+  DEEP_READ_USER_BUBBLE_STYLE,
+} from '@/lib/deep-read-chat-bubbles';
+import { DR_SURFACE, DR_SURFACE_STYLE, resolveCharmMessages } from '@/lib/deep-read-ui';
 import type { CharmMessage, DeepReadAnalysis, DeepReadRecord } from '@/types/deep-read';
 
 type PendingFile = { file: File; preview: string };
@@ -30,6 +34,8 @@ type Props = {
   userPlan: string;
   promptsRemaining: number;
   onPromptsUpdate?: (remaining: number) => void;
+  /** Refetch /api/usage so global prompt counter stays in sync */
+  onCreditsConsumed?: () => void;
   onAnalysisUpdate?: (update: AnalysisUpdate) => void;
   sessionLayout?: boolean;
 };
@@ -48,6 +54,7 @@ export function CharmChat({
   userPlan,
   promptsRemaining,
   onPromptsUpdate,
+  onCreditsConsumed,
   onAnalysisUpdate,
   sessionLayout = false,
 }: Props) {
@@ -64,7 +71,6 @@ export function CharmChat({
   const [paywall, setPaywall] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { isDevMode } = useDevPreview();
 
   useEffect(() => {
     setMessages(seed);
@@ -148,6 +154,7 @@ export function CharmChat({
 
       if (res.status === 402) {
         setPaywall(true);
+        onCreditsConsumed?.();
         return;
       }
 
@@ -182,6 +189,8 @@ export function CharmChat({
       pending.forEach((p) => URL.revokeObjectURL(p.preview));
       setPending([]);
 
+      onCreditsConsumed?.();
+
       if (typeof data.prompts_remaining === 'number') {
         setPrompts(data.prompts_remaining);
         onPromptsUpdate?.(data.prompts_remaining);
@@ -203,6 +212,7 @@ export function CharmChat({
     messages,
     onAnalysisUpdate,
     onPromptsUpdate,
+    onCreditsConsumed,
     pending,
     platform,
     prompts,
@@ -211,13 +221,15 @@ export function CharmChat({
 
   if (!planCanChat(userPlan)) {
     return (
-      <div
-        className="rounded-[20px] border border-white/[0.08] bg-[#141414] p-6 text-center"
-        style={DEEP_READ_CARD_STYLE}
-      >
-        <span className="text-2xl">🔒</span>
-        <p className="mt-2 text-sm font-bold text-white">Chat with Charm requires Pro</p>
-        <a href="/upgrade" className="mt-3 inline-block text-xs font-bold text-violet hover:underline">
+      <div className={`${DR_SURFACE} p-6 text-center`} style={DR_SURFACE_STYLE}>
+        <div className="mx-auto flex w-fit justify-center">
+          <DeepReadIcon name="lock" />
+        </div>
+        <p className="mt-3 text-sm font-semibold text-foreground">Chat with Charm requires Pro</p>
+        <a
+          href="/upgrade"
+          className="mt-3 inline-block text-xs font-semibold text-[color:var(--theme-accent)] hover:underline"
+        >
           Upgrade to unlock
         </a>
       </div>
@@ -242,11 +254,17 @@ export function CharmChat({
         type="button"
         disabled={loading}
         onClick={() => fileRef.current?.click()}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-[#1e1e1e] text-lg transition hover:border-violet/40 disabled:opacity-50"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--surface-border)] bg-[color:var(--input-bg)] text-[color:var(--theme-accent)] transition hover:border-[color:var(--theme-accent)]/40 disabled:opacity-50"
         aria-label="Attach screenshots"
         title="Attach screenshots"
       >
-        📎
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"
+          />
+        </svg>
       </button>
       <input
         value={input}
@@ -259,7 +277,7 @@ export function CharmChat({
         }}
         disabled={loading}
         placeholder="Ask Charm anything…"
-        className="min-w-0 flex-1 rounded-full border border-white/[0.08] bg-[#1e1e1e] px-4 py-2.5 text-sm font-medium text-white/90 outline-none focus:border-violet/40"
+        className="min-w-0 flex-1 rounded-full border border-[color:var(--surface-border)] bg-[color:var(--input-bg)] px-4 py-2.5 text-sm font-medium text-foreground outline-none placeholder:text-subtext focus:border-[color:var(--theme-accent)]/40"
       />
       <button
         type="button"
@@ -271,7 +289,7 @@ export function CharmChat({
           void send();
         }}
         disabled={loading || !hasContent || atLimit}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--theme-accent)] text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Send"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -287,11 +305,15 @@ export function CharmChat({
         {pending.map((p, i) => (
           <div key={p.preview} className="relative shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.preview} alt="" className="h-12 w-10 rounded-md border border-white/10 object-cover" />
+            <img
+              src={p.preview}
+              alt=""
+              className="h-12 w-10 rounded-md border border-[color:var(--surface-border)] object-cover"
+            />
             <button
               type="button"
               onClick={() => removePending(i)}
-              className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black/80 text-[10px] text-white"
+              className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-foreground/80 text-[10px] text-background"
             >
               ×
             </button>
@@ -301,42 +323,50 @@ export function CharmChat({
     ) : null;
 
   const messageList = (
-    <div className="space-y-3">
+    <div className="space-y-3" data-deep-read-chat>
       {messages.map((m, i) =>
         m.role === 'charm' ? (
-          <div key={`${m.timestamp}-${i}`} className="flex justify-start">
+          <div key={`${m.timestamp}-${i}`} className="flex justify-start gap-2">
+            {i === 0 ? (
+              <span className="mt-1 shrink-0">
+                <DeepReadIcon name="zap" size={14} />
+              </span>
+            ) : (
+              <span className="w-8 shrink-0" aria-hidden />
+            )}
             <div
-              className="max-w-[85%] px-4 py-3 text-sm font-medium leading-relaxed text-white/90"
-              style={{
-                backgroundColor: '#1e1e1e',
-                borderRadius: '18px 18px 18px 4px',
-              }}
+              data-dr-msg="charm"
+              className="dr-charm-bubble max-w-[85%] rounded-[18px] rounded-bl-[4px] px-4 py-3 text-sm font-medium leading-relaxed"
+              style={DEEP_READ_CHARM_BUBBLE_STYLE}
             >
-              {i === 0 ? <span className="mr-1">🔥</span> : null}
-              {m.content}
+              <span className="block" style={{ color: '#171717' }}>
+                {m.content}
+              </span>
             </div>
           </div>
         ) : (
           <div key={`${m.timestamp}-${i}`} className="flex justify-end">
             <div
-              className="max-w-[85%] px-4 py-3 text-sm font-medium leading-relaxed text-white"
-              style={{
-                backgroundColor: '#2d1b69',
-                borderRadius: '18px 18px 4px 18px',
-              }}
+              data-dr-msg="user"
+              className="dr-user-bubble max-w-[85%] rounded-[18px] rounded-br-[4px] px-4 py-3 text-sm font-medium leading-relaxed"
+              style={DEEP_READ_USER_BUBBLE_STYLE}
             >
-              {m.content}
+              <span className="block" style={{ color: '#FFFFFF' }}>
+                {m.content}
+              </span>
             </div>
           </div>
         ),
       )}
       {loading ? (
-        <div className="flex justify-start">
+        <div className="flex justify-start gap-2">
+          <span className="w-8 shrink-0" aria-hidden />
           <div
-            className="px-4 py-3 text-sm text-white/50"
-            style={{ backgroundColor: '#1e1e1e', borderRadius: '18px 18px 18px 4px' }}
+            data-dr-msg="charm"
+            className="dr-charm-bubble rounded-[18px] rounded-bl-[4px] px-4 py-3 text-sm opacity-70"
+            style={DEEP_READ_CHARM_BUBBLE_STYLE}
           >
-            ...
+            …
           </div>
         </div>
       ) : null}
@@ -350,21 +380,14 @@ export function CharmChat({
         <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-            <div className="mx-auto max-w-lg">{messageList}</div>
+            <div className="mx-auto w-full max-w-lg">{messageList}</div>
           </div>
-          <div
-            className="shrink-0 border-t border-white/[0.06] bg-[#0a0a0a] px-3 pt-3"
-            style={{
-              paddingBottom: isDevMode
-                ? 'max(3rem, calc(env(safe-area-inset-bottom, 0.75rem) + 2.5rem))'
-                : 'max(0.75rem, env(safe-area-inset-bottom, 0.75rem))',
-            }}
-          >
-            <div className="mx-auto max-w-lg">
+          <div className="deep-read-composer-dock relative z-20 shrink-0 border-t border-[color:var(--surface-border)] px-3 pb-2 pt-2">
+            <div className="mx-auto w-full max-w-lg [&_button]:h-9 [&_button]:w-9 [&_input]:py-2">
               {atLimit ? (
-                <div className="mb-3 rounded-xl border border-red-500/20 bg-red-500/5 px-3 py-2.5">
+                <div className="mb-3 rounded-xl border border-red-500/25 bg-red-500/8 px-3 py-2.5">
                   <div className="flex items-center gap-2">
-                    <p className="min-w-0 flex-1 text-xs font-semibold text-white">
+                    <p className="min-w-0 flex-1 text-xs font-semibold text-foreground">
                       Out of prompts for today. Upgrade to keep chatting.
                     </p>
                     <Link
@@ -386,13 +409,10 @@ export function CharmChat({
   }
 
   return (
-    <div
-      className="flex flex-col overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#141414]"
-      style={DEEP_READ_CARD_STYLE}
-    >
+    <div className={`flex flex-col overflow-hidden ${DR_SURFACE}`} style={DR_SURFACE_STYLE}>
       <PaywallModal open={paywall} onClose={() => setPaywall(false)} />
       <div className="max-h-[min(420px,55vh)] overflow-y-auto px-4 py-4">{messageList}</div>
-      <div className="shrink-0 border-t border-white/[0.06] bg-[#141414] p-3">
+      <div className="shrink-0 border-t border-[color:var(--surface-border)] bg-card p-3">
         {pendingBar}
         <div className="flex items-center gap-2">{inputControls}</div>
       </div>

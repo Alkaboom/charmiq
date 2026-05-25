@@ -10,21 +10,31 @@
  * through to the network; only static assets get opportunistic caching.
  */
 
-const VERSION = 'charmiq-sw-v1';
+const VERSION = 'charmiq-sw-v3';
 const STATIC_CACHE = `static-${VERSION}`;
+
+/** Never cache-first: always fetch fresh JS/CSS so UI fixes reach users. */
+function isAppBundle(url) {
+  return (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/_next/chunks/') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css')
+  );
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(STATIC_CACHE).then((cache) =>
-      cache.addAll([
-        '/',
-        '/dashboard',
-        '/manifest.webmanifest',
-        '/icons/icon-192.png',
-        '/icons/icon-512.png',
-      ]).catch(() => undefined)
-    )
+      cache
+        .addAll([
+          '/manifest.webmanifest',
+          '/icons/icon-192.png',
+          '/icons/icon-512.png',
+        ])
+        .catch(() => undefined),
+    ),
   );
 });
 
@@ -32,11 +42,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(
-        keys.filter((k) => k !== STATIC_CACHE).map((k) => caches.delete(k))
-      );
+      await Promise.all(keys.filter((k) => k !== STATIC_CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
-    })()
+    })(),
   );
 });
 
@@ -46,7 +54,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept API / auth / webhook traffic — always go to the network.
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/auth/') ||
@@ -55,30 +62,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For navigation requests, use network-first with a cached fallback.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() =>
-        caches.match(req).then((cached) => cached || caches.match('/'))
-      )
+        caches.match(req).then((cached) => cached || caches.match('/')),
+      ),
     );
     return;
   }
 
-  // For static assets, try cache first, then network (and fill cache).
-  if (url.origin === self.location.origin) {
+  if (url.origin !== self.location.origin) return;
+
+  if (isAppBundle(url)) {
     event.respondWith(
-      caches.match(req).then(
-        (cached) =>
-          cached ||
-          fetch(req).then((res) => {
-            if (res.ok && res.type === 'basic') {
-              const copy = res.clone();
-              caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
-            }
-            return res;
-          })
-      )
+      fetch(req).catch(() => caches.match(req).then((cached) => cached ?? Response.error())),
     );
+    return;
   }
+
+  event.respondWith(
+    caches.match(req).then(
+      (cached) =>
+        cached ||
+        fetch(req).then((res) => {
+          if (res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        }),
+    ),
+  );
 });

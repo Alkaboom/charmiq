@@ -4,6 +4,8 @@
 
 :root {
   color-scheme: dark light;
+  --app-bottom-nav-bar: 3.5rem;
+  --app-bottom-nav-offset: calc(var(--app-bottom-nav-bar) + env(safe-area-inset-bottom, 0px));
   --app-bg: #0a0a0a;
   --card-bg: #111118;
   --sent-bubble: #1a472a;
@@ -19,6 +21,11 @@
   --name-color: rgba(255, 255, 255, 0.45);
   --theme-text: #ffffff;
   --theme-subtext: #9ca3af;
+  --dr-charm-bubble-bg: color-mix(in srgb, var(--theme-accent) 22%, var(--card-bg));
+  --dr-charm-bubble-text: var(--theme-text);
+  --dr-charm-bubble-border: color-mix(in srgb, var(--theme-accent) 35%, transparent);
+  --dr-user-bubble-bg: var(--theme-accent);
+  --dr-user-bubble-text: #ffffff;
 }
 
 html[data-theme='light'] {
@@ -45,6 +52,59 @@ html[data-theme-id='instagram-light'] {
   --ig-blue: #3797f0;
   --ig-blue-light: #d6ebff;
   --ig-blue-soft: #e8f3fe;
+  --dr-charm-bubble-bg: var(--ig-blue-soft);
+  --dr-charm-bubble-text: var(--dr-text-body);
+  --dr-charm-bubble-border: rgba(55, 151, 240, 0.28);
+  --dr-user-bubble-bg: var(--ig-blue);
+  --dr-user-bubble-text: #ffffff;
+}
+
+/* Deep Read chat — force readable bubbles (beats theme overrides + stale CSS) */
+[data-deep-read-chat] [data-dr-msg='charm'],
+[data-deep-read-chat] .dr-charm-bubble {
+  background-color: #efefef !important;
+  color: #171717 !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+}
+
+[data-deep-read-chat] [data-dr-msg='charm'] span,
+[data-deep-read-chat] .dr-charm-bubble span {
+  color: #171717 !important;
+}
+
+[data-deep-read-chat] [data-dr-msg='user'],
+[data-deep-read-chat] .dr-user-bubble {
+  background-color: #3797f0 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+[data-deep-read-chat] [data-dr-msg='user'] span,
+[data-deep-read-chat] .dr-user-bubble span {
+  color: #ffffff !important;
+}
+
+/* Deep Read session composer — solid dock inside the 390px frame */
+.deep-read-composer-dock {
+  background-color: var(--app-bg) !important;
+  box-shadow: 0 -12px 28px -10px color-mix(in srgb, var(--app-bg) 92%, transparent);
+}
+
+/* Deep Read analytics — solid sheet (never translucent over chat) */
+.deep-read-analytics-overlay,
+[data-deep-read-analytics] {
+  background-color: var(--app-bg) !important;
+  opacity: 1;
+}
+
+.deep-read-analytics-header {
+  background-color: var(--app-bg) !important;
+}
+
+[data-deep-read-analytics] .dr-wait-card,
+[data-deep-read-analytics] .dr-reply-ok-card {
+  background-color: var(--card-bg) !important;
 }
 
 html[data-theme-id='instagram-light'] .text-white {
@@ -340,9 +400,15 @@ html[data-theme-id='instagram-light'] .bg-\[\#181818\] {
   background-color: var(--dr-surface) !important;
 }
 
-html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\],
-html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\]\/95 {
+html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\]:not(.deep-read-analytics-overlay):not([data-deep-read-analytics]),
+html[data-theme-id='instagram-light'] .bg-\[\#0a0a0a\]\/95:not(.deep-read-analytics-header) {
   background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme-id='instagram-light'] .deep-read-analytics-overlay,
+html[data-theme-id='instagram-light'] [data-deep-read-analytics],
+html[data-theme-id='instagram-light'] .deep-read-analytics-header {
+  background-color: var(--app-bg) !important;
 }
 
 html[data-theme-id='instagram-light'] .border-white\/5,
@@ -444,22 +510,18 @@ body {
 @keyframes deep-read-slide-in {
   from {
     transform: translateX(100%);
-    opacity: 0;
   }
   to {
     transform: translateX(0);
-    opacity: 1;
   }
 }
 
 @keyframes deep-read-slide-out {
   from {
     transform: translateX(0);
-    opacity: 1;
   }
   to {
     transform: translateX(-30%);
-    opacity: 0;
   }
 }
 

@@ -49,25 +49,25 @@ export function ScreenshotGallery({
 
   return (
     <>
-      <div className="rounded-2xl border border-white/[0.08] bg-[#141414] px-4 py-3">
+      <div className="rounded-2xl border border-[color:var(--surface-border)] bg-card px-4 py-3 shadow-sm">
         <div className="mx-auto max-w-lg">
           {showProgress ? (
             <>
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-white/50">
+                <p className="text-xs font-medium text-subtext">
                   {count}/{max} screenshots
                 </p>
-                <p className="text-[10px] font-medium text-white/35">Swipe to browse</p>
+                <p className="text-[10px] text-subtext">Swipe to browse</p>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[color:var(--dr-track)]">
                 <div
-                  className="h-full rounded-full bg-violet transition-all"
+                  className="h-full rounded-full bg-[color:var(--theme-accent)] transition-all"
                   style={{ width: `${Math.min(100, (count / max) * 100)}%` }}
                 />
               </div>
             </>
           ) : (
-            <p className="text-xs font-semibold text-white/50">Screenshots</p>
+            <p className="text-xs font-medium text-subtext">Screenshots</p>
           )}
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {items.map((item) => (

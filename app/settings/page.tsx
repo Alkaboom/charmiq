@@ -54,6 +54,9 @@ function barColor(pct: number) {
   return 'bg-accent';
 }
 
+/** Visual scale for unlimited plans (bar fill only — not a hard cap). */
+const UNLIMITED_BAR_SCALE = 60;
+
 function UsageBar({
   label,
   used,
@@ -65,12 +68,28 @@ function UsageBar({
   limit: number | null;
   unlimited: boolean;
 }) {
+  const trackClass = 'h-2.5 w-full overflow-hidden rounded-full bg-[color:var(--dr-track)]';
+
   if (unlimited) {
+    const pct = Math.min(used / UNLIMITED_BAR_SCALE, 1);
+    const fillWidth = used > 0 ? Math.max(pct * 100, 6) : 0;
+
     return (
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-subtext">{label}</span>
-          <span className="text-xs font-semibold text-accent">∞ Unlimited</span>
+          <span className="text-xs font-medium text-foreground">
+            <span className="font-semibold tabular-nums">{used}</span>
+            <span className="text-subtext"> today</span>
+            <span className="mx-1 text-subtext">·</span>
+            <span className="font-semibold text-[color:var(--theme-accent)]">Unlimited</span>
+          </span>
+        </div>
+        <div className={trackClass}>
+          <div
+            className="h-full rounded-full bg-[color:var(--theme-accent)] transition-all duration-500"
+            style={{ width: `${fillWidth}%` }}
+          />
         </div>
       </div>
     );
@@ -79,15 +98,15 @@ function UsageBar({
   // If limit is 0 (free tier), show "0 / 0" explicitly
   if (limit === 0) {
     return (
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-subtext">{label}</span>
           <span className="text-xs font-medium text-foreground">
             {used} <span className="text-subtext">/</span> {limit}
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
-          <div className="h-full rounded-full bg-red-500" style={{ width: '0%' }} />
+        <div className={trackClass}>
+          <div className="h-full rounded-full bg-red-500/80" style={{ width: '0%' }} />
         </div>
       </div>
     );
@@ -97,17 +116,17 @@ function UsageBar({
   const pct = max > 0 ? Math.min(used / max, 1) : 0;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs text-subtext">{label}</span>
         <span className="text-xs font-medium text-foreground">
           {used} <span className="text-subtext">/</span> {max}
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
+      <div className={trackClass}>
         <div
-          className={`h-full rounded-full transition-all ${barColor(pct)}`}
-          style={{ width: `${Math.max(pct * 100, 2)}%` }}
+          className={`h-full rounded-full transition-all duration-500 ${barColor(pct)}`}
+          style={{ width: `${Math.max(pct * 100, used > 0 ? 4 : 0)}%` }}
         />
       </div>
     </div>
@@ -439,7 +458,7 @@ export default function SettingsPage() {
           <div className="flex w-full max-w-sm flex-col rounded-2xl border border-white/10 bg-card shadow-xl" style={{ maxHeight: '90dvh' }}>
             {/* sticky header */}
             <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
-              <h2 id="profile-edit-title" className="text-base font-semibold text-foreground">Edit Profile</h2>
+              <h2 id="profile-edit-title" className="font-display text-base font-semibold text-foreground">Edit Profile</h2>
               <button
                 type="button"
                 onClick={() => { setProfileModalOpen(false); setProfileError(null); setPwCurrent(''); setPwNew(''); }}
@@ -556,7 +575,7 @@ export default function SettingsPage() {
         >
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-card p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="cancel-sub-title" className="text-lg font-semibold text-foreground">
+              <h2 id="cancel-sub-title" className="font-display text-lg font-semibold text-foreground">
                 Cancel subscription?
               </h2>
               <button
@@ -598,7 +617,7 @@ export default function SettingsPage() {
         <Link href="/" className="mb-1 block text-xs text-subtext/60 transition hover:text-subtext">
           ← Back to home
         </Link>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
 
         {/* Profile section — tap to edit */}
         <button

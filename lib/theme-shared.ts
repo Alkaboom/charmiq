@@ -33,6 +33,15 @@ export type ThemeTokens = {
   voiceFreakActiveText?: string;
 };
 
+/** True for Instagram Light and other white/off-white app backgrounds. */
+export function isLightTheme(t: Pick<ThemeTokens, 'appBackground'>): boolean {
+  return t.appBackground === '#FFFFFF' || t.appBackground === '#FAFAFA';
+}
+
+function surfaceBorderFor(t: ThemeTokens): string {
+  return isLightTheme(t) ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
+}
+
 export const STORAGE_KEY = 'charmiq_theme';
 
 export const DEFAULT_SIGNED_IN_THEME: ThemeId = 'instagram-light';
@@ -67,12 +76,12 @@ export function applyThemeToDocument(themeId: ThemeId): void {
   for (const [key, val] of cssEntriesFromTokens(t)) {
     root.style.setProperty(key, val);
   }
-  root.dataset.theme = t.appBackground === '#FFFFFF' ? 'light' : 'dark';
+  const light = isLightTheme(t);
+  root.dataset.theme = light ? 'light' : 'dark';
   root.dataset.themeId = themeId;
   document.cookie = `${STORAGE_KEY}=${themeId}; path=/; max-age=31536000; SameSite=Lax`;
-  const light = t.appBackground === '#FFFFFF';
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', light ? '#FFFFFF' : '#0A0A0F');
+  if (metaTheme) metaTheme.setAttribute('content', light ? t.appBackground : '#0A0A0F');
   const apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (apple) apple.setAttribute('content', light ? 'default' : 'black-translucent');
 }
@@ -117,13 +126,13 @@ export const themes: Record<ThemeId, ThemeTokens> = {
   /** Matches IG DM light: white chrome, ~#EFEFEF incoming bubbles, near-black bubble copy. */
   'instagram-light': {
     name: 'Instagram Light',
-    appBackground: '#FFFFFF',
-    cardBackground: '#F2F2F2',
+    appBackground: '#FAFAFA',
+    cardBackground: '#FFFFFF',
     sentBubble: '#3797F0',
     sentText: '#FFFFFF',
     receivedBubble: '#EFEFEF',
     receivedText: '#262626',
-    replyCardBackground: '#F7F7F7',
+    replyCardBackground: '#FFFFFF',
     replyCardBorder: 'rgba(55,151,240,0.25)',
     accent: '#3797F0',
     navBackground: '#FFFFFF',
@@ -165,6 +174,10 @@ export function cssEntriesFromTokens(t: ThemeTokens): [string, string][] {
     ['--name-color', t.nameColor],
     ['--theme-text', t.textColor],
     ['--theme-subtext', t.subtextColor],
+    ['--surface-border', surfaceBorderFor(t)],
+    ['--dr-track', isLightTheme(t) ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'],
+    ['--dr-grid', isLightTheme(t) ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'],
+    ['--dr-muted', isLightTheme(t) ? 'rgba(0,0,0,0.42)' : 'rgba(255,255,255,0.5)'],
   ];
 }
 

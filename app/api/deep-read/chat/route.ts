@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { mapDeepReadRecord, runDeepReadAnalysis } from '@/lib/deep-read-analyze';
+import { aiPaywallPayload, consumeAiCredit, gateAiRequest, usageFields } from '@/lib/ai-credits';
 import { getCharmChatPrompt } from '@/lib/charm-prompt';
 import { sanitizeCharmText } from '@/lib/charm-text';
 import { interestDelta } from '@/lib/deep-read-interest';
 import { normalizeBase64 } from '@/lib/deep-read-storage';
 import { readSessionMeta } from '@/lib/deep-read-ui';
 import { createClient } from '@/lib/supabase/server';
-import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
 import type { CharmMessage, DeepReadAnalysis } from '@/types/deep-read';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -95,12 +95,9 @@ export async function POST(request: Request) {
   const customName = body.customName?.trim() || body.profileName?.trim() || sessionMeta.custom_name;
   const platform = body.platform?.trim() || sessionMeta.platform;
 
-  const usageBefore = await checkDailyResponseUsage(user.id, user.email);
-  if (!usageBefore.allowed) {
-    return NextResponse.json(
-      { error: 'No prompts remaining', code: 'PAYWALL', usage: usageBefore },
-      { status: 402 },
-    );
+  const gate = await gateAiRequest(user.id, user.email);
+  if (!gate.allowed) {
+    return NextResponse.json(aiPaywallPayload(gate.usage), { status: 402 });
   }
 
   let analysisJson = body.analysisJson ?? analysisJsonStored;
@@ -130,6 +127,7 @@ export async function POST(request: Request) {
       interest_delta =
         previous_score !== null ? interestDelta(previous_score, analysisJson.interest_level) : null;
       reanalyzed = true;
+      await consumeAiCredit(user.id, user.email);
     } catch (e) {
       console.error('[deep-read/chat] reanalyze failed:', e);
     }
@@ -186,7 +184,7 @@ export async function POST(request: Request) {
     );
   }
 
-  await incrementResponseUsage(user.id, user.email);
+  const usageAfter = await consumeAiCredit(user.id, user.email);
 
   const now = new Date().toISOString();
   const userMsg: CharmMessage = {
@@ -213,11 +211,6 @@ export async function POST(request: Request) {
 
   const { data: updated } = await supabase.from('deep_reads').select('*').eq('id', deepReadId).single();
 
-  const usageAfter = await checkDailyResponseUsage(user.id, user.email);
-  const promptsRemaining = usageAfter.unlimited
-    ? null
-    : Math.max((usageAfter.dailyLimit ?? 0) - usageAfter.usedToday, 0);
-
   return NextResponse.json({
     reply,
     reanalyzed,
@@ -225,7 +218,6 @@ export async function POST(request: Request) {
     record: updated ? mapDeepReadRecord(updated as Record<string, unknown>) : undefined,
     previous_score,
     interest_delta,
-    usage: usageAfter,
-    prompts_remaining: promptsRemaining,
+    ...usageFields(usageAfter),
   });
 }

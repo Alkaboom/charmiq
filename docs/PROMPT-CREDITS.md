@@ -6,9 +6,14 @@
 
 **One credit = one AI API call.** Every route that invokes the AI engine must:
 
-1. Call `checkDailyResponseUsage()` **before** the AI call.
-2. Return `402` with `{ code: 'PAYWALL', usage }` if `!usage.allowed`.
-3. Call `incrementResponseUsage()` **after** a successful AI response.
+1. Call `gateAiRequest()` from `lib/ai-credits.ts` **before** the AI call (wraps `checkDailyResponseUsage`).
+2. Return `402` with `{ code: 'PAYWALL', usage }` if not allowed.
+3. Call `consumeAiCredit()` **after each successful** AI model response (wraps `incrementResponseUsage` + fresh usage).
+4. Include `usageFields(usage)` in the JSON response when possible.
+
+Legacy direct calls to `checkDailyResponseUsage` / `incrementResponseUsage` still work; prefer `lib/ai-credits.ts` for new routes.
+
+**Client:** after every successful AI fetch, call `afterAiCall()` from `useUsageGate()` so `PromptCounter` updates (Deep Read chat was missing this on success).
 
 Never gate on `hasActiveSubscription` alone for credits — use `usage.allowed`.
 
@@ -32,8 +37,10 @@ Free tier always has `allowed: false` → always out of credits.
 |----------|------|---------|
 | `isOutOfCredits` | `lib/usage-core.ts` | **Client-safe** — `!unlimited && !allowed` |
 | `UsageCheckResult` type | `lib/usage-core.ts` | Import types/helpers here in client components |
+| `gateAiRequest` / `consumeAiCredit` | `lib/ai-credits.ts` | **Preferred** server helpers for AI routes |
 | `checkDailyResponseUsage` | `lib/usage.ts` | **Server only** — resolve plan + used count + `allowed` |
 | `incrementResponseUsage` | `lib/usage.ts` | **Server only** — +1 credit after successful AI call |
+| `afterAiCall` | `lib/use-usage-gate.ts` | **Client** — refresh `/api/usage` after successful AI call |
 | `GET /api/usage` | `app/api/usage/route.ts` | Returns `allowed`, `creditsRemaining`, `hasActiveSubscription` |
 
 **Client vs server:** Client code imports `@/lib/usage-core` only. Server/API code imports `@/lib/usage`. Never import server modules from `'use client'` files.
@@ -56,6 +63,7 @@ When adding a **new** AI route, follow the same pattern.
 ### Hook: `lib/use-usage-gate.ts`
 
 - Fetches `/api/usage`.
+- **`afterAiCall()`** — call after every successful AI request so the prompt counter decrements in the UI.
 - **`atLimit`** = `isOutOfCredits(eu)` only. Never set `atLimit` from `hasActiveSubscription` or `plan === 'free'` alone.
 - **`isFreeUser`** = `plan === 'free'` (for copy only, not for credit math).
 - Use `{ autoPaywall: false }` on tool pages that show the banner instead of a modal.
@@ -109,6 +117,7 @@ These are related but not interchangeable.
 ## Files to touch when extending credits
 
 ```
+lib/ai-credits.ts
 lib/usage-core.ts
 lib/usage.ts
 app/api/usage/route.ts

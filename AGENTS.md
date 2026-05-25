@@ -19,6 +19,12 @@
 - 402 PAYWALL responses on AI routes
 - Upgrade plan card styling rules (see docs)
 
+## Mobile phone preview (390px frame)
+
+- Shell: `MOBILE_FRAME_CLASS` in `lib/mobile-shell.ts` (`AppShell` mobile mode).
+- **Do not use viewport `fixed`** for nav, composers, or modals inside the app — they escape the frame on desktop phone toggle. Use in-flow layout, `sticky`, or `absolute` inside a `relative` page. Bottom nav: `<BottomNav inFrame />`.
+- Deep Read session composer: `.deep-read-composer-dock` (opaque, in-flow above in-frame nav).
+
 ## Stack
 
 Next.js app in `app/`, Supabase auth/DB, Stripe checkout (do not modify Stripe routes without explicit request).

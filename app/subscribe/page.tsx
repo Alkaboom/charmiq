@@ -49,7 +49,7 @@ export default function SubscribePage() {
   return (
     <div
       className="min-h-screen px-4 pb-16 pt-10"
-      style={{ background: '#0A0A0F', color: '#FFFFFF', fontFamily: 'Inter, system-ui, sans-serif' }}
+      style={{ background: '#0A0A0F', color: '#FFFFFF' }}
     >
       <div className="mx-auto w-full max-w-lg">
         <Link href="/dashboard" className="text-sm transition-colors hover:text-white" style={{ color: '#888888' }}>
@@ -70,7 +70,7 @@ export default function SubscribePage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#fb923c' }}>
                 3 DAY TRIAL
               </p>
-              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Try CharmIQ for $0.99</h1>
+              <h1 className="font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">Try CharmIQ for $0.99</h1>
               <p className="text-sm leading-relaxed" style={{ color: '#9a9a9a' }}>
                 One-time $0.99. Full access for 3 days. No auto-renewal.
               </p>
@@ -108,13 +108,13 @@ export default function SubscribePage() {
             </span>
             <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">Starter Pack</h2>
+                <h2 className="font-display text-lg font-semibold text-white">Starter Pack</h2>
                 <p className="mt-0.5 text-xs" style={{ color: '#fb923c' }}>
                   Weekly subscription · Cancel anytime
                 </p>
               </div>
               <div className="flex items-baseline gap-2 sm:text-right">
-                <span className="text-2xl font-extrabold text-white">$5.99</span>
+                <span className="font-display text-2xl font-semibold text-white">$5.99</span>
                 <span className="text-sm" style={{ color: '#888888' }}>
                   {' '}
                   / week
@@ -146,9 +146,9 @@ export default function SubscribePage() {
           {/* Weekly */}
           <div className="rounded-2xl border p-6" style={{ background: '#111118', borderColor: 'rgba(255,255,255,0.07)' }}>
             <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-              <h2 className="text-lg font-bold text-white">Weekly Unlimited</h2>
+              <h2 className="font-display text-lg font-semibold text-white">Weekly Unlimited</h2>
               <div className="text-left sm:text-right">
-                <span className="text-2xl font-extrabold text-white">$15.99</span>
+                <span className="font-display text-2xl font-semibold text-white">$15.99</span>
                 <span className="text-sm" style={{ color: '#888888' }}>
                   {' '}
                   / week
@@ -187,13 +187,13 @@ export default function SubscribePage() {
               </div>
               <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-white">Monthly Unlimited</h2>
+                  <h2 className="font-display text-lg font-semibold text-white">Monthly Unlimited</h2>
                   <p className="mt-1 text-xs font-medium" style={{ color: '#00FF7F' }}>
                     Save $34 vs weekly
                   </p>
                 </div>
                 <div className="text-left sm:text-right">
-                  <span className="text-2xl font-extrabold text-white">$29.99</span>
+                  <span className="font-display text-2xl font-semibold text-white">$29.99</span>
                   <span className="text-sm" style={{ color: '#888888' }}>
                     {' '}
                     / month

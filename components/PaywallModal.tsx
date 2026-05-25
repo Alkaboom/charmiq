@@ -25,7 +25,7 @@ export function PaywallModal({ open, onClose, isFreeUser, requireSubscription }:
     >
       <div className="w-full max-w-sm rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
-          <h2 id="paywall-title" className="text-lg font-semibold text-white">
+          <h2 id="paywall-title" className="font-display text-lg font-semibold text-white">
             {isFreeUser ? "You don't have a subscription" : "You're out of prompts"}
           </h2>
           <button

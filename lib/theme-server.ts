@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   STORAGE_KEY,
   cssEntriesFromTokens,
+  isLightTheme,
   resolveThemeId,
   themes,
   type ThemeId,
@@ -38,5 +39,5 @@ export function themeRootStyle(themeId: ThemeId): CSSProperties {
 
 export function themeColorMeta(themeId: ThemeId): string {
   const t = themes[themeId];
-  return t.appBackground === '#FFFFFF' ? '#FFFFFF' : '#0A0A0F';
+  return isLightTheme(t) ? t.appBackground : '#0A0A0F';
 }

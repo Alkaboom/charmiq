@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <div
       className="min-h-screen px-4 pb-20 pt-10"
-      style={{ background: '#0A0A0F', color: '#FFFFFF', fontFamily: 'Inter, system-ui, sans-serif' }}
+      style={{ background: '#0A0A0F', color: '#FFFFFF' }}
     >
       <div className="mx-auto w-full" style={{ maxWidth: 680 }}>
         <Link href="/" className="text-sm transition-colors hover:text-white" style={{ color: '#6B7280' }}>
@@ -23,7 +23,7 @@ export default function TermsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#7C3AED' }}>
             Legal
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             Terms of Service
           </h1>
           <p className="mt-2 text-sm" style={{ color: '#6B7280' }}>
@@ -237,7 +237,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-base font-semibold text-white">{title}</h2>
+      <h2 className="font-display text-base font-semibold text-white">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed" style={{ color: '#b8b8b8' }}>
         {children}
       </div>

@@ -1,7 +1,6 @@
 import './globals.css';
 
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 
 import { AppShell } from '@/components/AppShell';
@@ -12,13 +11,9 @@ import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
 import { ThemeProvider } from '@/lib/theme-context';
 import { buildThemeBootstrapScript, themes } from '@/lib/theme-shared';
+import { fontVariables } from '@/lib/fonts';
+import { isLightTheme } from '@/lib/theme-shared';
 import { resolveServerThemeId, themeColorMeta, themeRootStyle } from '@/lib/theme-server';
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://charmiqapp.online'),
@@ -59,12 +54,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const themeId = await resolveServerThemeId();
   const t = themes[themeId];
   const htmlStyle = themeRootStyle(themeId);
-  const isLight = t.appBackground === '#FFFFFF';
+  const isLight = isLightTheme(t);
 
   return (
     <html
       lang="en"
-      className={dmSans.variable}
+      className={fontVariables}
       data-theme={isLight ? 'light' : 'dark'}
       data-theme-id={themeId}
       style={htmlStyle}

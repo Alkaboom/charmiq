@@ -4,10 +4,10 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** Legacy: single primary admin from ADMIN_EMAIL */
+/** First admin email from ADMIN_EMAIL (comma-separated list supported). */
 export function getAdminEmail(): string | undefined {
-  const raw = process.env.ADMIN_EMAIL?.trim();
-  return raw ? normalizeEmail(raw) : undefined;
+  const list = parseAdminEmailsList(process.env.ADMIN_EMAIL);
+  return list[0];
 }
 
 /**
@@ -22,11 +22,12 @@ function parseAdminEmailsList(raw: string | undefined): string[] {
     .filter(Boolean);
 }
 
-/** All admin emails (ADMIN_EMAIL + ADMIN_EMAILS). */
+/** All admin emails (ADMIN_EMAIL + ADMIN_EMAILS). Each var may be comma-separated. */
 export function getAdminEmailsSet(): Set<string> {
   const set = new Set<string>();
-  const primary = getAdminEmail();
-  if (primary) set.add(primary);
+  for (const e of parseAdminEmailsList(process.env.ADMIN_EMAIL)) {
+    set.add(e);
+  }
   for (const e of parseAdminEmailsList(process.env.ADMIN_EMAILS)) {
     set.add(e);
   }

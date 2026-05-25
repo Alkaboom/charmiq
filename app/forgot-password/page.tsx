@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
-        <h1 className="text-2xl font-bold text-white">Reset password</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Reset password</h1>
         <p className="mt-2 text-sm text-subtext">We&apos;ll email you a link to choose a new password.</p>
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4">

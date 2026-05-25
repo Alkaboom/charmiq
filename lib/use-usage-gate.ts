@@ -6,7 +6,7 @@ import { useDevPreview } from '@/components/DevPreviewProvider';
 import { isOutOfCredits, type UsageCheckResult } from '@/lib/usage-core';
 
 export function useUsageGate(options?: { autoPaywall?: boolean }) {
-  const { overrideUsage } = useDevPreview();
+  const { overrideUsage, previewPlan, trackGeneration } = useDevPreview();
   const autoPaywall = options?.autoPaywall !== false;
   const [usage, setUsage] = useState<UsageCheckResult | null>(null);
   const [usageLoading, setUsageLoading] = useState(true);
@@ -34,6 +34,13 @@ export function useUsageGate(options?: { autoPaywall?: boolean }) {
     })();
   }, [refreshUsage, autoPaywall]);
 
+  /** Call after every successful AI API response so PromptCounter stays in sync. */
+  const afterAiCall = useCallback(async (): Promise<UsageCheckResult | null> => {
+    const u = await refreshUsage();
+    if (previewPlan) trackGeneration();
+    return u;
+  }, [refreshUsage, previewPlan, trackGeneration]);
+
   const eu = overrideUsage(usage);
   /** Out of credits — free tier (0 cap) or paid plan exhausted. */
   const atLimit = isOutOfCredits(eu);
@@ -49,5 +56,6 @@ export function useUsageGate(options?: { autoPaywall?: boolean }) {
     isFreeUser,
     atLimit,
     refreshUsage,
+    afterAiCall,
   };
 }

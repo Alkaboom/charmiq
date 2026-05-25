@@ -64,7 +64,7 @@ export default function AvatarsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
             AI Coaches
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">Choose your style</h1>
+          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-white">Choose your style</h1>
           <p className="mt-1 text-sm leading-relaxed text-subtext">
             Each coach texts in a different voice. Pick one you like, then use it on any profile.
           </p>
@@ -96,7 +96,7 @@ export default function AvatarsPage() {
                     {v.emoji}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-white">{a.displayName}</h2>
+                    <h2 className="font-display text-base font-semibold text-white">{a.displayName}</h2>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-subtext">
                       {a.description}
                     </p>

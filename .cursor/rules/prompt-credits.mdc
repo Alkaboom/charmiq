@@ -9,7 +9,7 @@ Read **`docs/PROMPT-CREDITS.md`** before changing billing, tool pages, usage API
 
 ## Non-negotiable rules
 
-1. **One credit = one AI API call.** Every AI route must call `checkDailyResponseUsage` before and `incrementResponseUsage` after success. Return `402` + `code: 'PAYWALL'` when `!usage.allowed`.
+1. **One credit = one AI API call.** Every AI route: `gateAiRequest` before + `consumeAiCredit` after each successful model call (`lib/ai-credits.ts`). Return `402` + `code: 'PAYWALL'` when blocked. Client: `afterAiCall()` from `useUsageGate` after every successful AI fetch.
 
 2. **UI out-of-credits = `isOutOfCredits()` only** (`lib/usage-core.ts` → `useUsageGate` → `atLimit`). Never derive `atLimit` from `hasActiveSubscription`, `plan === 'free'`, or subscription status alone.
 

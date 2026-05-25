@@ -9,10 +9,12 @@ import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzin
 import { DeepReadAnalytics } from '@/components/deep-read/DeepReadAnalytics';
 import { InterestLevelChip } from '@/components/deep-read/InterestLevelChip';
 import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
+import { PromptCounter } from '@/components/PromptCounter';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
-import { readSessionMeta } from '@/lib/deep-read-ui';
+import { readSessionMeta, formatDeepReadDisplayName } from '@/lib/deep-read-ui';
 import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
+import { MOBILE_FRAME_OVERLAY_CLASS } from '@/lib/mobile-shell';
 import { createClient } from '@/lib/supabase/client';
 import { useUsageGate } from '@/lib/use-usage-gate';
 import type { UsageCheckResult } from '@/lib/usage-core';
@@ -39,7 +41,7 @@ function DeepReadSessionContent() {
   const deepReadId = String(params.id);
   const router = useRouter();
   const supabase = createClient();
-  const { eu, usageLoading, atLimit, refreshUsage } = useUsageGate({ autoPaywall: false });
+  const { eu, usageLoading, atLimit, refreshUsage, afterAiCall } = useUsageGate({ autoPaywall: false });
 
   const showAnalytics = searchParams.get('view') === 'analytics';
   const [analyticsExiting, setAnalyticsExiting] = useState(false);
@@ -182,10 +184,8 @@ function DeepReadSessionContent() {
         ...data.record,
         analysis_json: normalizeDeepReadAnalysis(data.record.analysis_json),
       });
-      if (data.usage) {
-        setUserPlan(toDeepReadPlan(data.usage.plan, data.usage.isAdmin));
-        void refreshUsage();
-      }
+      if (data.usage) setUserPlan(toDeepReadPlan(data.usage.plan, data.usage.isAdmin));
+      void refreshUsage();
       if (typeof data.prompts_remaining === 'number') setPromptsRemaining(data.prompts_remaining);
       showInterestToast(data.analysis.interest_level, data.interest_delta);
     } catch (e) {
@@ -197,7 +197,7 @@ function DeepReadSessionContent() {
 
   if (!analysis || !record || usageLoading || recordLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-subtext">
+      <div className="flex min-h-screen items-center justify-center bg-background text-subtext">
         {usageLoading && analysis && record ? 'Loading…' : <div className="skeleton h-12 w-48 rounded-lg" />}
       </div>
     );
@@ -210,8 +210,8 @@ function DeepReadSessionContent() {
   const plan = userPlan;
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#0a0a0a]">
-      <header className="shrink-0 border-b border-white/[0.06] bg-[#0a0a0a]/95 backdrop-blur-md">
+    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
+      <header className="shrink-0 border-b border-[color:var(--surface-border)] bg-background">
         <div className="mx-auto flex h-14 max-w-lg items-center gap-2 px-4">
           <button
             type="button"
@@ -222,12 +222,13 @@ function DeepReadSessionContent() {
             ←
           </button>
           <div className="min-w-0 flex-1 text-center">
-            <p className="truncate font-semibold text-white">{customName}</p>
-            <p className="text-xs text-white/40">{platform}</p>
+            <p className="truncate font-semibold text-foreground">{formatDeepReadDisplayName(customName)}</p>
+            <p className="text-xs text-subtext">{platform}</p>
           </div>
+          <PromptCounter usage={eu} onUsageChange={() => void refreshUsage()} />
           <button
             type="button"
-            className="flex h-8 w-8 shrink-0 items-center justify-center text-white/40 hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center text-subtext hover:text-foreground"
             aria-label="Share"
             onClick={() => {
               void navigator.clipboard?.writeText(window.location.href);
@@ -264,36 +265,43 @@ function DeepReadSessionContent() {
         </div>
       </div>
 
-      <CharmChat
-        deepReadId={deepReadId}
-        customName={customName}
-        platform={platform}
-        analysisJson={analysis}
-        initialMessages={(record.charm_messages ?? []) as CharmMessage[]}
-        userPlan={plan}
-        promptsRemaining={promptsRemaining}
-        onPromptsUpdate={setPromptsRemaining}
-        onAnalysisUpdate={applyAnalysisUpdate}
-        sessionLayout
-      />
+      <div
+        className={showAnalytics ? 'pointer-events-none invisible' : 'flex min-h-0 flex-1 flex-col'}
+        aria-hidden={showAnalytics}
+      >
+        <CharmChat
+          deepReadId={deepReadId}
+          customName={customName}
+          platform={platform}
+          analysisJson={analysis}
+          initialMessages={(record.charm_messages ?? []) as CharmMessage[]}
+          userPlan={plan}
+          promptsRemaining={promptsRemaining}
+          onPromptsUpdate={setPromptsRemaining}
+          onCreditsConsumed={() => void afterAiCall()}
+          onAnalysisUpdate={applyAnalysisUpdate}
+          sessionLayout
+        />
+      </div>
 
       {/* Analytics slide-in */}
       {showAnalytics ? (
         <div
-          className={`fixed inset-0 z-[60] overflow-y-auto bg-[#0a0a0a] ${
+          data-deep-read-analytics
+          className={`deep-read-analytics-overlay ${MOBILE_FRAME_OVERLAY_CLASS} overflow-y-auto ${
             analyticsExiting ? 'deep-read-slide-out' : 'deep-read-slide-in'
           }`}
         >
-          <header
-            className="sticky top-0 z-10 border-b border-white/[0.06] bg-[#0a0a0a]/95 px-4 py-3 backdrop-blur-md"
-          >
+          <header className="deep-read-analytics-header sticky top-0 z-10 border-b border-[color:var(--surface-border)] bg-background px-4 py-3">
             <div className="mx-auto flex max-w-lg items-center gap-2">
               <button type="button" onClick={closeAnalytics} className="text-subtext hover:text-foreground">
                 ←
               </button>
               <div className="flex-1 text-center">
-                <p className="text-lg font-bold tracking-tight text-white">Deep Read Analytics</p>
-                <p className="text-xs font-semibold text-white/50">{customName}</p>
+                <p className="font-display text-lg font-semibold tracking-tight text-foreground">
+                  Deep Read Analytics
+                </p>
+                <p className="text-xs font-medium text-subtext">{formatDeepReadDisplayName(customName)}</p>
               </div>
               <span className="w-6" />
             </div>
@@ -316,7 +324,7 @@ export default function DeepReadSessionPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+        <div className="flex min-h-screen items-center justify-center bg-background">
           <div className="skeleton h-12 w-48 rounded-lg" />
         </div>
       }

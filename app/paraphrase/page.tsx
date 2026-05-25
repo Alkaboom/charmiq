@@ -104,7 +104,7 @@ export default function ParaphrasePage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">Charm Paraphrase</h1>
+              <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">Charm Paraphrase</h1>
               <p className="text-xs text-subtext">Get 3 better versions instantly</p>
             </div>
           </div>

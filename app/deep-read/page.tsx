@@ -1,26 +1,28 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DeepReadAnalyzingScreen } from '@/components/deep-read/DeepReadAnalyzingScreen';
+import { DeepReadAvatar } from '@/components/deep-read/DeepReadAvatar';
+import { InterestScorePill } from '@/components/deep-read/InterestScorePill';
 import { InterestTrendBadge } from '@/components/deep-read/InterestTrendBadge';
+import { DashboardShortcutRow } from '@/components/dashboard/DashboardShortcutRow';
 import { OutOfPromptsBanner } from '@/components/OutOfPromptsBanner';
 import { PromptCounter } from '@/components/PromptCounter';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
+import { DASHBOARD_LIST, DASHBOARD_LIST_DIVIDE, DASHBOARD_SECTION_LABEL } from '@/lib/dashboard-ui';
 import {
-  avatarGradient,
-  DEEP_READ_CARD_STYLE,
   DEEP_READ_LABEL,
   DEEP_READ_PLATFORMS,
+  formatDeepReadDisplayName,
   formatDaysAgo,
   readSessionMeta,
 } from '@/lib/deep-read-ui';
 import { normalizeInterestHistory } from '@/lib/deep-read-interest';
 import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
-import { interestScoreColorClass } from '@/lib/deep-read-tier';
+import { MOBILE_FRAME_OVERLAY_CLASS } from '@/lib/mobile-shell';
 import { createClient } from '@/lib/supabase/client';
 import { useUsageGate } from '@/lib/use-usage-gate';
 
@@ -174,6 +176,7 @@ export default function DeepReadEntryPage() {
         throw new Error(err.error ?? 'Analysis failed');
       }
 
+      void refreshUsage();
       const data = (await res.json()) as { record: { id: string } };
       previewUrls.forEach((u) => URL.revokeObjectURL(u));
       router.push(`/deep-read/${data.record.id}`);
@@ -196,95 +199,99 @@ export default function DeepReadEntryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="fixed top-0 z-50 w-full border-b border-white/[0.06] bg-[#0a0a0a]/95 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
-          <Link href="/dashboard" className="text-subtext hover:text-foreground" aria-label="Back">
-            ←
-          </Link>
-          <h1 className="flex-1 text-xl font-bold text-white">Deep Read</h1>
+    <div className="relative flex h-full min-h-0 flex-col bg-background px-4 pb-4 pt-4">
+      <div className="mx-auto w-full max-w-lg">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">Deep Read</h1>
           <PromptCounter usage={eu} />
         </div>
-      </header>
 
-      <div className="mx-auto max-w-lg px-4 pb-24 pt-[4.5rem]">
-        {atLimit ? <OutOfPromptsBanner /> : null}
+        {atLimit ? <div className="mt-4"><OutOfPromptsBanner /></div> : null}
 
-        <button
-          type="button"
-          onClick={() => {
-            if (atLimit) return;
-            setShowNewChat(true);
-          }}
-          disabled={atLimit}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <span className="text-lg leading-none">+</span>
-          {atLimit ? 'Out of prompts — Upgrade' : 'New Chat'}
-        </button>
-
-        <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-white/40">Recent</h2>
-
-        {loadingRecent ? (
-          <div className="mt-3 space-y-3">
-            {[1, 2].map((k) => (
-              <div key={k} className="skeleton h-[72px] rounded-2xl" />
-            ))}
+        <section className="mt-4">
+          <div className={`${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+            <DashboardShortcutRow
+              title={atLimit ? 'Out of prompts — Upgrade' : 'New Chat'}
+              subtitle="Analyze screenshots with Charm"
+              disabled={atLimit}
+              onClick={() => {
+                if (atLimit) return;
+                setShowNewChat(true);
+              }}
+              icon={
+                <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              }
+            />
           </div>
-        ) : recent.length === 0 ? (
-          <div
-            className="mt-3 rounded-2xl border border-dashed border-white/10 bg-[#141414] p-6 text-center"
-            style={DEEP_READ_CARD_STYLE}
-          >
-            <p className="text-sm text-white/50">No chats yet. Tap New Chat to start.</p>
-          </div>
-        ) : (
-          <div className="mt-3 space-y-2">
-            {recent.map((row) => {
-              const initial = row.custom_name.charAt(0).toUpperCase();
-              return (
+        </section>
+
+        <section className="mt-8">
+          <h2 className={DASHBOARD_SECTION_LABEL}>Recent</h2>
+
+          {loadingRecent ? (
+            <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+              {[1, 2, 3].map((k) => (
+                <div key={k} className="flex items-center gap-3 px-4 py-3.5">
+                  <div className="skeleton h-10 w-10 shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="skeleton h-3 w-24 rounded" />
+                    <div className="skeleton h-3 w-36 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : recent.length === 0 ? (
+            <div className={`mt-2 ${DASHBOARD_LIST} border-dashed p-8 text-center`}>
+              <p className="text-sm font-medium text-foreground">No Deep Reads yet</p>
+              <p className="mt-1 text-xs text-subtext">Tap New Chat to analyze a conversation.</p>
+            </div>
+          ) : (
+            <div className={`mt-2 ${DASHBOARD_LIST} ${DASHBOARD_LIST_DIVIDE}`}>
+              {recent.map((row) => (
                 <button
                   key={row.id}
                   type="button"
                   onClick={() => router.push(`/deep-read/${row.id}`)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#141414] p-3.5 text-left transition hover:border-violet/30"
-                  style={DEEP_READ_CARD_STYLE}
+                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[color:var(--input-bg)] active:opacity-90"
                 >
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                    style={{ background: avatarGradient(row.custom_name) }}
-                  >
-                    {initial}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-white">{row.custom_name}</p>
-                    <p className="text-xs text-white/40">
-                      {formatDaysAgo(row.updated_at)} · {row.platform}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <InterestTrendBadge history={row.interest_history} />
-                    <span className={`text-sm font-bold ${interestScoreColorClass(row.interest_level)}`}>
-                      {row.interest_level}%
+                  <DeepReadAvatar name={row.custom_name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {formatDeepReadDisplayName(row.custom_name)}
+                      </span>
+                      <InterestScorePill score={row.interest_level} />
                     </span>
-                    <span className="text-white/30">›</span>
-                  </div>
+                    <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-subtext">
+                      <span className="truncate">
+                        {row.platform} · {formatDaysAgo(row.updated_at)}
+                      </span>
+                      <InterestTrendBadge history={row.interest_history} />
+                    </span>
+                  </span>
+                  <svg className="h-4 w-4 shrink-0 text-subtext/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
                 </button>
-              );
-            })}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
       {showNewChat ? (
-        <div className="fixed inset-0 z-[70] flex flex-col bg-[#0a0a0a]">
-          <header className="shrink-0 border-b border-white/[0.06] px-4 py-3">
+        <div className={`${MOBILE_FRAME_OVERLAY_CLASS} z-[70]`}>
+          <header className="shrink-0 border-b border-[color:var(--surface-border)] px-4 py-3">
             <div className="mx-auto flex max-w-lg items-center gap-3">
               <button type="button" onClick={resetNewChat} className="text-subtext hover:text-foreground">
                 ←
               </button>
-              <h2 className="flex-1 text-center text-lg font-bold text-white">New Chat</h2>
-              <span className="w-6" />
+              <h2 className="font-display flex-1 text-center text-lg font-semibold tracking-tight text-foreground">
+                New Chat
+              </h2>
+              <PromptCounter usage={eu} onUsageChange={() => void refreshUsage()} />
             </div>
           </header>
 
@@ -313,8 +320,8 @@ export default function DeepReadEntryPage() {
                     onClick={() => setPlatform(p)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       platform === p
-                        ? 'bg-violet text-white'
-                        : 'border border-white/10 bg-[#1a1a1a] text-white/60 hover:border-violet/30'
+                        ? 'bg-[color:var(--theme-accent)] text-white'
+                        : 'border border-[color:var(--surface-border)] bg-[color:var(--input-bg)] text-subtext hover:border-[color:var(--theme-accent)]/30'
                     }`}
                   >
                     {p}
@@ -326,9 +333,23 @@ export default function DeepReadEntryPage() {
             <div>
               <p className={DEEP_READ_LABEL}>Upload 1 to 5 screenshots</p>
               {files.length === 0 ? (
-                <label className="mt-2 flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-white/10 bg-[#1a1a1a] px-4 py-8 text-center transition hover:border-violet/30">
-                  <span className="text-2xl">📷</span>
-                  <span className="mt-2 text-sm font-semibold text-white/70">Choose screenshots</span>
+                <label className="mt-2 flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-[color:var(--surface-border)] bg-[color:var(--input-bg)] px-4 py-8 text-center transition hover:border-[color:var(--theme-accent)]/30">
+                  <svg
+                    className="h-8 w-8 text-[color:var(--theme-accent)]"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"
+                    />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span className="mt-2 text-sm font-semibold text-foreground">Choose screenshots</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -358,7 +379,7 @@ export default function DeepReadEntryPage() {
                     </div>
                   ))}
                   {files.length < 5 ? (
-                    <label className="flex h-24 w-16 cursor-pointer items-center justify-center rounded-lg border border-dashed border-white/10 bg-[#1a1a1a] text-xl text-white/40 hover:border-violet/30">
+                    <label className="flex h-24 w-16 cursor-pointer items-center justify-center rounded-lg border border-dashed border-[color:var(--surface-border)] bg-[color:var(--input-bg)] text-xl text-subtext hover:border-[color:var(--theme-accent)]/30">
                       +
                       <input
                         type="file"
@@ -390,21 +411,21 @@ export default function DeepReadEntryPage() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Add any context Charm should know. How you met, what happened, the vibe, anything..."
                 rows={4}
-                className="mt-2 min-h-[80px] max-h-40 w-full resize-y rounded-xl border border-white/[0.08] bg-[#1a1a1a] px-3 py-3 text-sm font-medium leading-relaxed text-white/80 outline-none placeholder:text-white/30 focus:border-violet/40"
+                className="mt-2 min-h-[80px] max-h-40 w-full resize-y rounded-xl border border-[color:var(--surface-border)] bg-[color:var(--input-bg)] px-3 py-3 text-sm font-medium leading-relaxed text-foreground outline-none placeholder:text-subtext focus:border-[color:var(--theme-accent)]/40"
               />
             </div>
           </div>
 
           <div
-            className="shrink-0 border-t border-white/[0.06] bg-[#0a0a0a] px-4 pt-3"
-            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 1rem))' }}
+            className="shrink-0 border-t border-[color:var(--surface-border)] bg-background px-4 pt-3"
+            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0.75rem))' }}
           >
             <div className="mx-auto max-w-lg">
               <button
                 type="button"
                 disabled={analyzing || atLimit || files.length < 1 || !customName.trim()}
                 onClick={() => void runAnalysis()}
-                className="w-full rounded-xl bg-violet py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-[color:var(--theme-accent)] py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {atLimit ? 'Out of prompts — Upgrade' : analyzing ? 'Analyzing…' : 'Analyze with Charm'}
               </button>

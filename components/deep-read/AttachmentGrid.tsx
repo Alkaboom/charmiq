@@ -34,10 +34,10 @@ export function AttachmentGrid({ type, anxietyScore, avoidanceScore }: Props) {
         {CELLS.map((cell) => (
           <div
             key={cell.label}
-            className={`rounded-xl border p-3 text-center text-xs font-semibold ${
+            className={`rounded-xl border p-3 text-center text-xs font-semibold transition-colors ${
               type === cell.active
-                ? 'border-violet/40 bg-violet/20 text-violet'
-                : 'border-white/10 bg-white/[0.03] text-white/50'
+                ? 'border-[color:var(--theme-accent)]/40 bg-[color:var(--theme-accent)]/12 text-[color:var(--theme-accent)]'
+                : 'border-[color:var(--surface-border)] bg-[color:var(--input-bg)] text-subtext'
             }`}
           >
             {cell.label}

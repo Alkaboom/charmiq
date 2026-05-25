@@ -103,7 +103,7 @@ export function InstallAppButton() {
             style={{ background: '#111118' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-base font-bold text-white">Install CharmIQ</p>
+            <p className="font-display text-base font-semibold text-white">Install CharmIQ</p>
 
             {isIOS ? (
               <ol className="mt-3 space-y-2 text-sm" style={{ color: '#cccccc' }}>
