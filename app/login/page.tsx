@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 
 import { redirectAfterSignIn } from '@/lib/auth-client';
+import { signInWithPasswordAutoConfirm } from '@/lib/auth-signup-client';
 import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
 import { resolvePostLoginPath } from '@/lib/post-login-destination';
 import { createClient } from '@/lib/supabase/client';
@@ -13,7 +14,6 @@ export const dynamic = 'force-dynamic';
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const accountCreated = searchParams.get('created') === '1';
   const next = useMemo(() => nextFromAuthSearchParams(searchParams), [searchParams]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,7 +27,7 @@ function LoginForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: err } = await signInWithPasswordAutoConfirm(supabase, email, password);
     if (err) {
       setLoading(false);
       setError(err.message);
@@ -78,11 +78,6 @@ function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-white/5 bg-card p-8">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Welcome back</h1>
         <p className="mt-2 text-sm text-subtext">Log in to your CharmIQ account.</p>
-        {accountCreated ? (
-          <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-subtext">
-            Account created. Log in with the email and password you just set.
-          </p>
-        ) : null}
 
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <div>

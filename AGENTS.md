@@ -28,3 +28,9 @@
 ## Stack
 
 Next.js app in `app/`, Supabase auth/DB, Stripe checkout (do not modify Stripe routes without explicit request).
+
+## Auth (email signup)
+
+- Email/password signup uses `POST /api/auth/signup` (service role) to create **confirmed** users — no inbox verification step.
+- Login auto-confirms legacy unverified accounts via `POST /api/auth/confirm-email` when Supabase returns "Email not confirmed".
+- In Supabase Dashboard → Authentication → Providers → Email, turn **off** "Confirm email" so behavior matches production.

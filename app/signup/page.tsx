@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 
 import { redirectAfterSignIn } from '@/lib/auth-client';
+import { registerAndSignIn } from '@/lib/auth-signup-client';
 import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
+import { resolvePostLoginPath } from '@/lib/post-login-destination';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
 
 function SignupForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const next = useMemo(() => nextFromAuthSearchParams(searchParams), [searchParams]);
   const [email, setEmail] = useState('');
@@ -26,32 +27,29 @@ function SignupForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const origin = window.location.origin;
-    const { data, error: err } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
-    if (err) {
+
+    const result = await registerAndSignIn(supabase, email, password);
+    if (!result.ok) {
       setLoading(false);
-      setError(err.message);
+      setError(result.message);
       return;
     }
-    if (data.session) {
-      const ok = await redirectAfterSignIn(supabase, next);
-      if (!ok) {
-        setLoading(false);
-        setError('Account created but the session did not start. Try logging in.');
-      }
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setLoading(false);
+      setError('Account created but the session did not start. Try logging in.');
       return;
     }
-    setLoading(false);
-    const loginUrl = searchParams.toString()
-      ? `/login?${searchParams.toString()}&created=1`
-      : '/login?created=1';
-    router.replace(loginUrl);
+
+    const destination = await resolvePostLoginPath(supabase, user.id);
+    const ok = await redirectAfterSignIn(supabase, destination);
+    if (!ok) {
+      setLoading(false);
+      setError('Account created but the session did not start. Try logging in.');
+    }
   }
 
   async function google() {
