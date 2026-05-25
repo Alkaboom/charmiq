@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDevPreview } from '@/components/DevPreviewProvider';
-import type { UsageCheckResult } from '@/lib/usage';
+import { isOutOfCredits, type UsageCheckResult } from '@/lib/usage';
 
 export function useUsageGate(options?: { autoPaywall?: boolean }) {
   const { overrideUsage } = useDevPreview();
@@ -27,7 +27,7 @@ export function useUsageGate(options?: { autoPaywall?: boolean }) {
   useEffect(() => {
     void (async () => {
       const u = await refreshUsage();
-      if (autoPaywall && u && (!u.hasActiveSubscription || u.shouldShowPaywall)) {
+      if (autoPaywall && u && isOutOfCredits(u)) {
         setPaywall(true);
       }
       setUsageLoading(false);
@@ -35,10 +35,10 @@ export function useUsageGate(options?: { autoPaywall?: boolean }) {
   }, [refreshUsage, autoPaywall]);
 
   const eu = overrideUsage(usage);
-  const isFreeUser = Boolean(eu && !eu.hasActiveSubscription && !eu.isAdmin);
-  const atLimit = Boolean(
-    isFreeUser || (eu && !eu.unlimited && eu.allowed === false),
-  );
+  /** Out of credits — free tier (0 cap) or paid plan exhausted. */
+  const atLimit = isOutOfCredits(eu);
+  /** Unpaid included/free tier (always 0 credits). */
+  const isFreeUser = Boolean(eu && !eu.isAdmin && eu.plan === 'free');
 
   return {
     usage,

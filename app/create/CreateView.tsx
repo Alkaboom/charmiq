@@ -40,9 +40,7 @@ type CreateViewProps = {
 export default function CreateView({ existingCharacterId }: CreateViewProps) {
   const router = useRouter();
   const supabase = createClient();
-  const { eu, usageLoading, atLimit } = useUsageGate({ autoPaywall: false });
-
-  const needsSubscription = Boolean(eu && !eu.isAdmin && !eu.hasActiveSubscription);
+  const { eu, usageLoading, atLimit, refreshUsage } = useUsageGate({ autoPaywall: false });
 
   const [step, setStep] = useState<Step>(1);
   const [name, setName] = useState('');
@@ -212,7 +210,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
   );
 
   async function submitStep1() {
-    if (needsSubscription) return;
+    if (atLimit) return;
     // JS-only validation — never relies on native browser form validation
     let valid = true;
     setNameError(null);
@@ -260,12 +258,13 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
     setCharacterId(newId);
     // Persist emoji choice
     try { localStorage.setItem(charEmojiStorageKey(newId), selectedEmoji); } catch {}
+    void refreshUsage();
     setStep(2);
   }
 
   async function goTrain() {
     if (!characterId) return;
-    if (needsSubscription) return;
+    if (atLimit) return;
     if (trainingMode === 'screenshots' && files.length < MIN) {
       toast.error(`Upload at least ${MIN} screenshots.`);
       return;
@@ -293,6 +292,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
         throw new Error(formatApiErrorForToast(parsed.error));
       }
       toast.success(`${name} is ready.`);
+      void refreshUsage();
       router.push(`/chat/${characterId}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Training failed');
@@ -480,11 +480,11 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
 
           <button
             type="button"
-            disabled={needsSubscription}
+            disabled={atLimit}
             onClick={() => void submitStep1()}
             className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {needsSubscription ? 'Out of prompts — Upgrade' : 'Continue'}
+            {atLimit ? 'Out of prompts — Upgrade' : 'Continue'}
           </button>
         </div>
 
@@ -568,13 +568,13 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
           <button
             type="button"
             disabled={
-              needsSubscription ||
+              atLimit ||
               (trainingMode === 'screenshots' ? files.length < MIN : chatLog.trim().length < 100)
             }
             onClick={() => void goTrain()}
             className="mt-8 w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {needsSubscription ? 'Out of prompts — Upgrade' : 'Start Training'}
+            {atLimit ? 'Out of prompts — Upgrade' : 'Start Training'}
           </button>
         </div>
 

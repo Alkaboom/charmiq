@@ -38,13 +38,23 @@ export async function GET() {
 
   const { data: subStatusRow } = await supabase
     .from('subscriptions')
-    .select('status')
+    .select('status, plan, stripe_subscription_id')
     .eq('user_id', user.id)
     .maybeSingle();
 
+  const sub = subStatusRow as {
+    status?: string | null;
+    plan?: string | null;
+    stripe_subscription_id?: string | null;
+  } | null;
+
   const hasActiveSubscription = Boolean(
-    usage.isAdmin || isActivePaidStatus((subStatusRow as { status?: string | null } | null)?.status),
+    usage.isAdmin ||
+    isActivePaidStatus(sub?.status) ||
+    (usage.plan !== 'free' && (Boolean(sub?.stripe_subscription_id) || usage.allowed || usage.unlimited)),
   );
+
+  const creditsRemaining = usage.unlimited ? null : Math.max((usage.dailyLimit ?? 0) - usage.usedToday, 0);
 
   let characterCount = 0;
   try {
@@ -59,6 +69,7 @@ export async function GET() {
   return NextResponse.json({
     ...usage,
     hasActiveSubscription,
+    creditsRemaining,
     characterCount,
     characterLimit,
   });

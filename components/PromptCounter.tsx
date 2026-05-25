@@ -64,7 +64,8 @@ export function PromptCounter({ usage: externalUsage, onUsageChange }: Props) {
     );
   }
 
-  const remaining = (usage.dailyLimit ?? 0) - usage.usedToday;
+  const remaining =
+    usage.creditsRemaining ?? Math.max((usage.dailyLimit ?? 0) - usage.usedToday, 0);
   const total = usage.dailyLimit ?? 0;
   const percentRemaining = total > 0 ? (remaining / total) * 100 : 0;
 

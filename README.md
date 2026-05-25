@@ -1,50 +1,39 @@
-# Welcome to your Expo app 👋
+# CharmIQ
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+AI conversation coach — train on chats, pick an avatar, get polished reply options.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Development
 
 ```bash
-npm run reset-project
+npm install
+npm run dev
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Learn more
+## Critical: prompt & credit system
 
-To learn more about developing your project with Expo, look at the following resources:
+**All contributors and AI agents must follow the credit rules.**
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Document | Purpose |
+|----------|---------|
+| [`docs/PROMPT-CREDITS.md`](docs/PROMPT-CREDITS.md) | **Canonical spec** — plan caps, API routes, UI gating, do-not-break list |
+| [`AGENTS.md`](AGENTS.md) | Short agent checklist |
+| [`.cursor/rules/prompt-credits.mdc`](.cursor/rules/prompt-credits.mdc) | Cursor rule (always on) |
 
-## Join the community
+Summary:
 
-Join our community of developers creating universal apps.
+- **Free/included** users have **0 credits** → out-of-prompts banner, no AI calls.
+- **Starter / Pro / Elite** users generate while `allowed === true`; banner only when credits hit **0**.
+- Every AI API route checks credits before and increments after (`lib/usage.ts`).
+- UI uses `useUsageGate()` + `OutOfPromptsBanner` — not subscription flags — for the banner.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Do not change this system without updating `docs/PROMPT-CREDITS.md`.
+
+## Environment
+
+Copy `.env.example` to `.env.local` and fill Supabase + Stripe keys (never commit secrets).
+
+## Deploy
+
+Production: [charmiqapp.online](https://charmiqapp.online) (Vercel). Ensure env vars match live Stripe price IDs.

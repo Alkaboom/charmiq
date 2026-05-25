@@ -11,7 +11,7 @@ import {
 import { errorMessageForClient, serializeErrorForLog } from '@/lib/server-errors';
 import { pathsToImageParts } from '@/lib/images';
 import { createClient } from '@/lib/supabase/server';
-import { checkDailyResponseUsage } from '@/lib/usage';
+import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -258,6 +258,8 @@ export async function POST(request: Request) {
     }
 
     await markLogComplete(personality_notes, trainedAt);
+
+    await incrementResponseUsage(user.id, user.email);
 
     return NextResponse.json({ ok: true, personality_notes, last_message, conversation_context });
   } catch (e) {

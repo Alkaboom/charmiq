@@ -1,0 +1,24 @@
+---
+description: Prompt/credit gating rules — never break the credit system or OutOfPromptsBanner behavior
+alwaysApply: true
+---
+
+# Prompt & credit system (mandatory)
+
+Read **`docs/PROMPT-CREDITS.md`** before changing billing, tool pages, usage APIs, or AI routes.
+
+## Non-negotiable rules
+
+1. **One credit = one AI API call.** Every AI route must call `checkDailyResponseUsage` before and `incrementResponseUsage` after success. Return `402` + `code: 'PAYWALL'` when `!usage.allowed`.
+
+2. **UI out-of-credits = `isOutOfCredits()` only** (`lib/usage.ts` → `useUsageGate` → `atLimit`). Never derive `atLimit` from `hasActiveSubscription`, `plan === 'free'`, or subscription status alone.
+
+3. **Free/included tier has 0 credits** — banner and disabled buttons always. **Paid tiers with credits** — no banner, buttons enabled. **Paid tiers at 0 credits** — banner + disabled buttons.
+
+4. **Tool pages** (create, deep-read, paraphrase, etc.): use `OutOfPromptsBanner` when `atLimit`. Copy: "You've run out of responses today" / "Upgrade to keep rewriting messages." Do not reintroduce blocking paywall modals on those pages unless the user explicitly asks.
+
+5. **Do not** change Stripe routes, `.env`, or `middleware.ts` when fixing credits unless explicitly requested.
+
+6. **Upgrade plan cards**: Pro = accent/glow "Most Popular"; others = subtle border. Starter/Trial = orange accent (not green). No price/checkout changes for styling fixes.
+
+If you add a new AI endpoint, add it to the list in `docs/PROMPT-CREDITS.md` and implement check + increment.

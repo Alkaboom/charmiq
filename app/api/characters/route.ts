@@ -3,8 +3,7 @@ import { NextResponse } from 'next/server';
 import { RELATIONSHIP_TAGS } from '@/constants/tags';
 import { formatSupabaseError } from '@/lib/supabase/errors';
 import { createClient } from '@/lib/supabase/server';
-import { userHasActivePaidAccess } from '@/lib/paid-subscription';
-import { canCreateCharacter, ensureSubscriptionRow } from '@/lib/usage';
+import { checkDailyResponseUsage, canCreateCharacter, ensureSubscriptionRow, incrementResponseUsage } from '@/lib/usage';
 
 export async function POST(request: Request) {
   const supabase = createClient();
@@ -52,9 +51,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (!(await userHasActivePaidAccess(supabase, user.id, user.email ?? undefined))) {
+    const usage = await checkDailyResponseUsage(user.id, user.email);
+    if (!usage.allowed) {
       return NextResponse.json(
-        { error: 'Subscribe to create a profile.', code: 'PAYWALL' },
+        {
+          error: usage.plan === 'free' ? 'Subscribe to create a profile.' : 'No prompts remaining.',
+          code: 'PAYWALL',
+          usage,
+        },
         { status: 402 },
       );
     }
@@ -147,6 +151,8 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+
+  await incrementResponseUsage(user.id, user.email);
 
   return NextResponse.json({ id: data.id });
 }

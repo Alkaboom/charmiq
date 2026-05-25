@@ -225,7 +225,21 @@ export type UsageCheckResult = {
   characterCount?: number;
   /** null when plan has unlimited training slots */
   characterLimit?: number | null;
+  /** Prompts/credits left on the current plan window (null = unlimited). */
+  creditsRemaining?: number | null;
 };
+
+/** True when the user has no credits left (free tier always out). Admins never out. */
+export function isOutOfCredits(usage: UsageCheckResult | null | undefined): boolean {
+  if (!usage || usage.isAdmin) return false;
+  if (usage.unlimited) return false;
+  return !usage.allowed;
+}
+
+export function creditsRemainingFromUsage(usage: UsageCheckResult): number | null {
+  if (usage.unlimited) return null;
+  return Math.max((usage.dailyLimit ?? 0) - usage.usedToday, 0);
+}
 
 function logUsageCheckResult(result: UsageCheckResult): UsageCheckResult {
   console.log('Usage check result:', JSON.stringify(result));
