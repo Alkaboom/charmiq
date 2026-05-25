@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useDevPreview } from '@/components/DevPreviewProvider';
-import { isOutOfCredits, type UsageCheckResult } from '@/lib/usage';
+import { isOutOfCredits, type UsageCheckResult } from '@/lib/usage-core';
 
 export function useUsageGate(options?: { autoPaywall?: boolean }) {
   const { overrideUsage } = useDevPreview();

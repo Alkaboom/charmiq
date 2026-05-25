@@ -15,7 +15,7 @@ import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { toDeepReadPlan, type DeepReadPlan } from '@/lib/deep-read-tier';
 import { createClient } from '@/lib/supabase/client';
 import { useUsageGate } from '@/lib/use-usage-gate';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 import type { CharmMessage, DeepReadAnalysis, DeepReadRecord } from '@/types/deep-read';
 
 function showInterestToast(score: number, delta: number | null | undefined) {

@@ -18,7 +18,7 @@ import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emo
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
 import { useUsageGate } from '@/lib/use-usage-gate';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */

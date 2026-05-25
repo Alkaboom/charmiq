@@ -15,7 +15,7 @@ import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
 import { createClient } from '@/lib/supabase/client';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 
 type CharacterRow = {
   id: string;

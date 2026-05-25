@@ -30,10 +30,13 @@ Free tier always has `allowed: false` → always out of credits.
 
 | Function | File | Purpose |
 |----------|------|---------|
-| `checkDailyResponseUsage` | `lib/usage.ts` | Resolve plan + used count + `allowed` |
-| `incrementResponseUsage` | `lib/usage.ts` | +1 credit after successful AI call |
-| `isOutOfCredits` | `lib/usage.ts` | Client-safe: `!unlimited && !allowed` |
+| `isOutOfCredits` | `lib/usage-core.ts` | **Client-safe** — `!unlimited && !allowed` |
+| `UsageCheckResult` type | `lib/usage-core.ts` | Import types/helpers here in client components |
+| `checkDailyResponseUsage` | `lib/usage.ts` | **Server only** — resolve plan + used count + `allowed` |
+| `incrementResponseUsage` | `lib/usage.ts` | **Server only** — +1 credit after successful AI call |
 | `GET /api/usage` | `app/api/usage/route.ts` | Returns `allowed`, `creditsRemaining`, `hasActiveSubscription` |
+
+**Client vs server:** Client code imports `@/lib/usage-core` only. Server/API code imports `@/lib/usage`. Never import server modules from `'use client'` files.
 
 ## Routes that MUST check + increment
 
@@ -87,7 +90,8 @@ Displays `creditsRemaining / dailyLimit` from `/api/usage`. Use `creditsRemainin
 3. **Do not** skip `incrementResponseUsage` on AI routes.
 4. **Do not** skip `checkDailyResponseUsage` before AI routes.
 5. **Do not** replace banner gating with popups on Create / Deep Read / Paraphrase unless explicitly requested.
-6. **Do not** change plan caps in UI only — change `lib/usage.ts` and keep `constants/limits.ts` character slots aligned.
+6. **Do not** import `@/lib/usage` or `@/lib/auth-admin` from `'use client'` files — use `@/lib/usage-core` (avoids `server-only` build errors).
+7. **Do not** change plan caps in UI only — change `lib/usage.ts` and keep `constants/limits.ts` character slots aligned.
 
 ## Login vs credits
 
@@ -105,8 +109,8 @@ These are related but not interchangeable.
 ## Files to touch when extending credits
 
 ```
+lib/usage-core.ts
 lib/usage.ts
-lib/use-usage-gate.ts
 app/api/usage/route.ts
 components/OutOfPromptsBanner.tsx
 components/PromptCounter.tsx

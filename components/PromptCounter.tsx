@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 import { useTheme } from '@/lib/theme-context';
 
 type Props = {

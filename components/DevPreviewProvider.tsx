@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 
 import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 
 type DevPreviewCtx = {
   previewPlan: PlanTier | null;

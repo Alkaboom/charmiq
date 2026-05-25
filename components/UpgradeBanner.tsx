@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import type { PlanTier } from '@/constants/plans';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 
 function bannerCopy(plan: PlanTier): { message: string; cta: string } | null {
   switch (plan) {

@@ -10,7 +10,7 @@ import { useDevPreview } from '@/components/DevPreviewProvider';
 import type { PlanTier } from '@/constants/plans';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
-import type { UsageCheckResult } from '@/lib/usage';
+import type { UsageCheckResult } from '@/lib/usage-core';
 
 function planLabel(plan: PlanTier) {
   if (plan === 'elite') return 'Elite';
