@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { RELATIONSHIP_TAGS } from '@/constants/tags';
 import { formatSupabaseError } from '@/lib/supabase/errors';
 import { createClient } from '@/lib/supabase/server';
+import { trackAiPaywall, trackAiSuccess } from '@/lib/analytics';
 import { checkDailyResponseUsage, canCreateCharacter, ensureSubscriptionRow, incrementResponseUsage } from '@/lib/usage';
 
 export async function POST(request: Request) {
@@ -153,6 +154,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
+  trackAiSuccess(user.id, 'characters');
 
   return NextResponse.json({ id: data.id });
 }

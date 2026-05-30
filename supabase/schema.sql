@@ -169,3 +169,20 @@ alter table public.character_training_log enable row level security;
 drop policy if exists "character_training_log_own" on public.character_training_log;
 create policy "character_training_log_own" on public.character_training_log
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Product analytics (admin dashboard; inserts via service role only)
+create table if not exists public.analytics_events (
+  id uuid primary key default gen_random_uuid(),
+  event_name text not null,
+  visitor_id text,
+  user_id uuid references auth.users (id) on delete set null,
+  session_id text,
+  path text,
+  meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists analytics_events_created_idx on public.analytics_events (created_at desc);
+create index if not exists analytics_events_name_created_idx on public.analytics_events (event_name, created_at desc);
+
+alter table public.analytics_events enable row level security;

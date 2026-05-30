@@ -11,6 +11,7 @@ import {
 import { errorMessageForClient, serializeErrorForLog } from '@/lib/server-errors';
 import { pathsToImageParts } from '@/lib/images';
 import { createClient } from '@/lib/supabase/server';
+import { trackAiPaywall, trackAiSuccess } from '@/lib/analytics';
 import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
 
 export const runtime = 'nodejs';
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     // Block training (heavy AI call) when user is out of prompts
     const usage = await checkDailyResponseUsage(user.id, user.email);
     if (!usage.allowed) {
+      trackAiPaywall(user.id, 'train');
       return NextResponse.json(
         {
           error: usage.plan === 'free' 
@@ -260,6 +262,7 @@ export async function POST(request: Request) {
     await markLogComplete(personality_notes, trainedAt);
 
     await incrementResponseUsage(user.id, user.email);
+    trackAiSuccess(user.id, 'train');
 
     return NextResponse.json({ ok: true, personality_notes, last_message, conversation_context });
   } catch (e) {

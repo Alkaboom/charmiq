@@ -6,6 +6,8 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 
+import { AnalyticsPageView } from '@/components/AnalyticsPageView';
+import { ANALYTICS_EVENTS } from '@/lib/analytics-events';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
 
@@ -204,6 +206,7 @@ function UpgradeContent() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-24 pt-16">
+      <AnalyticsPageView event={ANALYTICS_EVENTS.upgradeView} />
 
       {cancelModalOpen ? (
         <div

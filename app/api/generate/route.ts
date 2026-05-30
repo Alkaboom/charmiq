@@ -5,6 +5,7 @@ import { isAdminEmail } from '@/lib/auth-admin';
 import { generateResponses } from '@/lib/ai';
 import { messageRowsToHistoryPairs } from '@/lib/conversation';
 import { createClient } from '@/lib/supabase/server';
+import { trackAiPaywall, trackAiSuccess } from '@/lib/analytics';
 import { checkDailyResponseUsage, getSubscriptionPlan, incrementResponseUsage } from '@/lib/usage';
 
 export async function POST(request: Request) {
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
 
   const usage = await checkDailyResponseUsage(user.id, user.email);
   if (!usage.allowed) {
+    trackAiPaywall(user.id, 'generate');
     return NextResponse.json(
       { error: 'Daily response limit reached', code: 'PAYWALL', usage },
       { status: 402 }
@@ -197,6 +199,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
+  trackAiSuccess(user.id, 'generate');
   const usageAfter = await checkDailyResponseUsage(user.id, user.email);
 
   await supabase

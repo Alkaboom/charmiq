@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { registerConfirmedUser } from '@/lib/auth-signup-server';
+import { findAuthUserByEmail, registerConfirmedUser } from '@/lib/auth-signup-server';
+import { recordAnalyticsEvent } from '@/lib/analytics';
 
 export async function POST(request: Request) {
   let body: { email?: string; password?: string };
@@ -24,6 +25,14 @@ export async function POST(request: Request) {
         { error: result.message, code: result.code },
         { status: result.code === 'INVALID' ? 400 : 409 },
       );
+    }
+    const authUser = await findAuthUserByEmail(email);
+    if (authUser) {
+      void recordAnalyticsEvent({
+        eventName: 'signup_complete',
+        userId: authUser.id,
+        meta: { created: result.created },
+      });
     }
     return NextResponse.json({ ok: true, created: result.created });
   } catch (e) {

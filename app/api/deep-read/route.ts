@@ -4,6 +4,7 @@ import { mapDeepReadRecord, runDeepReadAnalysis } from '@/lib/deep-read-analyze'
 import { normalizeBase64 } from '@/lib/deep-read-storage';
 import { readSessionMeta } from '@/lib/deep-read-ui';
 import { createClient } from '@/lib/supabase/server';
+import { trackAiPaywall, trackAiSuccess } from '@/lib/analytics';
 import { checkDailyResponseUsage, getSubscriptionPlan, incrementResponseUsage } from '@/lib/usage';
 import type { DeepReadAnalysis } from '@/types/deep-read';
 
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
 
   const usageBefore = await checkDailyResponseUsage(user.id, user.email);
   if (!usageBefore.allowed) {
+    trackAiPaywall(user.id, 'deep_read');
     return NextResponse.json(
       { error: 'No prompts remaining', code: 'PAYWALL', usage: usageBefore },
       { status: 402 },
@@ -146,6 +148,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
+  trackAiSuccess(user.id, 'deep_read');
 
   const corePayload: Record<string, unknown> = {
     user_id: user.id,

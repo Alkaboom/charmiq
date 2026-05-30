@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
+import { trackAiPaywall, trackAiSuccess } from '@/lib/analytics';
 import { checkDailyResponseUsage, incrementResponseUsage } from '@/lib/usage';
 
 const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -203,6 +204,7 @@ export async function POST(request: Request) {
 
     const usage = await checkDailyResponseUsage(user.id, user.email);
     if (!usage.allowed) {
+      trackAiPaywall(user.id, 'paraphrase');
       return NextResponse.json(
         { error: 'No credits remaining. Subscribe to keep generating.', code: 'PAYWALL', usage },
         { status: 402 },
@@ -249,6 +251,7 @@ export async function POST(request: Request) {
     // Track usage - properly await and log errors
     try {
       await incrementResponseUsage(user.id, user.email);
+      trackAiSuccess(user.id, 'paraphrase');
     } catch (usageErr) {
       console.error('[paraphrase] Failed to increment usage:', usageErr);
     }

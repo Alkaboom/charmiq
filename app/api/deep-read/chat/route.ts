@@ -95,7 +95,7 @@ export async function POST(request: Request) {
   const customName = body.customName?.trim() || body.profileName?.trim() || sessionMeta.custom_name;
   const platform = body.platform?.trim() || sessionMeta.platform;
 
-  const gate = await gateAiRequest(user.id, user.email);
+  const gate = await gateAiRequest(user.id, user.email, 'deep_read_chat');
   if (!gate.allowed) {
     return NextResponse.json(aiPaywallPayload(gate.usage), { status: 402 });
   }
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
       interest_delta =
         previous_score !== null ? interestDelta(previous_score, analysisJson.interest_level) : null;
       reanalyzed = true;
-      await consumeAiCredit(user.id, user.email);
+      await consumeAiCredit(user.id, user.email, 'deep_read_chat');
     } catch (e) {
       console.error('[deep-read/chat] reanalyze failed:', e);
     }
@@ -184,7 +184,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const usageAfter = await consumeAiCredit(user.id, user.email);
+  const usageAfter = await consumeAiCredit(user.id, user.email, 'deep_read_chat');
 
   const now = new Date().toISOString();
   const userMsg: CharmMessage = {

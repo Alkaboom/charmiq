@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { AnalyticsPageView } from '@/components/AnalyticsPageView';
 import { DashboardShortcutRow } from '@/components/dashboard/DashboardShortcutRow';
 import { ProfileListRow } from '@/components/dashboard/ProfileListRow';
 import { DeleteCharacterDialog } from '@/components/DeleteCharacterDialog';
@@ -16,6 +17,7 @@ import { LIMITS } from '@/constants/limits';
 import type { PlanTier } from '@/constants/plans';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
 import { createClient } from '@/lib/supabase/client';
+import { ANALYTICS_EVENTS } from '@/lib/analytics-events';
 import { DASHBOARD_LIST, DASHBOARD_LIST_DIVIDE, DASHBOARD_SECTION_LABEL } from '@/lib/dashboard-ui';
 import type { UsageCheckResult } from '@/lib/usage-core';
 
@@ -207,6 +209,7 @@ export default function DashboardView() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-10">
+      <AnalyticsPageView event={ANALYTICS_EVENTS.dashboardView} />
       <DeleteCharacterDialog
         open={deleteTarget !== null}
         name={deleteTarget?.name ?? ''}

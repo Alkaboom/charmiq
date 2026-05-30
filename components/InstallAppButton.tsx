@@ -8,6 +8,9 @@
 
 import { useEffect, useState } from 'react';
 
+import { ANALYTICS_EVENTS } from '@/lib/analytics-events';
+import { trackClientEvent } from '@/lib/analytics-client';
+
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -50,6 +53,7 @@ export function InstallAppButton() {
   }, []);
 
   async function handleClick() {
+    trackClientEvent(ANALYTICS_EVENTS.installAppClick);
     if (deferred) {
       await deferred.prompt();
       const { outcome } = await deferred.userChoice;

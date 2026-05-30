@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { AdminUserRow } from '@/app/api/admin/users/route';
+import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
+import { AdminStatCard } from '@/components/admin/AdminStatCard';
+import type { AdminAnalyticsPayload } from '@/lib/admin-analytics-types';
 
 const PLAN_OPTIONS = [
   { value: 'free', label: 'Free' },
@@ -54,7 +57,13 @@ function planBadge(plan: string): string {
   }
 }
 
+type AdminTab = 'analytics' | 'users';
+
 export default function AdminView() {
+  const [tab, setTab] = useState<AdminTab>('analytics');
+  const [analytics, setAnalytics] = useState<AdminAnalyticsPayload | null>(null);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +71,22 @@ export default function AdminView() {
   const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState<AdminUserRow | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AdminUserRow | null>(null);
+
+  const loadAnalytics = useCallback(async () => {
+    setAnalyticsLoading(true);
+    setAnalyticsError(null);
+    try {
+      const res = await fetch('/api/admin/analytics');
+      const data = (await res.json()) as AdminAnalyticsPayload & { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Failed to load analytics');
+      setAnalytics(data);
+    } catch (e) {
+      setAnalyticsError(e instanceof Error ? e.message : 'Failed to load analytics');
+      setAnalytics(null);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -78,9 +103,15 @@ export default function AdminView() {
     }
   }, []);
 
-  useEffect(() => {
+  const refreshAll = useCallback(() => {
+    void loadAnalytics();
     void load();
-  }, [load]);
+  }, [loadAnalytics, load]);
+
+  useEffect(() => {
+    void loadAnalytics();
+    void load();
+  }, [loadAnalytics, load]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -117,23 +148,65 @@ export default function AdminView() {
   return (
     <div className="min-h-screen bg-background px-4 pb-24 pt-8">
       <div className="mx-auto max-w-6xl">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-white">Admin</h1>
-            <p className="mt-1 text-sm text-subtext">Manage users, subscriptions, and refunds.</p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">Admin</h1>
+            <p className="mt-1 font-sans text-sm text-subtext">
+              Analytics, funnel, and user management — admin only.
+            </p>
           </div>
-          <Link href="/dashboard" className="text-sm text-subtext hover:text-white">← Back</Link>
+          <Link href="/settings" className="font-sans text-sm text-subtext hover:text-foreground">
+            ← Settings
+          </Link>
         </div>
 
-        {/* Stats */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-xl border border-white/10 bg-card p-1 font-sans text-xs">
+            {(['analytics', 'users'] as AdminTab[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`rounded-lg px-4 py-2 font-semibold capitalize transition ${
+                  tab === t ? 'bg-violet text-white' : 'text-subtext hover:text-foreground'
+                }`}
+              >
+                {t === 'analytics' ? 'Analytics' : 'Users'}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => refreshAll()}
+            className="rounded-xl border border-white/10 bg-card px-4 py-2.5 font-sans text-xs font-semibold text-foreground transition hover:border-violet/30"
+          >
+            Refresh all
+          </button>
+        </div>
+
+        {tab === 'analytics' ? (
+          <div className="mt-6">
+            {analyticsLoading ? (
+              <p className="font-sans text-sm text-subtext">Loading analytics…</p>
+            ) : analyticsError ? (
+              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 font-sans text-sm text-amber-200">
+                {analyticsError}
+              </div>
+            ) : analytics ? (
+              <AdminAnalyticsDashboard data={analytics} />
+            ) : null}
+          </div>
+        ) : null}
+
+        {tab === 'users' ? (
+          <>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="Total users" value={stats.total} />
-          <StatCard label="Paid" value={stats.paid} accent="text-emerald-400" />
-          <StatCard label="On trial" value={stats.trial} accent="text-amber-300" />
-          <StatCard label="Active (7d)" value={stats.active7d} accent="text-violet" />
+          <AdminStatCard label="Total users" value={stats.total} />
+          <AdminStatCard label="Paid" value={stats.paid} accent="text-emerald-400" />
+          <AdminStatCard label="On trial" value={stats.trial} accent="text-amber-300" />
+          <AdminStatCard label="Active (7d)" value={stats.active7d} accent="text-violet" />
         </div>
 
-        {/* Filters */}
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <input
             type="text"
@@ -241,6 +314,8 @@ export default function AdminView() {
             </div>
           )}
         </div>
+          </>
+        ) : null}
       </div>
 
       {/* Edit plan modal */}
@@ -288,15 +363,6 @@ export default function AdminView() {
   );
 }
 
-function StatCard({ label, value, accent }: { label: string; value: number; accent?: string }) {
-  return (
-    <div className="rounded-2xl border border-white/[0.06] bg-card px-4 py-3">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-subtext">{label}</p>
-      <p className={`font-display mt-1 text-2xl font-semibold ${accent ?? 'text-white'}`}>{value}</p>
-    </div>
-  );
-}
-
 function EditPlanModal({
   user,
   onClose,
@@ -339,7 +405,7 @@ function EditPlanModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div className="w-full max-w-md rounded-2xl border border-violet/30 bg-card p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-white">Gift a Plan</h2>
+        <h2 className="font-display text-lg font-semibold text-foreground">Gift a Plan</h2>
         <p className="mt-1 text-xs text-subtext">{user.email}</p>
 
         <div className="mt-5 space-y-4">

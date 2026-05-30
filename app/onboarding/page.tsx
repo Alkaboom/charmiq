@@ -3,6 +3,12 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
+import {
+  OnboardingAnalytics,
+  trackOnboardingCta,
+  trackOnboardingSkip,
+} from '@/components/OnboardingAnalytics';
+
 type QuestionId = 'q1' | 'q2' | 'q3' | 'q4';
 type ResultType = 'Overthinker' | 'Ghost Victim' | 'Friend Zoned' | 'The Hunter' | 'The Improver';
 
@@ -160,6 +166,12 @@ export default function OnboardingPage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#0A0A0F] text-white">
+      <OnboardingAnalytics
+        questionIndex={questionIndex}
+        showResult={showResult}
+        resultType={resultType}
+        q4Answer={answers.q4}
+      />
       <style>{`
         @keyframes checkPop {
           0% { transform: scale(0.4); opacity: 0; }
@@ -295,7 +307,11 @@ export default function OnboardingPage() {
             </section>
 
             <div className="flex justify-end pt-4">
-              <Link href="/signup" className="text-sm font-semibold text-white/45 transition hover:text-white">
+              <Link
+                href="/signup"
+                onClick={() => trackOnboardingSkip()}
+                className="text-sm font-semibold text-white/45 transition hover:text-white"
+              >
                 Skip
               </Link>
             </div>
@@ -320,6 +336,7 @@ export default function OnboardingPage() {
             <div className="mt-6">
               <Link
                 href="/signup?redirect=upgrade&plan=trial"
+                onClick={() => trackOnboardingCta('trial')}
                 className="block w-full rounded-full bg-[#7C3AED] px-6 py-4 text-center text-sm font-extrabold text-white shadow-[0_0_40px_rgba(124,58,237,0.3)] transition hover:brightness-110"
               >
                 Start My 3-Day Trial — $0.99
@@ -327,7 +344,11 @@ export default function OnboardingPage() {
               <p className="mt-3 text-center text-xs text-white/45">Then $5.99/week. Cancel anytime.</p>
             </div>
 
-            <Link href="/upgrade" className="mt-6 text-center text-sm font-semibold text-white/55 transition hover:text-white">
+            <Link
+              href="/upgrade"
+              onClick={() => trackOnboardingCta('plans')}
+              className="mt-6 text-center text-sm font-semibold text-white/55 transition hover:text-white"
+            >
               Or browse plans →
             </Link>
           </section>

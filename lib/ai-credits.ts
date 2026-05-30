@@ -1,5 +1,7 @@
 import 'server-only';
 
+import type { AiFeature } from '@/lib/analytics-events';
+import { recordAnalyticsEvent } from '@/lib/analytics';
 import {
   checkDailyResponseUsage,
   incrementResponseUsage,
@@ -19,9 +21,17 @@ export function aiPaywallPayload(usage: UsageCheckResult) {
 export async function gateAiRequest(
   userId: string,
   userEmail?: string | null,
+  feature?: AiFeature,
 ): Promise<{ allowed: true; usage: UsageCheckResult } | { allowed: false; usage: UsageCheckResult }> {
   const usage = await checkDailyResponseUsage(userId, userEmail);
   if (!usage.allowed) {
+    if (feature) {
+      void recordAnalyticsEvent({
+        eventName: 'ai_paywall',
+        userId,
+        meta: { feature },
+      });
+    }
     return { allowed: false, usage };
   }
   return { allowed: true, usage };
@@ -34,8 +44,16 @@ export async function gateAiRequest(
 export async function consumeAiCredit(
   userId: string,
   userEmail?: string | null,
+  feature?: AiFeature,
 ): Promise<UsageCheckResult> {
   await incrementResponseUsage(userId, userEmail);
+  if (feature) {
+    void recordAnalyticsEvent({
+      eventName: 'ai_success',
+      userId,
+      meta: { feature },
+    });
+  }
   return checkDailyResponseUsage(userId, userEmail);
 }
 
