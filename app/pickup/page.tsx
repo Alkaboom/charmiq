@@ -18,6 +18,30 @@ const CONTENT_TYPES: { value: ContentType; label: string; desc: string }[] = [
 
 const LINE_LABELS = ['A', 'B', 'C'] as const;
 
+/** If API returns one blob, split a/b/c client-side (pickup page only). */
+function normalizePickupLines(lines: string[]): string[] {
+  if (lines.length === 3) return lines;
+  if (lines.length !== 1) return lines;
+  const blob = lines[0].trim();
+  const inner = (blob.match(/\{([\s\S]*)\}/)?.[1] ?? blob).trim();
+  const out: string[] = [];
+  for (const label of ['a', 'b', 'c']) {
+    const match = inner.match(
+      new RegExp(`\\b${label}\\s*:\\s*([\\s\\S]*?)(?=,\\s*[bc]\\s*:|$)`, 'i'),
+    );
+    if (match) {
+      out.push(
+        match[1]
+          .trim()
+          .replace(/^["']|["']$/g, '')
+          .replace(/\}+$/g, '')
+          .trim(),
+      );
+    }
+  }
+  return out.length === 3 ? out : lines;
+}
+
 export default function PickupPage() {
   const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
@@ -94,7 +118,7 @@ export default function PickupPage() {
       }
       
       if (!res.ok) throw new Error(data.error ?? 'Failed');
-      setLines(data.lines ?? []);
+      setLines(normalizePickupLines(data.lines ?? []));
       void refreshUsage();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Something went wrong');

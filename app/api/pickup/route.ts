@@ -112,21 +112,51 @@ Just this exactly:
   return prompt;
 }
 
-/** Tries to parse { a, b, c } even when keys are not JSON-quoted. */
+function cleanOpenerValue(v: string): string {
+  return v
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\}+$/g, '')
+    .trim();
+}
+
+/** Parse {a: ..., b: ..., c: ...} even when keys/values are unquoted and contain commas. */
 function parseABCJson(raw: string): { a: string; b: string; c: string } | null {
   const cleaned = raw.replace(/```[a-z]*\n?/g, '').replace(/```/g, '').trim();
+
   try {
     const p = JSON.parse(cleaned) as { a?: string; b?: string; c?: string };
-    if (p.a && p.b && p.c) return p as { a: string; b: string; c: string };
-  } catch { /* try relaxed */ }
-  const m = cleaned.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  let inner = m[0];
-  inner = inner.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
+    if (p.a && p.b && p.c) {
+      return { a: cleanOpenerValue(p.a), b: cleanOpenerValue(p.b), c: cleanOpenerValue(p.c) };
+    }
+  } catch {
+    /* try relaxed */
+  }
+
+  const brace = cleaned.match(/\{([\s\S]*)\}/);
+  const inner = (brace?.[1] ?? cleaned).trim();
+
+  const quotedKeys = inner.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
   try {
-    const p = JSON.parse(inner) as { a?: string; b?: string; c?: string };
-    if (p.a && p.b && p.c) return p as { a: string; b: string; c: string };
-  } catch { /* */ }
+    const p = JSON.parse(`{${quotedKeys}}`) as { a?: string; b?: string; c?: string };
+    if (p.a && p.b && p.c) {
+      return { a: cleanOpenerValue(p.a), b: cleanOpenerValue(p.b), c: cleanOpenerValue(p.c) };
+    }
+  } catch {
+    /* comma inside values breaks JSON — extract by key boundaries */
+  }
+
+  const aMatch = inner.match(/\ba\s*:\s*([\s\S]*?)(?=,\s*b\s*:|$)/i);
+  const bMatch = inner.match(/\bb\s*:\s*([\s\S]*?)(?=,\s*c\s*:|$)/i);
+  const cMatch = inner.match(/\bc\s*:\s*([\s\S]*?)$/i);
+
+  if (aMatch && bMatch && cMatch) {
+    const a = cleanOpenerValue(aMatch[1]);
+    const b = cleanOpenerValue(bMatch[1]);
+    const c = cleanOpenerValue(cMatch[1]);
+    if (a && b && c) return { a, b, c };
+  }
+
   return null;
 }
 
@@ -215,18 +245,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ lines: [parsed.a, parsed.b, parsed.c] });
     }
 
-    // Fallback: parse A: B: C: labeled lines
+    // Fallback: parse A:/a: B:/b: C:/c: labeled lines (multiline or single blob)
     const lines: string[] = [];
-    for (const label of ['A', 'B', 'C']) {
-      const match = raw.match(new RegExp(`${label}:\\s*([\\s\\S]+?)(?=\\n[A-C]:|$)`));
-      if (match) lines.push(match[1].trim().replace(/\n[\s\S]*/, '').trim());
+    for (const label of ['a', 'b', 'c']) {
+      const match = raw.match(
+        new RegExp(`\\b${label}\\s*:\\s*([\\s\\S]*?)(?=,\\s*[bc]\\s*:|\\n\\s*[bc]\\s*:|$)`, 'i'),
+      );
+      if (match) lines.push(cleanOpenerValue(match[1]));
     }
     if (lines.length === 3) return NextResponse.json({ lines });
 
     // Last resort: split by newline
     const fallback = raw
       .split('\n')
-      .map((l) => l.replace(/^[ABC]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
+      .map((l) => l.replace(/^[ABCabc]:\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
       .filter(Boolean)
       .slice(0, 3);
     return NextResponse.json({ lines: fallback });
