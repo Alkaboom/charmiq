@@ -205,12 +205,12 @@ export default function PickupPage() {
                 onClick={() => setContentType(t.value)}
                 className={`flex-1 rounded-xl border py-2.5 text-center transition ${
                   contentType === t.value
-                    ? 'border-violet bg-[#1a1025]'
-                    : 'border-white/[0.08] bg-card hover:border-violet/30'
+                    ? 'border-accent bg-accent text-white shadow-glow-sm'
+                    : 'border-white/[0.08] bg-card hover:border-accent/30'
                 }`}
               >
-                <p className={`text-xs font-semibold ${contentType === t.value ? 'text-violet' : 'text-foreground'}`}>{t.label}</p>
-                <p className="mt-0.5 text-[10px] text-subtext leading-tight">{t.desc}</p>
+                <p className={`text-xs font-semibold ${contentType === t.value ? 'text-white' : 'text-foreground'}`}>{t.label}</p>
+                <p className={`mt-0.5 text-[10px] leading-tight ${contentType === t.value ? 'text-white/80' : 'text-subtext'}`}>{t.desc}</p>
               </button>
             ))}
           </div>
@@ -243,7 +243,7 @@ export default function PickupPage() {
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
-                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white/70 hover:text-white"
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white hover:brightness-110"
                   >×</button>
                 </div>
               ))}
@@ -271,7 +271,7 @@ export default function PickupPage() {
           type="button"
           onClick={() => void generate(0)}
           disabled={loading || images.length === 0 || atLimit}
-          className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
+          className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-white transition disabled:opacity-50 hover:shadow-glow"
         >
           {atLimit ? 'Out of prompts — Upgrade' : loading ? 'Generating…' : 'Generate Lines ✨'}
         </button>

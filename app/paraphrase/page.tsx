@@ -142,14 +142,14 @@ export default function ParaphrasePage() {
                   onClick={() => setAvatarId(a.id)}
                   className={`rounded-xl border p-2.5 text-left transition ${
                     avatarId === a.id
-                      ? 'border-violet bg-[#1a1025] shadow-glow-violet-sm'
-                      : 'border-white/[0.08] bg-card hover:border-violet/30'
+                      ? 'border-accent bg-accent text-white shadow-glow-sm'
+                      : 'border-white/[0.08] bg-card hover:border-accent/30'
                   }`}
                 >
-                  <p className={`text-xs font-semibold ${avatarId === a.id ? 'text-violet' : 'text-foreground'}`}>
+                  <p className={`text-xs font-semibold ${avatarId === a.id ? 'text-white' : 'text-foreground'}`}>
                     {a.label}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-subtext">{a.desc}</p>
+                  <p className={`mt-0.5 text-[11px] leading-snug ${avatarId === a.id ? 'text-white/80' : 'text-subtext'}`}>{a.desc}</p>
                 </button>
               ))}
             </div>
@@ -193,7 +193,7 @@ export default function ParaphrasePage() {
           <button
             type="submit"
             disabled={loading || !text.trim() || atLimit}
-            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-black transition disabled:opacity-50 hover:shadow-glow"
+            className="w-full rounded-xl bg-accent py-3.5 text-sm font-bold text-white transition disabled:opacity-50 hover:shadow-glow"
           >
             {atLimit ? 'Out of prompts — Upgrade' : loading ? 'Rewriting…' : 'Rewrite Message ✨'}
           </button>
