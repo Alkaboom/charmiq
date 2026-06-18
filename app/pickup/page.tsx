@@ -6,9 +6,13 @@ import { toast } from 'sonner';
 
 import { PaywallModal } from '@/components/PaywallModal';
 import { PromptCounter } from '@/components/PromptCounter';
+import { ResponseCard } from '@/components/ResponseCard';
 import { useUsageGate } from '@/lib/use-usage-gate';
 
 type ContentType = 'photo' | 'bio' | 'story';
+type OpenerKey = 'option_a' | 'option_b' | 'option_c';
+
+const OPENER_KEYS: OpenerKey[] = ['option_a', 'option_b', 'option_c'];
 
 const CONTENT_TYPES: { value: ContentType; label: string; desc: string }[] = [
   { value: 'photo', label: 'Photo', desc: 'Her photo or appearance' },
@@ -46,6 +50,7 @@ export default function PickupPage() {
   const { eu, usageLoading, paywall, setPaywall, isFreeUser, atLimit, refreshUsage } = useUsageGate();
   const [images, setImages] = useState<{ file: File; preview: string }[]>([]);
   const [lines, setLines] = useState<string[]>([]);
+  const [lineOverrides, setLineOverrides] = useState<Partial<Record<OpenerKey, string>>>({});
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [detailOverride, setDetailOverride] = useState('');
@@ -83,6 +88,7 @@ export default function PickupPage() {
     if (atLimit) { setPaywall(true); return; }
     setLoading(true);
     setLines([]);
+    setLineOverrides({});
     try {
       const encoded = await Promise.all(
         images.map(async ({ file }) => ({
@@ -133,8 +139,16 @@ export default function PickupPage() {
     void generate(next);
   }
 
+  function openerText(idx: number): string {
+    const key = OPENER_KEYS[idx];
+    if (!key) return lines[idx] ?? '';
+    return lineOverrides[key] ?? lines[idx] ?? '';
+  }
+
   async function copy(idx: number) {
-    await navigator.clipboard.writeText(lines[idx]);
+    const text = openerText(idx);
+    if (!text) return;
+    await navigator.clipboard.writeText(text);
     setCopied(idx);
     setTimeout(() => setCopied(null), 2000);
   }
@@ -266,19 +280,27 @@ export default function PickupPage() {
         {lines.length > 0 && (
           <div className="space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtext">Your openers</h2>
-            {lines.map((line, i) => (
-              <div key={i} className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-card p-4 shadow-card">
-                <span className="mt-0.5 shrink-0 text-sm font-bold text-violet">{LINE_LABELS[i]}</span>
-                <p className="flex-1 text-sm leading-relaxed text-foreground">{line}</p>
-                <button
-                  type="button"
-                  onClick={() => void copy(i)}
-                  className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-violet/40 hover:text-violet"
-                >
-                  {copied === i ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
-            ))}
+            {lines.map((line, i) => {
+              const key = OPENER_KEYS[i]!;
+              const displayText = lineOverrides[key] ?? line;
+              return (
+                <div key={key} className="relative">
+                  <ResponseCard
+                    label={`Option ${LINE_LABELS[i]}`}
+                    text={displayText}
+                    selected={copied === i}
+                    onSelect={() => void copy(i)}
+                    secretAdminEdit={eu?.isAdmin === true}
+                    onAdminBodyChange={(next) =>
+                      setLineOverrides((o) => ({ ...o, [key]: next }))
+                    }
+                  />
+                  {eu?.isAdmin !== true && copied === i ? (
+                    <p className="mt-1 text-right text-[10px] font-medium text-violet">Copied!</p>
+                  ) : null}
+                </div>
+              );
+            })}
 
             <button
               type="button"
