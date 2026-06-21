@@ -113,6 +113,12 @@ export async function buildAdminAnalytics(): Promise<AdminAnalyticsPayload> {
     console.error('[admin/analytics] analytics_events:', eventsRes.error.message);
   }
 
+  const setupWarning = eventsRes.error?.message.includes('analytics_events')
+    ? 'Analytics table missing. Run supabase/migrations/20260527_analytics_events.sql in Supabase SQL Editor, then refresh.'
+    : eventsRes.error
+      ? `Analytics unavailable: ${eventsRes.error.message}`
+      : undefined;
+
   const events = (eventsRes.error ? [] : (eventsRes.data ?? [])) as EventRow[];
   const usageRows = (usageRes.data ?? []) as { user_id: string; date: string; count: number | null }[];
   const subs = (subsRes.data ?? []) as {
@@ -248,6 +254,7 @@ export async function buildAdminAnalytics(): Promise<AdminAnalyticsPayload> {
 
   return {
     generatedAt: new Date().toISOString(),
+    setupWarning,
     overview: {
       onboardingVisitors7d: distinctActors(onboardingViews7),
       onboardingVisitors30d: distinctActors(onboardingViews30),

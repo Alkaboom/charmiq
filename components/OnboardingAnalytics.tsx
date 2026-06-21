@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events';
 import { trackClientEvent } from '@/lib/analytics-client';
@@ -13,14 +13,6 @@ type Props = {
 };
 
 export function OnboardingAnalytics({ questionIndex, showResult, resultType, q4Answer }: Props) {
-  const viewed = useRef(false);
-
-  useEffect(() => {
-    if (viewed.current) return;
-    viewed.current = true;
-    trackClientEvent(ANALYTICS_EVENTS.onboardingView);
-  }, []);
-
   useEffect(() => {
     if (showResult && resultType) {
       trackClientEvent(ANALYTICS_EVENTS.onboardingComplete, {

@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { ANALYTICS_VISITOR_COOKIE, createAnalyticsVisitorId } from '@/lib/analytics-visitor';
+
 /**
  * These routes need a session. `/upgrade` is excluded so visitors can read pricing
  * and CTA (checkout still requires login in the client).
@@ -70,6 +72,17 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
+  const existingVisitorId = request.cookies.get(ANALYTICS_VISITOR_COOKIE)?.value;
+  const visitorId = existingVisitorId ?? createAnalyticsVisitorId();
+  if (!existingVisitorId) {
+    supabaseResponse.cookies.set(ANALYTICS_VISITOR_COOKIE, visitorId, {
+      maxAge: 60 * 60 * 24 * 365,
+      path: '/',
+      sameSite: 'lax',
+    });
+  }
+  request.cookies.set(ANALYTICS_VISITOR_COOKIE, visitorId);
+
   if (path.startsWith('/api')) {
     return supabaseResponse;
   }
@@ -92,12 +105,6 @@ export async function middleware(request: NextRequest) {
     path === '/onboarding' ||
     path.startsWith('/onboarding/')
   ) {
-    if (user) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/dashboard';
-      url.search = '';
-      return NextResponse.redirect(url);
-    }
     return supabaseResponse;
   }
 

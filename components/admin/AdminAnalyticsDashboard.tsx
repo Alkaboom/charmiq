@@ -20,6 +20,11 @@ export function AdminAnalyticsDashboard({ data }: Props) {
 
   return (
     <div className="space-y-8">
+      {data.setupWarning ? (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 font-sans text-sm text-amber-200">
+          {data.setupWarning}
+        </div>
+      ) : null}
       <p className="font-sans text-xs text-subtext">
         Updated {new Date(data.generatedAt).toLocaleString()} · Click a metric, then 7 or 30 days to explore trends
       </p>

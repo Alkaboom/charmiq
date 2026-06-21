@@ -12,8 +12,8 @@ export type RecordAnalyticsInput = {
   meta?: Record<string, unknown>;
 };
 
-/** Fire-and-forget analytics insert (service role). */
-export async function recordAnalyticsEvent(input: RecordAnalyticsInput): Promise<void> {
+/** Fire-and-forget analytics insert (service role). Returns false when the row was not saved. */
+export async function recordAnalyticsEvent(input: RecordAnalyticsInput): Promise<boolean> {
   try {
     const admin = createAdminClient();
     const { error } = await admin.from('analytics_events').insert({
@@ -26,9 +26,12 @@ export async function recordAnalyticsEvent(input: RecordAnalyticsInput): Promise
     });
     if (error) {
       console.error('[analytics] insert failed:', error.message);
+      return false;
     }
+    return true;
   } catch (e) {
     console.error('[analytics] insert error:', e);
+    return false;
   }
 }
 

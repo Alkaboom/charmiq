@@ -7,6 +7,8 @@ export type FunnelStep = {
 
 export type AdminAnalyticsPayload = {
   generatedAt: string;
+  /** Set when analytics_events table is missing or unreadable. */
+  setupWarning?: string;
   overview: {
     onboardingVisitors7d: number;
     onboardingVisitors30d: number;

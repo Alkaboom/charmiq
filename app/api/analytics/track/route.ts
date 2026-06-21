@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   for (const ev of batch) {
     const name = String(ev.eventName ?? '').slice(0, 64);
     if (!ALLOWED.has(name)) continue;
-    await recordAnalyticsEvent({
+    const saved = await recordAnalyticsEvent({
       eventName: name,
       visitorId,
       userId: user?.id ?? null,
@@ -62,6 +62,16 @@ export async function POST(request: Request) {
       path,
       meta: ev.meta ?? {},
     });
+    if (!saved) {
+      return NextResponse.json(
+        {
+          error:
+            'Analytics storage unavailable. Run supabase/migrations/20260527_analytics_events.sql in Supabase SQL Editor.',
+          code: 'ANALYTICS_SETUP',
+        },
+        { status: 503 },
+      );
+    }
   }
 
   return NextResponse.json({ ok: true });
