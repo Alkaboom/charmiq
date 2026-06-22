@@ -1,5 +1,12 @@
 import 'server-only';
 
+import {
+  ONBOARDING_AGE_LABELS,
+  ONBOARDING_QUESTION_LABELS,
+  ONBOARDING_SOURCE_LABELS,
+  type OnboardingCrossTabRow,
+  type OnboardingQuestionBreakdown,
+} from '@/lib/onboarding-survey';
 import { AI_FEATURE_LABELS, type AiFeature } from '@/lib/analytics-events';
 import type { AdminAnalyticsPayload, FunnelStep } from '@/lib/admin-analytics-types';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -226,14 +233,39 @@ export async function buildAdminAnalytics(): Promise<AdminAnalyticsPayload> {
 
   const featureUsage7d = featureCounts(filterSince(events.filter((e) => e.event_name === 'ai_success'), since7));
 
-  const attribution7d = attributionCounts(
-    filterSince(onboardingViews, since7),
-    filterSince(completedQuiz, since7),
-  );
-
   const onboardingCta7d = ctaCounts(filterSince(events.filter((e) => e.event_name === 'onboarding_cta'), since7));
 
   const quizResults = quizResultCounts(completedQuiz);
+
+  const answerEvents7 = filterSince(events.filter((e) => e.event_name === 'onboarding_answer'), since7);
+  const answerEvents30 = filterSince(events.filter((e) => e.event_name === 'onboarding_answer'), since30);
+  const completedQuiz7 = filterSince(completedQuiz, since7);
+
+  const onboardingQuestions7d = questionBreakdown(answerEvents7);
+  const age7d = ageBreakdown(
+    completedQuiz7.length ? completedQuiz7 : answerEvents7.filter((e) => (e.meta as { question?: string })?.question === 'q4'),
+  );
+  const source7d = sourceBreakdown(
+    completedQuiz7.length ? completedQuiz7 : answerEvents7.filter((e) => (e.meta as { question?: string })?.question === 'q5'),
+  );
+  const age30d = ageBreakdown(
+    filterSince(completedQuiz, since30).length
+      ? filterSince(completedQuiz, since30)
+      : answerEvents30.filter((e) => (e.meta as { question?: string })?.question === 'q4'),
+  );
+  const source30d = sourceBreakdown(
+    filterSince(completedQuiz, since30).length
+      ? filterSince(completedQuiz, since30)
+      : answerEvents30.filter((e) => (e.meta as { question?: string })?.question === 'q5'),
+  );
+  const crossTab7d = crossTabAgeSource(completedQuiz7);
+  const hourlyOnboarding7d = hourlyBuckets(onboardingViews7);
+  const hourlyOnboarding30d = hourlyBuckets(onboardingViews30);
+  const signupUsers7 = usersPages.filter((u) => new Date(u.created_at).getTime() >= since7.getTime());
+  const signupUsers30 = usersPages.filter((u) => new Date(u.created_at).getTime() >= since30.getTime());
+  const hourlySignups7d = hourlyBucketsFromTimestamps(signupUsers7.map((u) => u.created_at));
+  const hourlySignups30d = hourlyBucketsFromTimestamps(signupUsers30.map((u) => u.created_at));
+  const device7d = deviceBreakdown(onboardingViews7);
 
   const chars = (charsRes.data ?? []) as { user_id: string; is_trained: boolean }[];
   const deepReads = (deepReadsRes.data ?? []) as { user_id: string }[];
@@ -286,8 +318,21 @@ export async function buildAdminAnalytics(): Promise<AdminAnalyticsPayload> {
       installClicks: installClickByDay,
     },
     featureUsage7d,
-    marketing: { attribution7d, onboardingCta7d },
+    marketing: { attribution7d: source7d, onboardingCta7d },
     quizResults,
+    onboarding: {
+      questions7d: onboardingQuestions7d,
+      age7d,
+      source7d,
+      age30d,
+      source30d,
+      crossTab7d,
+      hourlyOnboarding7d,
+      hourlyOnboarding30d,
+      hourlySignups7d,
+      hourlySignups30d,
+      device7d,
+    },
     productDepth: {
       totalCharacters: chars.length,
       trainedCharacters: chars.filter((c) => c.is_trained).length,
@@ -401,20 +446,123 @@ function featureCounts(rows: EventRow[]): { feature: string; label: string; coun
     }));
 }
 
-function attributionCounts(views: EventRow[], completes: EventRow[]): { label: string; count: number }[] {
+function questionBreakdown(rows: EventRow[]): OnboardingQuestionBreakdown[] {
+  const byQuestion = new Map<string, Map<string, { id: string; label: string; count: number }>>();
+
+  for (const r of rows) {
+    const question = String((r.meta as { question?: string })?.question ?? '');
+    if (!question) continue;
+    const answer = String((r.meta as { answer?: string })?.answer ?? 'unknown');
+    const answerLabel = String(
+      (r.meta as { answerLabel?: string })?.answerLabel ?? answerLabelFor(question, answer),
+    );
+    if (!byQuestion.has(question)) byQuestion.set(question, new Map());
+    const opts = byQuestion.get(question)!;
+    const key = answer;
+    const prev = opts.get(key);
+    if (prev) prev.count += 1;
+    else opts.set(key, { id: answer, label: answerLabel, count: 1 });
+  }
+
+  const order = ['q1', 'q2', 'q3', 'q4', 'q5'];
+  return order
+    .filter((id) => byQuestion.has(id))
+    .map((id) => ({
+      id,
+      title: ONBOARDING_QUESTION_LABELS[id] ?? id,
+      options: [...(byQuestion.get(id)?.values() ?? [])].sort((a, b) => b.count - a.count),
+    }));
+}
+
+function answerLabelFor(question: string, answer: string): string {
+  if (question === 'q4') return ONBOARDING_AGE_LABELS[answer] ?? answer;
+  if (question === 'q5') return ONBOARDING_SOURCE_LABELS[answer] ?? answer;
+  return answer;
+}
+
+function ageBreakdown(rows: EventRow[]): { label: string; count: number }[] {
   const map = new Map<string, number>();
-  const add = (rows: EventRow[]) => {
-    for (const r of rows) {
-      const q4 = (r.meta as { q4?: string })?.q4;
-      const utm = (r.meta as { utm_source?: string })?.utm_source;
-      const label = q4 ? `Quiz: ${q4}` : utm ? `UTM: ${utm}` : 'Direct / unknown';
-      map.set(label, (map.get(label) ?? 0) + 1);
-    }
-  };
-  add(views);
+  for (const r of rows) {
+    const meta = r.meta as { q4_age?: string; answer?: string; question?: string };
+    const code = meta.q4_age ?? (meta.question === 'q4' ? meta.answer : undefined);
+    if (!code) continue;
+    const label = ONBOARDING_AGE_LABELS[code] ?? code;
+    map.set(label, (map.get(label) ?? 0) + 1);
+  }
+  return sortCountRows(map, Object.values(ONBOARDING_AGE_LABELS));
+}
+
+function sourceBreakdown(rows: EventRow[]): { label: string; count: number }[] {
+  const map = new Map<string, number>();
+  for (const r of rows) {
+    const meta = r.meta as { q5_source?: string; q4?: string; answer?: string; question?: string };
+    const code =
+      meta.q5_source ??
+      (meta.question === 'q5' ? meta.answer : undefined) ??
+      (meta.q4 && !meta.q5_source ? meta.q4 : undefined);
+    if (!code) continue;
+    const label = ONBOARDING_SOURCE_LABELS[code] ?? (meta.q4 ? `Legacy: ${meta.q4}` : code);
+    if (label.startsWith('Legacy:')) continue;
+    map.set(label, (map.get(label) ?? 0) + 1);
+  }
+  return sortCountRows(map, Object.values(ONBOARDING_SOURCE_LABELS));
+}
+
+function sortCountRows(map: Map<string, number>, preferredOrder: string[]): { label: string; count: number }[] {
+  const rows = [...map.entries()].map(([label, count]) => ({ label, count }));
+  rows.sort((a, b) => {
+    const ai = preferredOrder.indexOf(a.label);
+    const bi = preferredOrder.indexOf(b.label);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return b.count - a.count;
+  });
+  return rows;
+}
+
+function crossTabAgeSource(rows: EventRow[]): OnboardingCrossTabRow[] {
+  const map = new Map<string, number>();
+  for (const r of rows) {
+    const meta = r.meta as { q4_age?: string; q5_source?: string; q4?: string; q5?: string };
+    const ageCode = meta.q4_age ?? meta.q4;
+    const sourceCode = meta.q5_source ?? meta.q5;
+    if (!ageCode || !sourceCode) continue;
+    const age = ONBOARDING_AGE_LABELS[ageCode] ?? ageCode;
+    const source = ONBOARDING_SOURCE_LABELS[sourceCode] ?? sourceCode;
+    const key = `${age}|||${source}`;
+    map.set(key, (map.get(key) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([key, count]) => {
+      const [age, source] = key.split('|||');
+      return { age: age!, source: source!, count };
+    })
+    .sort((a, b) => b.count - a.count);
+}
+
+function hourlyBuckets(rows: EventRow[]): number[] {
+  return hourlyBucketsFromTimestamps(rows.map((r) => r.created_at));
+}
+
+function hourlyBucketsFromTimestamps(timestamps: string[]): number[] {
+  const buckets = Array.from({ length: 24 }, () => 0);
+  for (const ts of timestamps) {
+    const h = new Date(ts).getUTCHours();
+    buckets[h]! += 1;
+  }
+  return buckets;
+}
+
+function deviceBreakdown(rows: EventRow[]): { label: string; count: number }[] {
+  const map = new Map<string, number>();
+  for (const r of rows) {
+    const device = String((r.meta as { device?: string })?.device ?? 'unknown');
+    const label = device === 'desktop' ? 'Desktop / laptop' : device === 'mobile' ? 'Mobile' : device === 'tablet' ? 'Tablet' : device;
+    map.set(label, (map.get(label) ?? 0) + 1);
+  }
   return [...map.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
     .map(([label, count]) => ({ label, count }));
 }
 

@@ -60,7 +60,7 @@ function WelcomeInner() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push('/signup?next=/subscribe');
+        router.push('/signup?redirect=upgrade&plan=trial');
         return;
       }
       const res = await fetch('/api/stripe/checkout', {

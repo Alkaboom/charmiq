@@ -1,10 +1,10 @@
 # Regenerates every PWA asset at the exact pixel dimensions declared in the manifest.
-# Source: app/icon.png (CharmIQ logo). Output: public/icons/* and public/screenshots/*.
+# Source: assets/images/charmiq-logo.png (CharmIQ logo). Output: public/icons/* and public/screenshots/*.
 
 Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $root "app\icon.png"
+$source = Join-Path $root "assets\images\charmiq-logo.png"
 $bg = [System.Drawing.Color]::FromArgb(10, 10, 15)  # #0A0A0F — matches theme
 $green = [System.Drawing.Color]::FromArgb(0, 255, 127)
 

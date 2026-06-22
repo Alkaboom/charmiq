@@ -1,3 +1,8 @@
+import type {
+  OnboardingCrossTabRow,
+  OnboardingQuestionBreakdown,
+} from '@/lib/onboarding-survey';
+
 export type FunnelStep = {
   id: string;
   label: string;
@@ -47,6 +52,22 @@ export type AdminAnalyticsPayload = {
     onboardingCta7d: { label: string; count: number }[];
   };
   quizResults: { result: string; count: number }[];
+  onboarding: {
+    /** Per-question answer counts from onboarding_answer events (7d). */
+    questions7d: OnboardingQuestionBreakdown[];
+    age7d: { label: string; count: number }[];
+    source7d: { label: string; count: number }[];
+    age30d: { label: string; count: number }[];
+    source30d: { label: string; count: number }[];
+    /** Age × source from completed quizzes (7d). */
+    crossTab7d: OnboardingCrossTabRow[];
+    /** Onboarding visits by hour of day (0–23), aggregated over range. */
+    hourlyOnboarding7d: number[];
+    hourlyOnboarding30d: number[];
+    hourlySignups7d: number[];
+    hourlySignups30d: number[];
+    device7d: { label: string; count: number }[];
+  };
   productDepth: {
     totalCharacters: number;
     trainedCharacters: number;

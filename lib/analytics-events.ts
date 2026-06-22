@@ -3,6 +3,7 @@
 export const ANALYTICS_EVENTS = {
   onboardingView: 'onboarding_view',
   onboardingStep: 'onboarding_step',
+  onboardingAnswer: 'onboarding_answer',
   onboardingComplete: 'onboarding_complete',
   onboardingSkip: 'onboarding_skip',
   onboardingCta: 'onboarding_cta',

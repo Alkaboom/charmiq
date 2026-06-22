@@ -9,28 +9,41 @@ type Props = {
   questionIndex: number;
   showResult: boolean;
   resultType?: string;
-  q4Answer?: string;
+  answers: Partial<Record<'q1' | 'q2' | 'q3' | 'q4' | 'q5', string>>;
 };
 
-export function OnboardingAnalytics({ questionIndex, showResult, resultType, q4Answer }: Props) {
+export function OnboardingAnalytics({ questionIndex, showResult, resultType, answers }: Props) {
   useEffect(() => {
     if (showResult && resultType) {
       trackClientEvent(ANALYTICS_EVENTS.onboardingComplete, {
         resultType,
-        q4: q4Answer,
+        q1: answers.q1,
+        q2: answers.q2,
+        q3: answers.q3,
+        q4_age: answers.q4,
+        q5_source: answers.q5,
+        q4: answers.q5,
       });
     }
-  }, [showResult, resultType, q4Answer]);
+  }, [showResult, resultType, answers]);
 
   useEffect(() => {
     if (showResult) return;
-    const step = ['q1', 'q2', 'q3', 'q4'][questionIndex];
+    const step = ['q1', 'q2', 'q3', 'q4', 'q5'][questionIndex];
     if (step) {
       trackClientEvent(ANALYTICS_EVENTS.onboardingStep, { step });
     }
   }, [questionIndex, showResult]);
 
   return null;
+}
+
+export function trackOnboardingAnswer(
+  question: string,
+  answer: string,
+  answerLabel: string,
+): void {
+  trackClientEvent(ANALYTICS_EVENTS.onboardingAnswer, { question, answer, answerLabel });
 }
 
 export function trackOnboardingSkip(): void {

@@ -5,15 +5,16 @@ import { useMemo, useState } from 'react';
 
 import {
   OnboardingAnalytics,
+  trackOnboardingAnswer,
   trackOnboardingCta,
   trackOnboardingSkip,
 } from '@/components/OnboardingAnalytics';
 
-type QuestionId = 'q1' | 'q2' | 'q3' | 'q4';
+type QuestionId = 'q1' | 'q2' | 'q3' | 'q4' | 'q5';
 type ResultType = 'Overthinker' | 'Ghost Victim' | 'Friend Zoned' | 'The Hunter' | 'The Improver';
 
 type Option = {
-  id: 'A' | 'B' | 'C' | 'D';
+  id: 'A' | 'B' | 'C' | 'D' | 'E';
   label: string;
 };
 
@@ -66,14 +67,27 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 'q4',
+    emoji: '🎂',
+    title: 'Which age best represents you?',
+    subtitle: 'Helps us tailor the coaching vibe.',
+    options: [
+      { id: 'A', label: '18–22' },
+      { id: 'B', label: '22–26' },
+      { id: 'C', label: '26–28' },
+      { id: 'D', label: '28–32' },
+      { id: 'E', label: '32+' },
+    ],
+  },
+  {
+    id: 'q5',
     emoji: '📣',
     title: 'How did you find CharmIQ?',
     subtitle: 'Just curious.',
     options: [
-      { id: 'A', label: 'TikTok or Instagram 📱' },
-      { id: 'B', label: 'A friend told me 👥' },
-      { id: 'C', label: 'YouTube 🎥' },
-      { id: 'D', label: 'Just found it 🔍' },
+      { id: 'A', label: 'Instagram' },
+      { id: 'B', label: 'TikTok' },
+      { id: 'C', label: 'YouTube' },
+      { id: 'D', label: 'Other' },
     ],
   },
 ];
@@ -138,6 +152,9 @@ export default function OnboardingPage() {
   function continueQuiz() {
     if (!selected || isMoving) return;
 
+    const selectedOption = question.options.find((o) => o.id === selected);
+    trackOnboardingAnswer(question.id, selected, selectedOption?.label ?? selected);
+
     if (questionIndex === QUESTIONS.length - 1) {
       const finalAnswers = { ...answers, [question.id]: selected };
       const finalResult = getResultType(finalAnswers);
@@ -170,7 +187,7 @@ export default function OnboardingPage() {
         questionIndex={questionIndex}
         showResult={showResult}
         resultType={resultType}
-        q4Answer={answers.q4}
+        answers={answers}
       />
       <style>{`
         @keyframes checkPop {

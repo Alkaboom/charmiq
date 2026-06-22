@@ -12,10 +12,14 @@ export default async function OnboardingLayout({ children }: { children: React.R
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (user) {
+    return children;
+  }
+
   await recordAnalyticsEvent({
     eventName: 'onboarding_view',
     visitorId,
-    userId: user?.id ?? null,
+    userId: null,
     path: '/onboarding',
   });
 

@@ -10,7 +10,7 @@
  * through to the network; only static assets get opportunistic caching.
  */
 
-const VERSION = 'charmiq-sw-v3';
+const VERSION = 'charmiq-sw-v4';
 const STATIC_CACHE = `static-${VERSION}`;
 
 /** Never cache-first: always fetch fresh JS/CSS so UI fixes reach users. */
@@ -32,6 +32,7 @@ self.addEventListener('install', (event) => {
           '/manifest.webmanifest',
           '/icons/icon-192.png',
           '/icons/icon-512.png',
+          '/icons/icon-maskable-512.png',
         ])
         .catch(() => undefined),
     ),

@@ -7,26 +7,23 @@ import { useEffect } from 'react';
  * native "Install app" prompt (the `beforeinstallprompt` event). Without this,
  * users have to use the browser menu manually.
  */
+function shouldRegisterServiceWorker(): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  const host = window.location.hostname;
+  return host === 'charmiqapp.online' || host === 'www.charmiqapp.online';
+}
+
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (process.env.NODE_ENV === 'development') return;
+    if (!shouldRegisterServiceWorker()) return;
     if (!('serviceWorker' in navigator)) return;
 
-    /* Wait until after initial paint so we never compete with hydration. */
-    const register = () => {
-      navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
-        .catch((err) => {
-          console.warn('[sw] registration failed:', err);
-        });
-    };
-
-    if (document.readyState === 'complete') {
-      register();
-    } else {
-      window.addEventListener('load', register, { once: true });
-    }
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
+      .catch((err) => {
+        console.warn('[sw] registration failed:', err);
+      });
   }, []);
 
   return null;

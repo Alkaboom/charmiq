@@ -18,7 +18,6 @@ const AUTH_PATH_PREFIXES = [
   '/deep-read',
   '/pickup',
   '/welcome',
-  '/subscribe',
   '/tools',
   '/profile',
   '/admin',
@@ -43,8 +42,19 @@ function postAuthDestinationFromRequest(request: NextRequest): string {
 }
 
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-pathname', path);
+
+  if (path === '/subscribe' || path.startsWith('/subscribe/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/upgrade';
+    return NextResponse.redirect(url);
+  }
+
   let supabaseResponse = NextResponse.next({
-    request,
+    request: { headers: requestHeaders },
   });
 
   const supabase = createServerClient(
@@ -58,19 +68,17 @@ export async function middleware(request: NextRequest) {
         setAll(cookiesToSet: { name: string; value: string; options?: object }[]) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({
-            request,
+            request: { headers: requestHeaders },
           });
           cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options));
         },
       },
-    }
+    },
   );
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
 
   const existingVisitorId = request.cookies.get(ANALYTICS_VISITOR_COOKIE)?.value;
   const visitorId = existingVisitorId ?? createAnalyticsVisitorId();

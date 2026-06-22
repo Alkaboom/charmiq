@@ -138,8 +138,8 @@ function UpgradeContent() {
   );
 
   const handleBackClick = useCallback(() => {
-    router.push('/dashboard');
-  }, [router]);
+    router.push(sessionUser ? '/dashboard' : '/onboarding');
+  }, [router, sessionUser]);
 
   const confirmUpgradeCancel = useCallback(async () => {
     setCancelLoading(true);
@@ -205,7 +205,7 @@ function UpgradeContent() {
 
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-24 pt-16">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-16 pt-16">
       <AnalyticsPageView event={ANALYTICS_EVENTS.upgradeView} />
 
       {cancelModalOpen ? (
@@ -259,7 +259,7 @@ function UpgradeContent() {
         <button
           type="button"
           onClick={handleBackClick}
-          className="text-sm text-subtext hover:text-white"
+          className="text-sm text-subtext hover:text-foreground"
         >
           ← Back
         </button>
@@ -269,7 +269,7 @@ function UpgradeContent() {
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             Limited Offer Active
           </div>
-          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white">
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-foreground">
             She replied.<br />
             <span className="text-accent">Don&apos;t leave her waiting.</span>
           </h1>
@@ -296,10 +296,10 @@ function UpgradeContent() {
                         >
                           Limited — 3 Days Only
                         </span>
-                        <h2 className="font-display text-xl font-semibold text-white">3-Day Trial</h2>
+                        <h2 className="font-display text-xl font-semibold text-foreground">3-Day Trial</h2>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="font-display text-3xl font-semibold text-white">$0.99</div>
+                        <div className="font-display text-3xl font-semibold text-foreground">$0.99</div>
                         <div className="text-xs text-subtext">one-time</div>
                       </div>
                     </div>
@@ -308,7 +308,7 @@ function UpgradeContent() {
                     </p>
                     <ul className="mb-5 space-y-2">
                       {['20 prompts total', '4 avatars included', 'Full access for 3 days', 'Auto-renews after trial unless cancelled'].map((f) => (
-                        <li key={f} className="flex items-center gap-2.5 text-sm text-white/80">
+                        <li key={f} className="flex items-center gap-2.5 text-sm text-foreground/80">
                           <IconCheck />{f}
                         </li>
                       ))}
@@ -347,11 +347,11 @@ function UpgradeContent() {
             </span>
             <div className="mb-4 mt-1 flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-white">Starter Pack</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Starter Pack</h2>
                 <span className="text-xs font-semibold" style={{ color: '#fb923c' }}>Weekly · Cancel anytime</span>
               </div>
               <div className="flex shrink-0 items-baseline gap-2 text-right">
-                <span className="font-display text-2xl font-semibold text-white">$5.99</span>
+                <span className="font-display text-2xl font-semibold text-foreground">$5.99</span>
                 <span className="text-xs text-subtext">/week</span>
                 <span className="text-sm text-subtext/50 line-through">$9.99</span>
               </div>
@@ -367,7 +367,7 @@ function UpgradeContent() {
               type="button"
               disabled={loading !== null || !authReady}
               onClick={() => void checkout('starter')}
-              className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
+              className="w-full rounded-xl border border-white/[0.08] py-3 text-sm font-semibold text-foreground transition hover:bg-white/5 disabled:opacity-50"
             >
               {loading === 'starter' ? 'Redirecting...' : 'Get Starter Pack — $5.99/week'}
             </button>
@@ -386,17 +386,17 @@ function UpgradeContent() {
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-white">Weekly Pro</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Weekly Pro</h2>
                 <p className="mt-1 text-xs font-semibold" style={{ color: accent }}>300 prompts per week</p>
               </div>
               <div className="shrink-0">
-                <span className="font-display text-2xl font-semibold text-white">$15.99</span>
+                <span className="font-display text-2xl font-semibold text-foreground">$15.99</span>
                 <span className="text-xs text-subtext">/week</span>
               </div>
             </div>
             <ul className="mb-5 space-y-2">
               {['300 prompts per week', 'All 4 avatars', '12 character profiles', 'Cancel anytime'].map((f) => (
-                <li key={f} className="flex items-center gap-2 text-sm text-white">
+                <li key={f} className="flex items-center gap-2 text-sm text-foreground">
                   <IconCheck />{f}
                 </li>
               ))}
@@ -418,9 +418,9 @@ function UpgradeContent() {
               Best Value
             </span>
             <div className="mb-1 mt-2 flex items-start justify-between gap-4">
-              <h2 className="font-display text-lg font-semibold text-white">Elite (Monthly)</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Elite (Monthly)</h2>
               <div className="shrink-0">
-                <span className="font-display text-2xl font-semibold text-white">$29.99</span>
+                <span className="font-display text-2xl font-semibold text-foreground">$29.99</span>
                 <span className="text-xs text-subtext">/mo</span>
               </div>
             </div>
@@ -436,7 +436,7 @@ function UpgradeContent() {
               type="button"
               disabled={loading !== null || !authReady}
               onClick={() => void checkout('elite')}
-              className="w-full rounded-xl border border-white/15 py-3 text-sm font-semibold text-white transition hover:bg-white/5 disabled:opacity-50"
+              className="w-full rounded-xl border border-white/[0.08] py-3 text-sm font-semibold text-foreground transition hover:bg-white/5 disabled:opacity-50"
             >
               {loading === 'elite' ? 'Redirecting...' : 'Get Elite — $29.99/mo'}
             </button>

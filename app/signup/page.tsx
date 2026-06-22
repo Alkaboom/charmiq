@@ -44,7 +44,13 @@ function SignupForm() {
       return;
     }
 
-    const destination = await resolvePostLoginPath(supabase, user.id);
+    const funnelNext = nextFromAuthSearchParams(searchParams);
+    const hasFunnel =
+      searchParams.has('redirect') ||
+      (searchParams.has('next') && searchParams.get('next') !== '/dashboard');
+    const destination = hasFunnel
+      ? funnelNext
+      : await resolvePostLoginPath(supabase, user.id);
     const ok = await redirectAfterSignIn(supabase, destination);
     if (!ok) {
       setLoading(false);

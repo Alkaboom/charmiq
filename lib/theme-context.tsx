@@ -21,6 +21,7 @@ import {
   type ThemeId,
   type ThemeTokens,
 } from '@/lib/theme-shared';
+import { isFunnelLightPath } from '@/lib/funnel-routes';
 
 export type { ThemeId, ThemeTokens };
 
@@ -59,10 +60,11 @@ export function ThemeProvider({
 
     const applyForSession = (isSignedIn: boolean) => {
       const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
-      const id = resolveThemeId(saved, isSignedIn);
+      const pathname = window.location.pathname;
+      const id = resolveThemeId(saved, isSignedIn, pathname);
       setThemeIdState(id);
       applyThemeToDocument(id);
-      if (isSignedIn && (!saved || !themes[saved])) {
+      if (isSignedIn && (!saved || !themes[saved]) && !isFunnelLightPath(pathname)) {
         localStorage.setItem(STORAGE_KEY, id);
       }
     };

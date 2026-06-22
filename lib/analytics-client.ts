@@ -50,6 +50,15 @@ function getSessionId(): string {
   }
 }
 
+function getDeviceType(): 'mobile' | 'tablet' | 'desktop' {
+  const ua = navigator.userAgent;
+  if (/iPad|Tablet|PlayBook/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua))) {
+    return 'tablet';
+  }
+  if (/Mobile|Android|iPhone|iPod/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
 export function trackClientEvent(
   eventName: AnalyticsEventName | string,
   meta?: Record<string, unknown>,
@@ -62,6 +71,7 @@ export function trackClientEvent(
     path: window.location.pathname,
     meta: {
       ...meta,
+      device: getDeviceType(),
       referrer: document.referrer || undefined,
       utm_source: new URLSearchParams(window.location.search).get('utm_source') ?? undefined,
       utm_medium: new URLSearchParams(window.location.search).get('utm_medium') ?? undefined,

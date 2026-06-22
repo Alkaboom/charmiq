@@ -7,6 +7,7 @@ const MAX_EVENTS_PER_BODY = 5;
 const ALLOWED = new Set([
   'onboarding_view',
   'onboarding_step',
+  'onboarding_answer',
   'onboarding_complete',
   'onboarding_skip',
   'onboarding_cta',

@@ -68,6 +68,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <meta name="theme-color" content={themeColorMeta(themeId)} />
         <script dangerouslySetInnerHTML={{ __html: buildThemeBootstrapScript() }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});}`,
+          }}
+        />
       </head>
       <body
         className="min-h-screen bg-background font-sans antialiased"

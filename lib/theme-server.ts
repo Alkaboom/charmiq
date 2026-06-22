@@ -2,9 +2,10 @@ import 'server-only';
 
 import type { CSSProperties } from 'react';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 import { createClient } from '@/lib/supabase/server';
+import { isFunnelLightPath } from '@/lib/funnel-routes';
 import {
   STORAGE_KEY,
   cssEntriesFromTokens,
@@ -16,6 +17,9 @@ import {
 
 /** Resolve theme on the server so the first HTML paint matches the signed-in palette. */
 export async function resolveServerThemeId(): Promise<ThemeId> {
+  const pathname = headers().get('x-pathname') ?? '';
+  if (isFunnelLightPath(pathname)) return 'instagram-light';
+
   const supabase = createClient();
   const {
     data: { user },

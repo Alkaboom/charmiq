@@ -47,8 +47,15 @@ export const STORAGE_KEY = 'charmiq_theme';
 export const DEFAULT_SIGNED_IN_THEME: ThemeId = 'instagram-light';
 export const DEFAULT_SIGNED_OUT_THEME: ThemeId = 'default';
 
+import { isFunnelLightPath } from '@/lib/funnel-routes';
+
 /** Signed-in users get Instagram Light until they pick a theme; signed-out visitors stay on CharmIQ. */
-export function resolveThemeId(saved: ThemeId | null | undefined, isSignedIn: boolean): ThemeId {
+export function resolveThemeId(
+  saved: ThemeId | null | undefined,
+  isSignedIn: boolean,
+  pathname?: string,
+): ThemeId {
+  if (pathname && isFunnelLightPath(pathname)) return 'instagram-light';
   if (!isSignedIn) return DEFAULT_SIGNED_OUT_THEME;
   if (saved && themes[saved]) return saved;
   return DEFAULT_SIGNED_IN_THEME;
