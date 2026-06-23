@@ -25,13 +25,17 @@ export async function gateAiRequest(
 ): Promise<{ allowed: true; usage: UsageCheckResult } | { allowed: false; usage: UsageCheckResult }> {
   const usage = await checkDailyResponseUsage(userId, userEmail);
   if (!usage.allowed) {
-    if (feature) {
-      void recordAnalyticsEvent({
+  if (feature) {
+    try {
+      await recordAnalyticsEvent({
         eventName: 'ai_paywall',
         userId,
         meta: { feature },
       });
+    } catch {
+      /* tracking must not block AI */
     }
+  }
     return { allowed: false, usage };
   }
   return { allowed: true, usage };
@@ -48,11 +52,15 @@ export async function consumeAiCredit(
 ): Promise<UsageCheckResult> {
   await incrementResponseUsage(userId, userEmail);
   if (feature) {
-    void recordAnalyticsEvent({
-      eventName: 'ai_success',
-      userId,
-      meta: { feature },
-    });
+    try {
+      await recordAnalyticsEvent({
+        eventName: 'ai_success',
+        userId,
+        meta: { feature },
+      });
+    } catch {
+      /* tracking must not block AI */
+    }
   }
   return checkDailyResponseUsage(userId, userEmail);
 }

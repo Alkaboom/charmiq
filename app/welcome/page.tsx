@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
+import { phCapture } from '@/lib/posthog-client';
 
 /* ------------------------------------------------------------------ */
 /*  Installed-app welcome / paywall screen                            */
@@ -60,7 +61,7 @@ function WelcomeInner() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push('/signup?redirect=upgrade&plan=trial');
+        window.location.assign('/upgrade?plan=trial');
         return;
       }
       const res = await fetch('/api/stripe/checkout', {
@@ -70,6 +71,7 @@ function WelcomeInner() {
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? 'Could not start checkout');
+      phCapture('trial_started');
       window.location.href = data.url;
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Something went wrong';

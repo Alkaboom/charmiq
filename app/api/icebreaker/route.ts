@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     // Track usage - properly await and log errors
     try {
       await incrementResponseUsage(user.id, user.email);
-      trackAiSuccess(user.id, 'icebreaker');
+      await trackAiSuccess(user.id, 'icebreaker');
     } catch (usageErr) {
       console.error('[icebreaker] Failed to increment usage:', usageErr);
     }

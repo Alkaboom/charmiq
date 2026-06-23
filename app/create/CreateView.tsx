@@ -14,6 +14,7 @@ import { PLATFORMS } from '@/constants/platforms';
 import { RELATIONSHIP_TAGS } from '@/constants/tags';
 import { formatApiErrorForToast, parseFetchJson } from '@/lib/api/parse-fetch-json';
 import { charEmojiStorageKey, DEFAULT_CHAR_EMOJI } from '@/lib/character-emoji';
+import { phCapture } from '@/lib/posthog-client';
 import { createClient } from '@/lib/supabase/client';
 import { isMissingColumnError } from '@/lib/supabase/schema-errors';
 import { useUsageGate } from '@/lib/use-usage-gate';
@@ -147,6 +148,7 @@ export default function CreateView({ existingCharacterId }: CreateViewProps) {
         }
         const { data: signed } = await supabase.storage.from('training').createSignedUrl(path, 3600);
         next.push({ path, preview: signed?.signedUrl ?? '' });
+        phCapture('screenshot_uploaded', { surface: 'create_character' });
       }
       setFiles(next);
     },

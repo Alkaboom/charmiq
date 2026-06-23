@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { PaywallModal } from '@/components/PaywallModal';
 import { PromptCounter } from '@/components/PromptCounter';
 import { ResponseCard } from '@/components/ResponseCard';
+import { phCapture } from '@/lib/posthog-client';
 import { useUsageGate } from '@/lib/use-usage-gate';
 
 type ContentType = 'photo' | 'bio' | 'story';
@@ -65,6 +66,9 @@ export default function PickupPage() {
       ...prev,
       ...newImages.map((f) => ({ file: f, preview: URL.createObjectURL(f) })),
     ].slice(0, 3));
+    if (newImages.length > 0) {
+      phCapture('screenshot_uploaded', { surface: 'pickup', count: newImages.length });
+    }
   }
 
   function removeImage(idx: number) {
@@ -125,6 +129,7 @@ export default function PickupPage() {
       
       if (!res.ok) throw new Error(data.error ?? 'Failed');
       setLines(normalizePickupLines(data.lines ?? []));
+      phCapture('pickup_generated', { content_type: contentType });
       void refreshUsage();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Something went wrong');

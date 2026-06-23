@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { AppShell } from '@/components/AppShell';
 import { DevPreviewProvider } from '@/components/DevPreviewProvider';
 import { DevBanner, DevToolbar } from '@/components/DevToolbar';
+import { PostHogProvider } from '@/components/PostHogProvider';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { StandaloneViewport } from '@/components/StandaloneViewport';
 import { ViewModeProvider } from '@/components/ViewModeProvider';
@@ -81,7 +82,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       >
         <StandaloneViewport />
         <ServiceWorkerRegister />
-        <DevPreviewProvider>
+        <PostHogProvider>
+          <DevPreviewProvider>
           <DevBanner />
           <ViewModeProvider>
             <ThemeProvider initialThemeId={themeId}>
@@ -90,6 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </ViewModeProvider>
           <DevToolbar />
         </DevPreviewProvider>
+        </PostHogProvider>
         <Toaster richColors position="top-center" theme={isLight ? 'light' : 'dark'} />
       </body>
     </html>

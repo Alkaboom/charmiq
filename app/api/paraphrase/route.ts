@@ -251,7 +251,7 @@ export async function POST(request: Request) {
     // Track usage - properly await and log errors
     try {
       await incrementResponseUsage(user.id, user.email);
-      trackAiSuccess(user.id, 'paraphrase');
+      await trackAiSuccess(user.id, 'paraphrase');
     } catch (usageErr) {
       console.error('[paraphrase] Failed to increment usage:', usageErr);
     }

@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from 'react';
 
+import { ADMIN_UI } from '@/lib/admin-analytics-ui';
+
 type Props = {
   labels: string[];
   dates: string[];
   values: number[];
-  color: string;
+  color?: string;
   height?: number;
   gradientId?: string;
 };
@@ -30,7 +32,7 @@ export function AdminLineChart({
   labels,
   dates,
   values,
-  color,
+  color = ADMIN_UI.accent,
   height = 200,
   gradientId = 'adminLineFill',
 }: Props) {
@@ -76,11 +78,6 @@ export function AdminLineChart({
   }
 
   const hi = hover !== null ? points[hover] : null;
-  const peakIdx =
-    values.length > 0
-      ? values.reduce((best, v, i) => (v > (values[best] ?? 0) ? i : best), 0)
-      : null;
-  const peak = peakIdx !== null ? { i: peakIdx, v: values[peakIdx] ?? 0 } : null;
 
   return (
     <div className="relative w-full">
@@ -91,19 +88,10 @@ export function AdminLineChart({
         aria-label="Line chart"
         onMouseLeave={() => setHover(null)}
         onMouseMove={(e) => onMove(e.clientX, e.currentTarget.getBoundingClientRect())}
-        onTouchStart={(e) => {
-          const t = e.touches[0];
-          if (t) onMove(t.clientX, e.currentTarget.getBoundingClientRect());
-        }}
-        onTouchMove={(e) => {
-          const t = e.touches[0];
-          if (t) onMove(t.clientX, e.currentTarget.getBoundingClientRect());
-        }}
-        onTouchEnd={() => setHover(null)}
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.35" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.25" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -112,14 +100,8 @@ export function AdminLineChart({
           const y = pad.top + (i / yTicks.length) * innerH;
           return (
             <g key={tick}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="rgba(255,255,255,0.06)" />
-              <text
-                x={pad.left - 6}
-                y={y + 3}
-                textAnchor="end"
-                className="fill-subtext"
-                style={{ fontSize: 9 }}
-              >
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke={ADMIN_UI.border} />
+              <text x={pad.left - 6} y={y + 3} textAnchor="end" fill={ADMIN_UI.label} style={{ fontSize: 9 }}>
                 {tick}
               </text>
             </g>
@@ -137,49 +119,37 @@ export function AdminLineChart({
             cx={p.x}
             cy={p.y}
             r={hover === p.i ? 5 : 3}
-            fill={hover === p.i ? color : '#0A0A0F'}
+            fill="#FFFFFF"
             stroke={color}
             strokeWidth={2}
           />
         ))}
-
-        {hi ? (
-          <line
-            x1={hi.x}
-            y1={pad.top}
-            x2={hi.x}
-            y2={pad.top + innerH}
-            stroke="rgba(255,255,255,0.15)"
-            strokeDasharray="4 4"
-          />
-        ) : null}
       </svg>
 
       {hi ? (
         <div
-          className="pointer-events-none absolute z-10 rounded-lg border border-white/10 bg-card px-3 py-2 shadow-lg"
+          className="pointer-events-none absolute z-10 rounded-lg border bg-white px-3 py-2 shadow-md"
           style={{
             left: `${(hi.x / width) * 100}%`,
             top: 8,
             transform: 'translateX(-50%)',
+            borderColor: ADMIN_UI.border,
           }}
         >
-          <p className="font-sans text-[10px] text-subtext">{dates[hi.i] ?? labels[hi.i]}</p>
-          <p className="font-display text-sm font-semibold tabular-nums text-foreground">{hi.v}</p>
+          <p className="text-[10px]" style={{ color: ADMIN_UI.label }}>
+            {dates[hi.i] ?? labels[hi.i]}
+          </p>
+          <p className="text-sm font-bold tabular-nums" style={{ color: ADMIN_UI.number }}>
+            {hi.v}
+          </p>
         </div>
       ) : null}
 
-      <div className="mt-1 flex justify-between font-sans text-[9px] text-subtext">
+      <div className="mt-1 flex justify-between text-[9px]" style={{ color: ADMIN_UI.label }}>
         <span>{labels[0]}</span>
         {labels.length > 2 ? <span>{labels[Math.floor(labels.length / 2)]}</span> : null}
         <span>{labels[labels.length - 1]}</span>
       </div>
-
-      {peak && peak.v > 0 ? (
-        <p className="mt-2 font-sans text-[10px] text-subtext">
-          Peak day: <span className="text-foreground">{labels[peak.i]}</span> ({peak.v})
-        </p>
-      ) : null}
     </div>
   );
 }

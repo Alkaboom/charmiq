@@ -154,7 +154,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
-  trackAiSuccess(user.id, 'characters');
+  await trackAiSuccess(user.id, 'characters');
 
   return NextResponse.json({ id: data.id });
 }

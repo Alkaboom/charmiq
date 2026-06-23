@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import type { AdminAnalyticsPayload } from '@/lib/admin-analytics-types';
+import { ADMIN_UI } from '@/lib/admin-analytics-ui';
 import {
   CHART_METRICS,
   type ChartMetricId,
@@ -26,6 +27,18 @@ const HOUR_LABELS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '
 
 function supportsHourly(id: ChartMetricId): boolean {
   return id === 'onboarding' || id === 'signups';
+}
+
+function pillClass(active: boolean): string {
+  return active
+    ? 'rounded-full px-3.5 py-2 text-xs font-semibold text-white'
+    : 'rounded-full px-3.5 py-2 text-xs font-semibold';
+}
+
+function pillStyle(active: boolean): React.CSSProperties {
+  return active
+    ? { backgroundColor: ADMIN_UI.accent }
+    : { color: ADMIN_UI.label, backgroundColor: '#F3F3F3' };
 }
 
 export function AdminMetricChartPanel({ data }: Props) {
@@ -58,9 +71,13 @@ export function AdminMetricChartPanel({ data }: Props) {
   const uniqueTotal = overviewTotal(metricId, data.overview, range, series.values);
   const headline =
     chartMode === 'hourly' && hourlyCapable ? sumSeries(hourlyValues) : uniqueTotal !== null ? uniqueTotal : dailySum;
+  const headlineMuted = headline === 0;
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-card p-4 sm:p-5">
+    <section
+      className="rounded-[14px] border bg-white p-5"
+      style={{ borderColor: ADMIN_UI.border }}
+    >
       <div className="flex flex-wrap items-center gap-2">
         {CHART_METRICS.map((m) => {
           const active = m.id === metricId;
@@ -72,11 +89,8 @@ export function AdminMetricChartPanel({ data }: Props) {
                 setMetricId(m.id);
                 if (!supportsHourly(m.id)) setChartMode('daily');
               }}
-              className={`rounded-full px-3.5 py-2 font-sans text-xs font-semibold transition ${
-                active
-                  ? 'bg-violet text-white shadow-glow-violet-sm'
-                  : 'border border-white/10 bg-background text-subtext hover:border-violet/30 hover:text-foreground'
-              }`}
+              className={pillClass(active)}
+              style={pillStyle(active)}
             >
               {m.label}
             </button>
@@ -84,72 +98,70 @@ export function AdminMetricChartPanel({ data }: Props) {
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold tracking-tight text-foreground">{metric.label}</h2>
-          <p className="mt-0.5 font-sans text-xs text-subtext">
+          <h2 className="text-base font-semibold" style={{ color: ADMIN_UI.number }}>
+            {metric.label}
+          </h2>
+          <p className="mt-0.5 text-xs" style={{ color: ADMIN_UI.label }}>
             {chartMode === 'hourly'
-              ? `Visits grouped by hour of day (UTC) · last ${range} days`
+              ? `By hour of day (UTC) · last ${range} days`
               : metric.description}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {hourlyCapable ? (
-            <div className="flex gap-1 rounded-xl border border-white/10 bg-background p-1 font-sans text-xs">
+            <div className="flex gap-1 rounded-full p-1" style={{ backgroundColor: '#F3F3F3' }}>
               {(['daily', 'hourly'] as ChartMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setChartMode(mode)}
-                  className={`rounded-lg px-3 py-2 font-semibold capitalize transition ${
-                    chartMode === mode ? 'bg-violet text-white' : 'text-subtext hover:text-foreground'
-                  }`}
+                  className={pillClass(chartMode === mode)}
+                  style={pillStyle(chartMode === mode)}
                 >
                   {mode}
                 </button>
               ))}
             </div>
           ) : null}
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-background p-1 font-sans text-xs">
+          <div className="flex gap-1 rounded-full p-1" style={{ backgroundColor: '#F3F3F3' }}>
             {([7, 30] as ChartRange[]).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-4 py-2 font-semibold transition ${
-                  range === r ? 'bg-violet text-white' : 'text-subtext hover:text-foreground'
-                }`}
+                className={pillClass(range === r)}
+                style={pillStyle(range === r)}
               >
-                {r} days
+                {r}d
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="mt-4 border-b border-white/[0.06] pb-4">
-        <p className="font-sans text-[10px] uppercase tracking-wider text-subtext">Total · last {range} days</p>
-        <p className="font-display mt-1 text-3xl font-semibold tabular-nums" style={{ color: metric.color }}>
-          {headline}
+      <div className="mt-5 border-b pb-4" style={{ borderColor: ADMIN_UI.border }}>
+        <p className="text-[10px] font-medium uppercase tracking-wider" style={{ color: ADMIN_UI.label }}>
+          Total · last {range} days
         </p>
-        <p className="mt-0.5 font-sans text-[10px] text-subtext">
-          {chartMode === 'hourly'
-            ? 'Sum across all hours in the selected range'
-            : uniqueTotal !== null
-              ? 'Unique count for this period (line shows per-day breakdown)'
-              : 'Sum of daily counts on the chart below'}
+        <p
+          className="mt-1 text-[30px] font-bold tabular-nums"
+          style={{ color: headlineMuted ? ADMIN_UI.numberMuted : ADMIN_UI.accent }}
+        >
+          {headline}
         </p>
       </div>
 
       <div className="mt-4">
         {chartMode === 'hourly' && hourlyCapable ? (
-          <AdminHourChart labels={HOUR_LABELS} values={hourlyValues} color={metric.color} />
+          <AdminHourChart labels={HOUR_LABELS} values={hourlyValues} />
         ) : (
           <AdminLineChart
             labels={series.days}
             dates={series.dates}
             values={series.values}
-            color={metric.color}
+            color={ADMIN_UI.accent}
             height={220}
             gradientId={`adminChart-${metricId}`}
           />

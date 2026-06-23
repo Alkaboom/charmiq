@@ -107,6 +107,17 @@ html[data-theme-id='instagram-light'] {
   background-color: var(--card-bg) !important;
 }
 
+/* Onboarding funnel — dark screen; never remap copy to IG Light body colors */
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] .text-white,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] h1,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] p,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] a,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] label,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] .quiz-result-card,
+html[data-theme-id='instagram-light'] [data-onboarding-funnel] .quiz-result-card * {
+  color: #ffffff !important;
+}
+
 html[data-theme-id='instagram-light'] .text-white {
   color: var(--dr-text-body) !important;
 }

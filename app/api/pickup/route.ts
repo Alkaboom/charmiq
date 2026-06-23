@@ -147,7 +147,7 @@ export async function POST(request: Request) {
 
     try {
       await incrementResponseUsage(user.id, user.email);
-      trackAiSuccess(user.id, 'pickup');
+      await trackAiSuccess(user.id, 'pickup');
     } catch (usageErr) {
       console.error('[pickup] Failed to increment usage:', usageErr);
     }

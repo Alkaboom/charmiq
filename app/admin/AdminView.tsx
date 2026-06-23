@@ -185,11 +185,17 @@ export default function AdminView() {
         </div>
 
         {tab === 'analytics' ? (
-          <div className="mt-6">
+          <div
+            className="mt-6 rounded-[14px] p-4 sm:p-5"
+            style={{ backgroundColor: '#FAFAFA' }}
+          >
             {analyticsLoading ? (
-              <p className="font-sans text-sm text-subtext">Loading analytics…</p>
+              <p className="text-sm" style={{ color: '#6B6B6B' }}>Loading analytics…</p>
             ) : analyticsError ? (
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 font-sans text-sm text-amber-200">
+              <div
+                className="rounded-[14px] border px-4 py-3 text-sm"
+                style={{ borderColor: '#F5D0A0', backgroundColor: '#FFF8ED', color: '#8A5A00' }}
+              >
                 {analyticsError}
               </div>
             ) : analytics ? (

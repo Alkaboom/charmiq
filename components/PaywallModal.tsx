@@ -1,6 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+
+import { phCapture } from '@/lib/posthog-client';
 
 type Props = {
   open: boolean;
@@ -13,6 +16,13 @@ type Props = {
 export function PaywallModal({ open, onClose, isFreeUser, requireSubscription }: Props) {
   const router = useRouter();
   const mustSubscribe = requireSubscription ?? isFreeUser;
+  const viewedRef = useRef(false);
+
+  useEffect(() => {
+    if (!open || viewedRef.current) return;
+    viewedRef.current = true;
+    phCapture('paywall_viewed', { is_free_user: Boolean(isFreeUser) });
+  }, [open, isFreeUser]);
 
   if (!open) return null;
 

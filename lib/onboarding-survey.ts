@@ -10,11 +10,18 @@ export const ONBOARDING_QUESTION_LABELS: Record<string, string> = {
 
 export const ONBOARDING_AGE_LABELS: Record<string, string> = {
   A: '18–22',
-  B: '22–26',
-  C: '26–28',
-  D: '28–32',
-  E: '32+',
+  B: '22–28',
+  C: '28+',
 };
+
+/** Map quiz answer codes to admin funnel bands (includes legacy codes). */
+export function ageBandFromQuizCode(code: string): string {
+  if (code === 'A') return '18–22';
+  if (code === 'B') return '22–28';
+  if (code === 'C') return '28+';
+  if (code === 'D' || code === 'E') return '28+';
+  return ONBOARDING_AGE_LABELS[code] ?? code;
+}
 
 export const ONBOARDING_SOURCE_LABELS: Record<string, string> = {
   A: 'Instagram',

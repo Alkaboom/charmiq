@@ -7,7 +7,9 @@ import { Suspense, useMemo, useState } from 'react';
 import { redirectAfterSignIn } from '@/lib/auth-client';
 import { registerAndSignIn } from '@/lib/auth-signup-client';
 import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
+import { phSignupCompleted } from '@/lib/posthog-client';
 import { resolvePostLoginPath } from '@/lib/post-login-destination';
+import { applyThemeToDocument, DEFAULT_SIGNED_IN_THEME, STORAGE_KEY } from '@/lib/theme-shared';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +46,8 @@ function SignupForm() {
       return;
     }
 
+    phSignupCompleted(user.id);
+
     const funnelNext = nextFromAuthSearchParams(searchParams);
     const hasFunnel =
       searchParams.has('redirect') ||
@@ -51,6 +55,8 @@ function SignupForm() {
     const destination = hasFunnel
       ? funnelNext
       : await resolvePostLoginPath(supabase, user.id);
+    applyThemeToDocument(DEFAULT_SIGNED_IN_THEME);
+    localStorage.setItem(STORAGE_KEY, DEFAULT_SIGNED_IN_THEME);
     const ok = await redirectAfterSignIn(supabase, destination);
     if (!ok) {
       setLoading(false);

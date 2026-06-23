@@ -23,6 +23,7 @@ import {
 import { normalizeInterestHistory } from '@/lib/deep-read-interest';
 import { normalizeDeepReadAnalysis } from '@/lib/deep-read-normalize';
 import { MOBILE_FRAME_OVERLAY_CLASS } from '@/lib/mobile-shell';
+import { phCapture } from '@/lib/posthog-client';
 import { createClient } from '@/lib/supabase/client';
 import { useUsageGate } from '@/lib/use-usage-gate';
 
@@ -178,6 +179,7 @@ export default function DeepReadEntryPage() {
 
       void refreshUsage();
       const data = (await res.json()) as { record: { id: string } };
+      phCapture('deep_read_run', { platform, screenshot_count: files.length });
       previewUrls.forEach((u) => URL.revokeObjectURL(u));
       router.push(`/deep-read/${data.record.id}`);
     } catch (e) {
@@ -360,6 +362,9 @@ export default function DeepReadEntryPage() {
                       previewUrls.forEach((u) => URL.revokeObjectURL(u));
                       setFiles(picked);
                       setPreviewUrls(picked.map((f) => URL.createObjectURL(f)));
+                      if (picked.length > 0) {
+                        phCapture('screenshot_uploaded', { surface: 'deep_read', count: picked.length });
+                      }
                     }}
                   />
                 </label>
@@ -393,6 +398,9 @@ export default function DeepReadEntryPage() {
                             ...prev,
                             ...picked.map((f) => URL.createObjectURL(f)),
                           ]);
+                          if (picked.length > 0) {
+                            phCapture('screenshot_uploaded', { surface: 'deep_read', count: picked.length });
+                          }
                         }}
                       />
                     </label>

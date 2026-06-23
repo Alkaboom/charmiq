@@ -14,6 +14,7 @@ import { ResponseCard } from '@/components/ResponseCard';
 import type { AvatarId } from '@/constants/avatars';
 import { isAvatarId } from '@/constants/avatars';
 import { fileToBase64, normalizeImageMediaType } from '@/lib/browser-image';
+import { phCapture } from '@/lib/posthog-client';
 import { DEFAULT_CHAR_EMOJI, getCharEmojiFromStorage } from '@/lib/character-emoji';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
@@ -240,6 +241,7 @@ export default function ChatView() {
         }
         setResponses(data.responses ?? null);
         setMessageId(data.messageId ?? null);
+        phCapture('reply_generated', { path: 'auto' });
         void refreshUsage();
         if (previewPlan) trackGeneration();
       } catch (e) {
@@ -296,6 +298,7 @@ export default function ChatView() {
       if (!res.ok) throw new Error(data.error ?? 'Generation failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
+      phCapture('reply_generated', { path: 'manual', had_screenshot: Boolean(latestFile) });
       void refreshUsage();
       if (previewPlan) trackGeneration();
       await load();
@@ -323,6 +326,7 @@ export default function ChatView() {
       if (!res.ok) throw new Error(data.error ?? 'Regeneration failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
+      phCapture('reply_generated', { path: 'regenerate' });
       void refreshUsage();
       if (previewPlan) trackGeneration();
     } catch (e) {
@@ -357,6 +361,7 @@ export default function ChatView() {
       if (!res.ok) throw new Error(data.error ?? 'Generation failed');
       setResponses(data.responses ?? null);
       setMessageId(data.messageId ?? null);
+      phCapture('reply_generated', { path: 'reply_to' });
       void refreshUsage();
       if (previewPlan) trackGeneration();
     } catch (e) {
@@ -619,7 +624,17 @@ export default function ChatView() {
             <label
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${atLimit ? 'pointer-events-none opacity-30' : `cursor-pointer text-subtext ${isLightSurface ? 'hover:text-foreground border-neutral-300' : 'hover:text-white border-white/10'}`}`}
             >
-              <input type="file" accept="image/*" className="hidden" disabled={atLimit || generating} onChange={(e) => setLatestFile(e.target.files?.[0] ?? null)} />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={atLimit || generating}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setLatestFile(file);
+                  if (file) phCapture('screenshot_uploaded', { surface: 'chat' });
+                }}
+              />
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
               </svg>

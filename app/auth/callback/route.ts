@@ -62,7 +62,24 @@ export async function GET(request: Request) {
   }
 
   const hasActive = await userHasActivePaidAccess(supabase, user.id, user.email ?? undefined);
-  const finalDestination = hasActive ? '/dashboard' : '/upgrade';
+
+  const authNextRaw = cookieStore.get(AUTH_NEXT_COOKIE)?.value;
+  let onboardingReturn: string | null = null;
+  if (authNextRaw) {
+    try {
+      const decoded = decodeURIComponent(authNextRaw);
+      if (decoded.startsWith('/onboarding')) onboardingReturn = decoded;
+    } catch {
+      /* ignore malformed cookie */
+    }
+  }
+
+  const queryNext = searchParams.get('next');
+  if (!onboardingReturn && queryNext?.startsWith('/onboarding')) {
+    onboardingReturn = queryNext;
+  }
+
+  const finalDestination = onboardingReturn ?? (hasActive ? '/dashboard' : '/upgrade');
 
   const redirectResponse = NextResponse.redirect(`${base}${finalDestination}`);
   response.cookies.getAll().forEach((cookie) => {

@@ -7,7 +7,9 @@ import { Suspense, useMemo, useState } from 'react';
 import { redirectAfterSignIn } from '@/lib/auth-client';
 import { signInWithPasswordAutoConfirm } from '@/lib/auth-signup-client';
 import { nextFromAuthSearchParams, setAuthNextCookie } from '@/lib/auth-next';
+import { phIdentify } from '@/lib/posthog-client';
 import { resolvePostLoginPath } from '@/lib/post-login-destination';
+import { applyThemeToDocument, DEFAULT_SIGNED_IN_THEME, STORAGE_KEY } from '@/lib/theme-shared';
 import { createClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +43,10 @@ function LoginForm() {
       setError('Sign-in succeeded but the session did not start. Please try once more.');
       return;
     }
+    phIdentify(user.id);
     const destination = await resolvePostLoginPath(supabase, user.id);
+    applyThemeToDocument(DEFAULT_SIGNED_IN_THEME);
+    localStorage.setItem(STORAGE_KEY, DEFAULT_SIGNED_IN_THEME);
     const ok = await redirectAfterSignIn(supabase, destination);
     if (!ok) {
       setLoading(false);

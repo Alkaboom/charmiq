@@ -262,7 +262,7 @@ export async function POST(request: Request) {
     await markLogComplete(personality_notes, trainedAt);
 
     await incrementResponseUsage(user.id, user.email);
-    trackAiSuccess(user.id, 'train');
+    await trackAiSuccess(user.id, 'train');
 
     return NextResponse.json({ ok: true, personality_notes, last_message, conversation_context });
   } catch (e) {

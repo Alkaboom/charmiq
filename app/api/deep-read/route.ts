@@ -148,7 +148,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
-  trackAiSuccess(user.id, 'deep_read');
+  await trackAiSuccess(user.id, 'deep_read');
 
   const corePayload: Record<string, unknown> = {
     user_id: user.id,

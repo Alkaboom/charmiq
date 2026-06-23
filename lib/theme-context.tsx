@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import {
   createContext,
   useCallback,
@@ -21,7 +22,7 @@ import {
   type ThemeId,
   type ThemeTokens,
 } from '@/lib/theme-shared';
-import { isFunnelLightPath } from '@/lib/funnel-routes';
+import { isFunnelDarkPath, isFunnelLightPath } from '@/lib/funnel-routes';
 
 export type { ThemeId, ThemeTokens };
 
@@ -48,6 +49,7 @@ export function ThemeProvider({
   children: ReactNode;
   initialThemeId?: ThemeId;
 }) {
+  const pathname = usePathname();
   const [themeId, setThemeIdState] = useState<ThemeId>(() => {
     if (typeof window !== 'undefined') {
       return themeIdFromDom() ?? readInitialThemeId();
@@ -55,19 +57,23 @@ export function ThemeProvider({
     return initialThemeId ?? readInitialThemeId();
   });
 
+  const applyForSession = useCallback((isSignedIn: boolean, path: string) => {
+    const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
+    const id = resolveThemeId(saved, isSignedIn, path);
+    setThemeIdState(id);
+    applyThemeToDocument(id);
+    if (
+      isSignedIn &&
+      (!saved || !themes[saved]) &&
+      !isFunnelLightPath(path) &&
+      !isFunnelDarkPath(path)
+    ) {
+      localStorage.setItem(STORAGE_KEY, id);
+    }
+  }, []);
+
   useLayoutEffect(() => {
     const supabase = createClient();
-
-    const applyForSession = (isSignedIn: boolean) => {
-      const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
-      const pathname = window.location.pathname;
-      const id = resolveThemeId(saved, isSignedIn, pathname);
-      setThemeIdState(id);
-      applyThemeToDocument(id);
-      if (isSignedIn && (!saved || !themes[saved]) && !isFunnelLightPath(pathname)) {
-        localStorage.setItem(STORAGE_KEY, id);
-      }
-    };
 
     const domId = themeIdFromDom();
     if (domId) {
@@ -76,9 +82,9 @@ export function ThemeProvider({
 
     void supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        applyForSession(true);
+        applyForSession(true, window.location.pathname);
       } else if (!hasSupabaseSessionCookie()) {
-        applyForSession(false);
+        applyForSession(false, window.location.pathname);
       }
     });
 
@@ -86,16 +92,22 @@ export function ThemeProvider({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
-        applyForSession(false);
+        applyForSession(false, window.location.pathname);
         return;
       }
       if (session) {
-        applyForSession(true);
+        applyForSession(true, window.location.pathname);
       }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [applyForSession]);
+
+  useLayoutEffect(() => {
+    void createClient().auth.getSession().then(({ data: { session } }) => {
+      applyForSession(!!session, pathname);
+    });
+  }, [pathname, applyForSession]);
 
   const theme = themes[themeId];
 

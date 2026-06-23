@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { AnalyticsPageView } from '@/components/AnalyticsPageView';
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events';
+import { phCapture } from '@/lib/posthog-client';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/lib/theme-context';
 
@@ -107,6 +108,10 @@ function UpgradeContent() {
     })();
   }, [sessionUser, supabase]);
 
+  useEffect(() => {
+    phCapture('paywall_viewed', { surface: 'upgrade_page' });
+  }, []);
+
   const checkout = useCallback(
     async (plan: Plan) => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -127,6 +132,9 @@ function UpgradeContent() {
         });
         const data = (await res.json()) as { url?: string; error?: string };
         if (!res.ok) throw new Error(data.error ?? 'Checkout failed');
+        if (plan === 'trial') {
+          phCapture('trial_started');
+        }
         if (data.url) window.location.href = data.url;
       } catch (e) {
         toast.error(e instanceof Error ? e.message : 'Something went wrong');

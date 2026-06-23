@@ -199,7 +199,7 @@ export async function POST(request: Request) {
   }
 
   await incrementResponseUsage(user.id, user.email);
-  trackAiSuccess(user.id, 'generate');
+  await trackAiSuccess(user.id, 'generate');
   const usageAfter = await checkDailyResponseUsage(user.id, user.email);
 
   await supabase

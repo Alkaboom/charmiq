@@ -35,10 +35,18 @@ export async function recordAnalyticsEvent(input: RecordAnalyticsInput): Promise
   }
 }
 
-export function trackAiPaywall(userId: string, feature: AiFeature): void {
-  void recordAnalyticsEvent({ eventName: 'ai_paywall', userId, meta: { feature } });
+export async function trackAiPaywall(userId: string, feature: AiFeature): Promise<void> {
+  try {
+    await recordAnalyticsEvent({ eventName: 'ai_paywall', userId, meta: { feature } });
+  } catch {
+    /* fire-and-forget for callers using void */
+  }
 }
 
-export function trackAiSuccess(userId: string, feature: AiFeature): void {
-  void recordAnalyticsEvent({ eventName: 'ai_success', userId, meta: { feature } });
+export async function trackAiSuccess(userId: string, feature: AiFeature): Promise<void> {
+  try {
+    await recordAnalyticsEvent({ eventName: 'ai_success', userId, meta: { feature } });
+  } catch {
+    /* fire-and-forget for callers using void */
+  }
 }

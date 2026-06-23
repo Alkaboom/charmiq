@@ -2,6 +2,7 @@ import 'server-only';
 
 import {
   ONBOARDING_AGE_LABELS,
+  ageBandFromQuizCode,
   ONBOARDING_QUESTION_LABELS,
   ONBOARDING_SOURCE_LABELS,
   type OnboardingCrossTabRow,
@@ -475,7 +476,7 @@ function questionBreakdown(rows: EventRow[]): OnboardingQuestionBreakdown[] {
 }
 
 function answerLabelFor(question: string, answer: string): string {
-  if (question === 'q4') return ONBOARDING_AGE_LABELS[answer] ?? answer;
+  if (question === 'q4') return ageBandFromQuizCode(answer);
   if (question === 'q5') return ONBOARDING_SOURCE_LABELS[answer] ?? answer;
   return answer;
 }
@@ -486,7 +487,7 @@ function ageBreakdown(rows: EventRow[]): { label: string; count: number }[] {
     const meta = r.meta as { q4_age?: string; answer?: string; question?: string };
     const code = meta.q4_age ?? (meta.question === 'q4' ? meta.answer : undefined);
     if (!code) continue;
-    const label = ONBOARDING_AGE_LABELS[code] ?? code;
+    const label = ageBandFromQuizCode(code);
     map.set(label, (map.get(label) ?? 0) + 1);
   }
   return sortCountRows(map, Object.values(ONBOARDING_AGE_LABELS));
@@ -528,7 +529,7 @@ function crossTabAgeSource(rows: EventRow[]): OnboardingCrossTabRow[] {
     const ageCode = meta.q4_age ?? meta.q4;
     const sourceCode = meta.q5_source ?? meta.q5;
     if (!ageCode || !sourceCode) continue;
-    const age = ONBOARDING_AGE_LABELS[ageCode] ?? ageCode;
+    const age = ageBandFromQuizCode(ageCode);
     const source = ONBOARDING_SOURCE_LABELS[sourceCode] ?? sourceCode;
     const key = `${age}|||${source}`;
     map.set(key, (map.get(key) ?? 0) + 1);

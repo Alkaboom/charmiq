@@ -1,12 +1,13 @@
 'use client';
 
+import { ADMIN_UI } from '@/lib/admin-analytics-ui';
+
 type Props = {
   labels: string[];
   values: number[];
-  color?: string;
 };
 
-export function AdminHourChart({ labels, values, color = '#7C3AED' }: Props) {
+export function AdminHourChart({ labels, values }: Props) {
   const max = Math.max(...values, 1);
 
   return (
@@ -17,12 +18,12 @@ export function AdminHourChart({ labels, values, color = '#7C3AED' }: Props) {
             className="w-full rounded-t-sm transition-all"
             style={{
               height: `${Math.max(v > 0 ? 6 : 2, Math.round((v / max) * 120))}px`,
-              backgroundColor: color,
-              opacity: v > 0 ? 1 : 0.15,
+              backgroundColor: v > 0 ? ADMIN_UI.accent : ADMIN_UI.accentFaint,
+              opacity: v > 0 ? 1 : 0.5,
             }}
             title={`${labels[i]}:00 — ${v}`}
           />
-          <span className="font-sans text-[8px] tabular-nums text-subtext sm:text-[9px]">
+          <span className="text-[8px] tabular-nums sm:text-[9px]" style={{ color: ADMIN_UI.label }}>
             {i % 3 === 0 ? labels[i] : ''}
           </span>
         </div>

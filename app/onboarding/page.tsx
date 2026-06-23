@@ -1,14 +1,28 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { OnboardingAuthStep } from '@/components/OnboardingAuthStep';
 import {
   OnboardingAnalytics,
   trackOnboardingAnswer,
   trackOnboardingCta,
+  trackOnboardingQuizCompleted,
   trackOnboardingSkip,
 } from '@/components/OnboardingAnalytics';
+import { persistOnboardingAnswers } from '@/lib/onboarding-persist-client';
+import {
+  loadQuizAnswersFromStorage,
+  ONBOARDING_RESULT_STEP,
+  saveQuizAnswersToStorage,
+} from '@/lib/onboarding-quiz-storage';
+import { applyThemeToDocument, DEFAULT_SIGNED_IN_THEME, STORAGE_KEY } from '@/lib/theme-shared';
+import { createClient } from '@/lib/supabase/client';
+import type { User } from '@supabase/supabase-js';
+
+const QUIZ_COMPLETE_SESSION_KEY = 'charmiq_onboarding_quiz_done';
 
 type QuestionId = 'q1' | 'q2' | 'q3' | 'q4' | 'q5';
 type ResultType = 'Overthinker' | 'Ghost Victim' | 'Friend Zoned' | 'The Hunter' | 'The Improver';
@@ -27,6 +41,8 @@ type Question = {
 };
 
 type Answers = Partial<Record<QuestionId, Option['id']>>;
+
+type OnboardingPhase = 'quiz' | 'auth' | 'result';
 
 const QUESTIONS: Question[] = [
   {
@@ -72,10 +88,8 @@ const QUESTIONS: Question[] = [
     subtitle: 'Helps us tailor the coaching vibe.',
     options: [
       { id: 'A', label: '18–22' },
-      { id: 'B', label: '22–26' },
-      { id: 'C', label: '26–28' },
-      { id: 'D', label: '28–32' },
-      { id: 'E', label: '32+' },
+      { id: 'B', label: '22–28' },
+      { id: 'C', label: '28+' },
     ],
   },
   {
@@ -134,16 +148,147 @@ function getResultType(answers: Answers): ResultType {
 }
 
 export default function OnboardingPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#0A0A0F] text-white/55">
+          Loading...
+        </main>
+      }
+    >
+      <OnboardingPageInner />
+    </Suspense>
+  );
+}
+
+function OnboardingPageInner() {
+  const searchParams = useSearchParams();
+  const [phase, setPhase] = useState<OnboardingPhase>('quiz');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
-  const [showResult, setShowResult] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
+  const [persistError, setPersistError] = useState<string | null>(null);
+  const [authHasSession, setAuthHasSession] = useState(false);
+  const oauthReturnHandled = useRef(false);
 
   const question = QUESTIONS[questionIndex];
-  const selected = answers[question.id];
-  const progress = showResult ? 100 : ((questionIndex + 1) / QUESTIONS.length) * 100;
+  const selected = answers[question?.id ?? 'q1'];
+  const progress =
+    phase === 'result' ? 100 : phase === 'auth' ? 92 : ((questionIndex + 1) / QUESTIONS.length) * 88;
   const resultType = useMemo(() => getResultType(answers), [answers]);
   const result = RESULT_COPY[resultType];
+  const showResult = phase === 'result';
+
+  const supabase = useMemo(() => createClient(), []);
+
+  useEffect(() => {
+    const pinOnboardingDark = () => applyThemeToDocument('default');
+    pinOnboardingDark();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      pinOnboardingDark();
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase]);
+
+  const goToResult = useCallback((answerSet: Answers, type: ResultType) => {
+    setPersistError(null);
+    setPhase('result');
+    void persistOnboardingAnswers({
+      q1: answerSet.q1,
+      q2: answerSet.q2,
+      q3: answerSet.q3,
+      q4: answerSet.q4,
+      q5: answerSet.q5,
+      result_type: type,
+    }).then((saved) => {
+      if (!saved.ok) setPersistError(saved.message);
+    });
+  }, []);
+
+  const finishAuth = useCallback(
+    (_user: User) => {
+      const quizDone =
+        typeof window !== 'undefined' &&
+        sessionStorage.getItem(QUIZ_COMPLETE_SESSION_KEY) === '1';
+      const stored = loadQuizAnswersFromStorage();
+      if (!quizDone || !stored) {
+        setPhase('quiz');
+        return;
+      }
+
+      const merged: Answers = {
+        q1: stored.q1 as Option['id'] | undefined,
+        q2: stored.q2 as Option['id'] | undefined,
+        q3: stored.q3 as Option['id'] | undefined,
+        q4: stored.q4 as Option['id'] | undefined,
+        q5: stored.q5 as Option['id'] | undefined,
+        ...answers,
+      };
+      const type = (stored.result_type as ResultType | undefined) ?? getResultType(merged);
+      setAnswers(merged);
+      goToResult(merged, type);
+    },
+    [answers, goToResult],
+  );
+
+  useEffect(() => {
+    if (searchParams.get('step') !== ONBOARDING_RESULT_STEP) return;
+    if (oauthReturnHandled.current) return;
+    oauthReturnHandled.current = true;
+
+    const stored = loadQuizAnswersFromStorage();
+    if (!stored) {
+      setPhase('quiz');
+      return;
+    }
+
+    void (async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setPhase('auth');
+        return;
+      }
+
+      const quizDone = sessionStorage.getItem(QUIZ_COMPLETE_SESSION_KEY) === '1';
+      if (!quizDone) {
+        setPhase('auth');
+        return;
+      }
+
+      const merged: Answers = {
+        q1: stored.q1 as Option['id'] | undefined,
+        q2: stored.q2 as Option['id'] | undefined,
+        q3: stored.q3 as Option['id'] | undefined,
+        q4: stored.q4 as Option['id'] | undefined,
+        q5: stored.q5 as Option['id'] | undefined,
+      };
+      const type = (stored.result_type as ResultType | undefined) ?? getResultType(merged);
+      setAnswers(merged);
+      goToResult(merged, type);
+    })();
+  }, [searchParams, supabase, goToResult]);
+
+  useEffect(() => {
+    if (phase !== 'auth') return;
+    void supabase.auth.getUser().then(({ data: { user } }) => {
+      setAuthHasSession(!!user);
+    });
+  }, [phase, supabase]);
+
+  function enterAppTheme() {
+    applyThemeToDocument(DEFAULT_SIGNED_IN_THEME);
+    localStorage.setItem(STORAGE_KEY, DEFAULT_SIGNED_IN_THEME);
+  }
+
+  function goToApp(path: string, track?: () => void) {
+    track?.();
+    enterAppTheme();
+    window.location.assign(path);
+  }
 
   function choose(optionId: Option['id']) {
     setAnswers((current) => ({ ...current, [question.id]: optionId }));
@@ -159,16 +304,14 @@ export default function OnboardingPage() {
       const finalAnswers = { ...answers, [question.id]: selected };
       const finalResult = getResultType(finalAnswers);
 
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(
-          'charmiq_quiz_answers',
-          JSON.stringify({ ...finalAnswers, result_type: finalResult }),
-        );
-      }
+      saveQuizAnswersToStorage(finalAnswers, finalResult);
+      trackOnboardingQuizCompleted(finalResult);
+      sessionStorage.setItem(QUIZ_COMPLETE_SESSION_KEY, '1');
 
       setIsMoving(true);
       window.setTimeout(() => {
-        setShowResult(true);
+        setAnswers(finalAnswers);
+        setPhase('auth');
         setIsMoving(false);
       }, 300);
       return;
@@ -182,9 +325,10 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0A0A0F] text-white">
+    <main className="min-h-screen overflow-hidden bg-[#0A0A0F] text-white" data-onboarding-funnel>
       <OnboardingAnalytics
         questionIndex={questionIndex}
+        phase={phase}
         showResult={showResult}
         resultType={resultType}
         answers={answers}
@@ -249,6 +393,10 @@ export default function OnboardingPage() {
         .quiz-result-text {
           animation: textFade 0.45s ease 0.9s both;
         }
+
+        .quiz-result-ctas {
+          animation: textFade 0.45s ease 1.15s both;
+        }
       `}</style>
 
       <div className="fixed left-0 top-0 z-30 h-[3px] w-full bg-white/10">
@@ -259,7 +407,7 @@ export default function OnboardingPage() {
       </div>
 
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-6 pt-10 sm:max-w-lg">
-        {!showResult ? (
+        {phase === 'quiz' ? (
           <>
             <div className="mb-8 flex items-center justify-between">
               <Link href="/" className="font-display text-lg font-semibold tracking-tight text-[#7C3AED]">
@@ -333,41 +481,49 @@ export default function OnboardingPage() {
               </Link>
             </div>
           </>
+        ) : phase === 'auth' ? (
+          <OnboardingAuthStep onAuthenticated={finishAuth} alreadySignedIn={authHasSession} />
         ) : (
-          <section className="quiz-result flex flex-1 flex-col justify-center py-8">
+          <section className="quiz-result flex flex-1 flex-col justify-center py-8 text-white">
             <div className="quiz-result-card rounded-[2rem] border border-[#7C3AED]/30 bg-[#111118] p-6 text-center shadow-[0_0_50px_rgba(124,58,237,0.14)]">
               <div className="quiz-result-emoji text-7xl">{result.emoji}</div>
               <div className="quiz-result-text">
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#7C3AED]">
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-white">
                   Your CharmIQ Type
                 </p>
-                <h1 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-white">{result.title}</h1>
-                <p className="mt-4 text-sm leading-7 text-white/65">{result.description}</p>
+                <h1 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-white">
+                  {result.title}
+                </h1>
+                <p className="mt-4 text-sm leading-7 text-white">{result.description}</p>
               </div>
             </div>
 
-            <p className="mt-6 text-center text-xs text-subtext/60">
+            {persistError ? (
+              <p className="mt-4 text-center text-xs text-amber-300/90">{persistError}</p>
+            ) : null}
+
+            <p className="mt-6 text-center text-xs text-white">
               The most advanced AI texting coach on the market
             </p>
 
-            <div className="mt-6">
-              <Link
-                href="/signup?redirect=upgrade&plan=trial"
-                onClick={() => trackOnboardingCta('trial')}
-                className="block w-full rounded-full bg-[#7C3AED] px-6 py-4 text-center text-sm font-extrabold text-white shadow-[0_0_40px_rgba(124,58,237,0.3)] transition hover:brightness-110"
+            <div className="quiz-result-ctas mt-6">
+              <button
+                type="button"
+                onClick={() => goToApp('/upgrade?plan=trial', () => trackOnboardingCta('trial'))}
+                className="block w-full rounded-full bg-[#7C3AED] px-6 py-4 text-center text-sm font-extrabold !text-white shadow-[0_0_40px_rgba(124,58,237,0.3)] transition hover:brightness-110"
               >
                 Start My 3-Day Trial — $0.99
-              </Link>
-              <p className="mt-3 text-center text-xs text-white/45">Then $5.99/week. Cancel anytime.</p>
+              </button>
+              <p className="mt-3 text-center text-xs text-white">Then $5.99/week. Cancel anytime.</p>
             </div>
 
-            <Link
-              href="/upgrade"
-              onClick={() => trackOnboardingCta('plans')}
-              className="mt-6 text-center text-sm font-semibold text-white/55 transition hover:text-white"
+            <button
+              type="button"
+              onClick={() => goToApp('/upgrade', () => trackOnboardingCta('plans'))}
+              className="quiz-result-ctas mt-6 w-full text-center text-sm font-semibold text-white transition hover:text-white/90"
             >
               Or browse plans →
-            </Link>
+            </button>
           </section>
         )}
       </div>
