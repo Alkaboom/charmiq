@@ -1,6 +1,6 @@
 #!/bin/bash
 # Quick admin grant script
-# Usage: ./grant-subscription.sh redacted@example.invalid pro "2025-05-26"
+# Usage: ./grant-subscription.sh user@example.com pro "2025-05-26"
 
 EMAIL=$1
 PLAN=${2:-"pro"}
@@ -8,7 +8,7 @@ EXPIRES=${3:-""}
 
 if [ -z "$EMAIL" ]; then
   echo "Usage: $0 <email> [plan] [expiry-date]"
-  echo "Example: $0 redacted@example.invalid pro 2025-05-26"
+  echo "Example: $0 user@example.com pro 2025-05-26"
   exit 1
 fi
 

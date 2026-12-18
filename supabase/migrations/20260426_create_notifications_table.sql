@@ -20,10 +20,3 @@ ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "notifications_own" ON public.notifications;
 CREATE POLICY "notifications_own" ON public.notifications
   FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
--- Admin can read all notifications for debugging
-DROP POLICY IF EXISTS "notifications_admin_read" ON public.notifications;
-CREATE POLICY "notifications_admin_read" ON public.notifications
-  FOR SELECT USING (
-    auth.jwt() ->> 'email' = 'redacted@example.invalid'
-  );

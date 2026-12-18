@@ -11,7 +11,7 @@ export function getAdminEmail(): string | undefined {
 }
 
 /**
- * Extra admin emails from ADMIN_EMAILS — comma-separated (e.g. "a@x.com,b@y.com").
+ * Extra admin emails from ADMIN_EMAILS — comma-separated (e.g. "admin1@example.com,admin2@example.com").
  * Combined with ADMIN_EMAIL for a full allowlist.
  */
 function parseAdminEmailsList(raw: string | undefined): string[] {
